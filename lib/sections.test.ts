@@ -19,9 +19,10 @@ describe("sectionNumbers", () => {
   it("leaves no gap when a section is hidden", () => {
     const shown = HOME_SECTION_IDS.filter((id) => id !== "volunteering");
     const numbers = sectionNumbers(shown);
-    expect(numbers.experience).toBe("05");
-    expect(numbers.contact).toBe("06");
-    expect(numbers.faq).toBe("07");
+    expect(numbers.writing).toBe("05");
+    expect(numbers.experience).toBe("06");
+    expect(numbers.contact).toBe("07");
+    expect(numbers.faq).toBe("08");
   });
 });
 
@@ -29,10 +30,11 @@ describe("sectionBands", () => {
   it("makes the last section the default band and alternates upward", () => {
     const bands = sectionBands(HOME_SECTION_IDS);
     expect(bands).toEqual({
-      about: "alt",
-      skills: "default",
-      services: "alt",
-      projects: "default",
+      about: "default",
+      skills: "alt",
+      services: "default",
+      projects: "alt",
+      writing: "default",
       experience: "alt",
       volunteering: "default",
       contact: "alt",
@@ -76,6 +78,7 @@ describe("activeNavLink", () => {
   it("keeps the previous link active for sections without a link", () => {
     expect(activeNavLink("skills")).toBe("about");
     expect(activeNavLink("services")).toBe("about");
+    expect(activeNavLink("writing")).toBe("projects");
     expect(activeNavLink("volunteering")).toBe("experience");
     expect(activeNavLink("faq")).toBe("contact");
   });
