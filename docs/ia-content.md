@@ -119,6 +119,14 @@ creatives.chestlyace.me".
 - No tabs — design and events moved out (D8).
 - Heading: "Projects" (old: "Work").
 
+### 2.5a Latest writing — `#writing` (new, owner request 2026-11-28)
+
+- The three newest published blog posts, newest first, each linking to the post on
+  `blog.chestlyace.me` (`design.md` §14.28).
+- An "All posts" button to the blog home.
+- Heading: "Latest writing" (French "Derniers articles").
+- Hidden automatically while the blog has no published post.
+
 ### 2.6 Experience — `#experience`
 
 - Timeline from `journey` where `type IN ('work','education')`.
