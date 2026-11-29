@@ -1,12 +1,13 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CardData } from "./card";
 import { CARD_TEMPLATES } from "./card";
-import { renderCard } from "./render";
+import { loadArt, renderCard } from "./render";
 
-// Every template draws, for a post and a project, in English and French. Set
-// CARD_OUT to a folder to keep the images and look at them.
+// Every template draws, for a post and a project, in English and French, with and
+// without art. Set CARD_OUT to a folder to keep the images and look at them, and
+// CARD_ART to a PNG to draw them over it.
 
 const post: CardData = {
   kind: "post",
@@ -59,4 +60,57 @@ describe("renderCard", () => {
       }, 20_000);
     }
   }
+});
+
+describe("the art layer", () => {
+  it("draws every template over art", async () => {
+    const file = process.env.CARD_ART ?? "public/og/grain.png";
+    const url = `data:image/png;base64,${(await readFile(file)).toString("base64")}`;
+    for (const template of CARD_TEMPLATES) {
+      for (const [name, data] of [
+        ["post", post],
+        ["project", project],
+      ] as const) {
+        const response = await renderCard({
+          ...data,
+          template,
+          art: { url, generated: true },
+        });
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        expect([...bytes.slice(0, 4)]).toEqual(PNG);
+        const out = process.env.CARD_OUT;
+        if (out)
+          await writeFile(join(out, `${template}-${name}-art.png`), bytes);
+      }
+    }
+  }, 30_000);
+});
+
+describe("loadArt", () => {
+  const answer = (type: string, status = 200) =>
+    (async () =>
+      new Response(new Uint8Array([1, 2, 3]), {
+        status,
+        headers: { "content-type": type },
+      })) as unknown as typeof fetch;
+
+  it("keeps a PNG or JPEG as a data address", async () => {
+    expect(await loadArt("https://x/a.jpg", answer("image/jpeg"))).toBe(
+      "data:image/jpeg;base64,AQID",
+    );
+    expect(await loadArt("data:image/png;base64,AQID")).toBe(
+      "data:image/png;base64,AQID",
+    );
+  });
+
+  it("gives up on anything the renderer can't draw, so the plain field shows", async () => {
+    expect(await loadArt("https://x/a.webp", answer("image/webp"))).toBeNull();
+    expect(
+      await loadArt("https://x/a.png", answer("image/png", 404)),
+    ).toBeNull();
+    const broken = (async () => {
+      throw new Error("offline");
+    }) as unknown as typeof fetch;
+    expect(await loadArt("https://x/a.png", broken)).toBeNull();
+  });
 });

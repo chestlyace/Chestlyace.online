@@ -2,7 +2,7 @@ import type { PostPage } from "@/lib/blog/data";
 import type { ProjectPageData } from "@/lib/db";
 import { localizedPath, type Lang } from "@/lib/i18n";
 import { siteUrl } from "@/lib/sites";
-import { cardTemplateOf, type CardData } from "./card";
+import { cardTemplateOf, isGeneratedArt, type CardData } from "./card";
 
 // What a post's or a project's Share card shows (design.md §13.72, D95), from the
 // same cached reads as their pages.
@@ -28,6 +28,7 @@ export function postCard(page: PostPage): CardData {
     date: post.publishedAt,
     number: page.number,
     readingMinutes: post.readingMinutes,
+    art: artOf(post.coverUrl),
   };
 }
 
@@ -42,5 +43,10 @@ export function projectCard(data: ProjectPageData, lang: Lang): CardData {
     host: host("main"),
     path: localizedPath(`/projects/${project.slug}`, lang),
     category: project.categoryLabel,
+    art: artOf(project.imageUrl),
   };
+}
+
+function artOf(url: string | null | undefined): CardData["art"] {
+  return url?.trim() ? { url, generated: isGeneratedArt(url) } : null;
 }
