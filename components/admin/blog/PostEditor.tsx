@@ -17,6 +17,7 @@ import {
   canAutosave,
   changesOf,
   detailProblems,
+  readingMinutesOf,
   sameSnapshot,
   snapshotOf,
   type FrenchPost,
@@ -459,7 +460,13 @@ export function PostEditor({
       ) : (
         <>
           <div className="max-w-[45rem]">
-            <PostDetails details={details} errors={errors} onChange={change} />
+            <PostDetails
+              details={details}
+              errors={errors}
+              onChange={change}
+              postId={id}
+              readingMinutes={readingMinutesOf(content)}
+            />
           </div>
 
           <div

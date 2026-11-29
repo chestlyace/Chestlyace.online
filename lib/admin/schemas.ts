@@ -4,6 +4,7 @@ import {
   TRANSLATION_LIMITS,
   type TranslatableResource,
 } from "@/lib/i18n/translatable";
+import { CARD_TEMPLATES } from "@/lib/covers/templates";
 import { SERVICE_ICONS } from "./serviceIcons";
 
 // What each admin resource accepts (design.md §14.11), used by the API to
@@ -109,6 +110,11 @@ const imageAddress = z
   .refine((value) => isHttp(value) || isSitePath(value), IMAGE_MESSAGE);
 
 const optionalImage = z.preprocess(clean, imageAddress.nullable());
+
+// The Share card's template (design.md §13.72, D95).
+const cardTemplate = z.enum(CARD_TEMPLATES, {
+  error: "Choose Field, Pills or Light.",
+});
 
 const optionalDate = z.preprocess(
   clean,
@@ -276,6 +282,7 @@ const projectBase = z
     isFeatured: z.boolean({ error: "Featured must be on or off." }),
     summary: text("summary", 300),
     imageUrl: optionalImage,
+    cardTemplate: cardTemplate,
     techStack: tagList("technology", 12, 40),
     liveUrl: optionalUrl,
     isLiveUrlPrivate: z.boolean({ error: "Choose on or off." }),
@@ -434,6 +441,7 @@ const blogPostBase = z
       .string({ error: "The post's text is missing." })
       .max(200_000, "The post is too long."),
     coverUrl: optionalImage,
+    cardTemplate: cardTemplate,
     coverAlt: z.preprocess(
       clean,
       z

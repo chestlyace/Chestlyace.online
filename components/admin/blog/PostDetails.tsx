@@ -9,6 +9,7 @@ import type { PostDetails as Details } from "@/lib/admin/blogForm";
 import type { FieldDef } from "@/lib/admin/config";
 import { cn } from "@/lib/cn";
 import { AdminField } from "../fields";
+import { CardTemplateField } from "../CardTemplateField";
 
 type Errors = Record<string, string | undefined>;
 
@@ -78,10 +79,15 @@ export function PostDetails({
   details,
   errors,
   onChange,
+  postId,
+  readingMinutes,
 }: {
   details: Details;
   errors: Errors;
   onChange: <K extends keyof Details>(name: K, value: Details[K]) => void;
+  /** The saved post's id, for its number on the Share card. */
+  postId?: number;
+  readingMinutes: number;
 }) {
   const id = useId();
   const field = (name: keyof typeof FIELDS & keyof Details) => (
@@ -150,6 +156,20 @@ export function PostDetails({
           </p>
         )}
       </div>
+
+      <CardTemplateField
+        value={details.cardTemplate}
+        onChange={(value) => onChange("cardTemplate", value)}
+        preview={{
+          kind: "post",
+          id: postId,
+          title: details.title,
+          slug: details.slug,
+          tags: details.tags,
+          date: details.publishedAt,
+          readingMinutes,
+        }}
+      />
 
       <details className="group rounded-lg bg-surface">
         <summary className="flex h-12 cursor-pointer list-none items-center justify-between rounded-lg px-4 text-body font-medium text-foreground [&::-webkit-details-marker]:hidden">

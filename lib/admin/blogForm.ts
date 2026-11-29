@@ -1,3 +1,5 @@
+import { cardTemplateOf, type CardTemplate } from "@/lib/covers/templates";
+
 // What the blog editor keeps for a post and how it becomes an API request
 // (design.md §13.48). Safe for the browser: no database in here.
 
@@ -8,6 +10,8 @@ export type PostDetails = {
   tags: string[];
   coverUrl: string;
   coverAlt: string;
+  /** The Share card's template (design.md §13.72). */
+  cardTemplate: CardTemplate;
   /** A date, `2026-10-07`, or empty. */
   publishedAt: string;
   commentsEnabled: boolean;
@@ -52,6 +56,7 @@ export const EMPTY_DETAILS: PostDetails = {
   tags: [],
   coverUrl: "",
   coverAlt: "",
+  cardTemplate: "field",
   publishedAt: "",
   commentsEnabled: true,
   canonicalUrl: "",
@@ -66,6 +71,7 @@ type Row = {
   tags: string[];
   coverUrl: string | null;
   coverAlt: string | null;
+  cardTemplate?: string | null;
   status: string;
   publishedAt: string | Date | null;
   commentsEnabled: boolean;
@@ -88,6 +94,7 @@ export function snapshotOf(row: Row): PostSnapshot {
       tags: row.tags,
       coverUrl: row.coverUrl ?? "",
       coverAlt: row.coverAlt ?? "",
+      cardTemplate: cardTemplateOf(row.cardTemplate),
       publishedAt: published,
       commentsEnabled: row.commentsEnabled,
       canonicalUrl: row.canonicalUrl ?? "",
@@ -126,6 +133,12 @@ export function translationsOf(french: FrenchPost): Record<string, unknown> {
   return { fr: { ...fr, published: french.published } };
 }
 
+/** Reading time, as the blog computes it: words ÷ 200, rounded up, at least 1. */
+export function readingMinutesOf(markdown: string): number {
+  const words = markdown.trim() ? markdown.trim().split(/\s+/).length : 0;
+  return Math.max(1, Math.ceil(words / 200));
+}
+
 const blankToNull = (value: string) => (value.trim() === "" ? null : value);
 
 // The request body for everything the editor holds.
@@ -138,6 +151,7 @@ export function bodyOf(snapshot: PostSnapshot): Record<string, unknown> {
     tags: details.tags,
     coverUrl: blankToNull(details.coverUrl),
     coverAlt: blankToNull(details.coverAlt),
+    cardTemplate: details.cardTemplate,
     publishedAt: blankToNull(details.publishedAt),
     commentsEnabled: details.commentsEnabled,
     canonicalUrl: blankToNull(details.canonicalUrl),

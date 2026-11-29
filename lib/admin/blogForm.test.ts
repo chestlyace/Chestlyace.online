@@ -6,6 +6,7 @@ import {
   canAutosave,
   changesOf,
   detailProblems,
+  readingMinutesOf,
   snapshotOf,
   translationsOf,
   type PostSnapshot,
@@ -77,6 +78,24 @@ describe("blog form", () => {
       canonicalUrl: null,
       publishedAt: "2026-10-07",
     });
+  });
+
+  it("keeps the Share card's template, Field when the row has none (D95)", () => {
+    expect(snapshotOf(row).details.cardTemplate).toBe("field");
+    const snap = snapshotOf({ ...row, cardTemplate: "light" });
+    expect(snap.details.cardTemplate).toBe("light");
+    expect(bodyOf(snap)).toMatchObject({ cardTemplate: "light" });
+    const now = {
+      ...snap,
+      details: { ...snap.details, cardTemplate: "pills" as const },
+    };
+    expect(changesOf(snap, now)).toEqual({ cardTemplate: "pills" });
+  });
+
+  it("works out the reading time as the blog does", () => {
+    expect(readingMinutesOf("")).toBe(1);
+    expect(readingMinutesOf("word ".repeat(200))).toBe(1);
+    expect(readingMinutesOf("word ".repeat(201))).toBe(2);
   });
 
   it("sends only what changed", () => {

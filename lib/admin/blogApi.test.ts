@@ -42,6 +42,22 @@ describe("createPost", () => {
       tags: [],
       commentsEnabled: true,
       publishedAt: null,
+      cardTemplate: "field",
+    });
+  });
+
+  it("keeps the chosen card template and refuses an unknown one (D95)", async () => {
+    expect(await made({ slug: "lit", cardTemplate: "light" })).toMatchObject({
+      cardTemplate: "light",
+    });
+    const result = await createPost(
+      db,
+      draft({ slug: "odd", cardTemplate: "poster" }),
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      status: 422,
+      fields: { cardTemplate: "Choose Field, Pills or Light." },
     });
   });
 
