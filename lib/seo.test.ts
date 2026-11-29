@@ -130,6 +130,23 @@ describe("pageMetadata", () => {
     });
     expect(meta.openGraph?.images).toEqual([{ url: "/og/main.webp" }]);
   });
+
+  it("shows the Share card, large, when the page has one (D95)", () => {
+    const meta = pageMetadata("main", {
+      path: "/projects/a",
+      title: "A",
+      description: "d",
+      image: "https://res.cloudinary.com/x/image/upload/a.png",
+      card: { path: "/projects/a/og.png?v=abc", alt: "A" },
+    });
+    expect(meta.openGraph?.images).toEqual([
+      { url: "/projects/a/og.png?v=abc", width: 1200, height: 630, alt: "A" },
+    ]);
+    expect(meta.twitter).toMatchObject({
+      card: "summary_large_image",
+      images: ["/projects/a/og.png?v=abc"],
+    });
+  });
 });
 
 describe("imagePath", () => {

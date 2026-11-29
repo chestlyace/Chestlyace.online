@@ -55,7 +55,9 @@ export type FieldDef =
   | (Base & { type: "checks"; options: Options })
   | (Base & { type: "tags"; itemLabel: string; max: number })
   | (Base & { type: "images"; max: number; use: UploadUse })
-  | (Base & { type: "slug"; from: string; prefix: string });
+  | (Base & { type: "slug"; from: string; prefix: string })
+  // The Share card's template, with its preview (design.md §13.73, D95).
+  | (Base & { type: "cardTemplate"; kind: "project" });
 
 export type Values = Record<string, string | boolean | string[]>;
 
@@ -386,6 +388,7 @@ const projects: AdminConfig = {
     isFeatured: false,
     summary: "",
     imageUrl: "",
+    cardTemplate: "field",
     techStack: [],
     liveUrl: "",
     isLiveUrlPrivate: false,
@@ -446,6 +449,12 @@ const projects: AdminConfig = {
           itemLabel: "technology",
           max: 12,
           optional: true,
+        },
+        {
+          type: "cardTemplate",
+          name: "cardTemplate",
+          label: "Card template",
+          kind: "project",
         },
       ],
     },

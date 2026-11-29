@@ -137,6 +137,8 @@ export const projects = pgTable("projects", {
     .$type<Record<string, { width: number; height: number }>>()
     .notNull()
     .default(sql`'{}'::jsonb`),
+  // The Share card's template (design.md §13.72, D95).
+  cardTemplate: text("card_template").notNull().default("field"),
   ...ordering,
   ...translationsColumn,
   ...timestamps,
@@ -234,6 +236,8 @@ export const blogPosts = pgTable(
     // The draft's share link (D93, content-schema.md §4): null = not shared.
     shareToken: text("share_token").unique(),
     shareCreatedAt: timestamp("share_created_at", { withTimezone: true }),
+    // The Share card's template (design.md §13.72, D95).
+    cardTemplate: text("card_template").notNull().default("field"),
     ...translationsColumn,
     ...timestamps,
   },

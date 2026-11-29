@@ -342,6 +342,8 @@ export function EditorForm({
                         : field
                     }
                     value={values[field.name]}
+                    values={values}
+                    itemId={itemId}
                     error={errors[field.name]}
                     onChange={(value) => change(field.name, value)}
                     onBlur={(fixed) =>

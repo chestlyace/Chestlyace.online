@@ -127,6 +127,7 @@ const DEFAULTS = {
   tags: [] as string[],
   status: "draft",
   commentsEnabled: true,
+  cardTemplate: "field",
 };
 
 export async function createPost(

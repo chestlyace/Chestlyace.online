@@ -114,7 +114,7 @@ the agent can act on (field → message, like the admin's 422).
 | Tool | Does | Scope |
 |---|---|---|
 | `blog_posts_list` / `blog_post_get` | Posts with status, tags, French status; one post with its markdown | read |
-| `blog_post_create` / `blog_post_update` | Title, slug, description, tags, cover, markdown content, series, canonical, `translations.fr` (title, description, content, cover alt, series, `published`) | write |
+| `blog_post_create` / `blog_post_update` | Title, slug, description, tags, cover, the share card's template (`cardTemplate`: `field`, `pills` or `light`, D95), markdown content, series, canonical, `translations.fr` (title, description, content, cover alt, series, `published`) | write |
 | `blog_post_publish` / `blog_post_unpublish` | Status | publish |
 | `blog_post_validate` | Checks markdown with the block rules and returns the problems, without saving | read |
 | `blog_post_duplicate` / `blog_post_delete` | A draft copy; delete | write / delete |

@@ -78,7 +78,10 @@ describe("writing and publishing", () => {
       title: "Renamed",
       tags: ["a"],
       slug: "first",
+      cardTemplate: "field",
     });
+    await call("blog_update", { id, cardTemplate: "pills" });
+    expect((await call("blog_get", { id })).data.cardTemplate).toBe("pills");
   });
 
   it("explains a rejected post field by field, and an address already used", async () => {

@@ -6,7 +6,9 @@ import { Button } from "@/components/shared/Button";
 import { FormField, fieldControl } from "@/components/shared/FormField";
 import { IconButton } from "@/components/shared/IconButton";
 import { cn } from "@/lib/cn";
-import type { FieldDef } from "@/lib/admin/config";
+import type { FieldDef, Values } from "@/lib/admin/config";
+import { cardTemplateOf } from "@/lib/covers/templates";
+import { CardTemplateField } from "./CardTemplateField";
 import { Switch } from "./Switch";
 import { Dropzone, useUploads } from "./BulkUpload";
 import { UploadField } from "./UploadField";
@@ -21,6 +23,10 @@ type Props = {
   error?: string | null;
   onChange: (value: string | boolean | string[]) => void;
   onBlur: (fixed?: string) => void;
+  /** The whole form, for a field drawn from other fields (the Card template's preview). */
+  values?: Values;
+  /** The entry being edited, if it is saved. */
+  itemId?: number;
 };
 
 // "(optional)" after the label marks the optional fields; the rest need a value.
@@ -60,7 +66,15 @@ const withScheme = (value: string) =>
 const imageWithScheme = (value: string) =>
   /^[a-z0-9-]+(\.[a-z0-9-]+)+\//i.test(value) ? withScheme(value) : value;
 
-export function AdminField({ field, value, error, onChange, onBlur }: Props) {
+export function AdminField({
+  field,
+  value,
+  error,
+  onChange,
+  onBlur,
+  values = {},
+  itemId,
+}: Props) {
   const uid = useId();
   const id = `field-${field.name}-${uid.replace(/:/g, "")}`;
   const describedBy =
@@ -68,6 +82,27 @@ export function AdminField({ field, value, error, onChange, onBlur }: Props) {
       .filter(Boolean)
       .join(" ") || undefined;
   const invalid = error ? true : undefined;
+
+  if (field.type === "cardTemplate") {
+    const str = (name: string) =>
+      typeof values[name] === "string" ? (values[name] as string) : "";
+    const list = (name: string) =>
+      Array.isArray(values[name]) ? (values[name] as string[]) : [];
+    return (
+      <CardTemplateField
+        value={cardTemplateOf(value)}
+        onChange={(next) => onChange(next)}
+        preview={{
+          kind: field.kind,
+          id: itemId,
+          title: str("title"),
+          slug: str("slug"),
+          tags: list("techStack"),
+          category: str("categoryLabel"),
+        }}
+      />
+    );
+  }
 
   if (field.type === "switch") {
     return (

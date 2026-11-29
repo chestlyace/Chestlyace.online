@@ -16,6 +16,8 @@ import { isHttpUrl } from "@/lib/links";
 import { getCachedProject, getCachedProjectSlugs } from "@/lib/portfolio";
 import { caseStudyRows, galleryImages, projectLinks } from "@/lib/projectPage";
 import { pageMetadata } from "@/lib/seo";
+import { cardPath } from "@/lib/covers/card";
+import { projectCard } from "@/lib/covers/data";
 import { getMessages } from "@/content/messages";
 import { isLang } from "@/lib/i18n";
 import { format } from "@/lib/i18n/format";
@@ -37,6 +39,10 @@ export async function generateMetadata({
     title: format(getMessages(lang).seo.project, { title: data.project.title }),
     description: data.project.summary,
     image: data.project.imageUrl,
+    card: {
+      path: cardPath(projectCard(data, lang)),
+      alt: data.project.title,
+    },
   });
 }
 

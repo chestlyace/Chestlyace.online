@@ -95,6 +95,21 @@ describe("blog reads", () => {
     expect((await getPublishedPost(db, "oldest"))?.previous).toBeNull();
   });
 
+  it("numbers a post among the published ones, oldest first, with its card template", async () => {
+    await db
+      .update(schema.blogPosts)
+      .set({ cardTemplate: "pills" })
+      .where(eq(schema.blogPosts.slug, "middle"));
+    expect((await getPublishedPost(db, "oldest"))?.number).toBe(1);
+    const middle = await getPublishedPost(db, "middle");
+    expect(middle?.number).toBe(2);
+    expect(middle?.post.cardTemplate).toBe("pills");
+    expect((await getPublishedPost(db, "newest"))?.number).toBe(3);
+    expect((await getPublishedPost(db, "newest"))?.post.cardTemplate).toBe(
+      "field",
+    );
+  });
+
   it("never returns a draft, an undated post or an unknown slug", async () => {
     expect(await getPublishedPost(db, "draft")).toBeNull();
     expect(await getPublishedPost(db, "undated")).toBeNull();

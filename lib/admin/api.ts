@@ -77,7 +77,7 @@ const RESOURCES: Record<string, ResourceConfig> = {
     table: schema.projects as unknown as AdminTable,
     schema: projectSchema,
     published: true,
-    defaults: { techStack: [], galleryUrls: [] },
+    defaults: { techStack: [], galleryUrls: [], cardTemplate: "field" },
   },
   journey: {
     table: schema.journey as unknown as AdminTable,

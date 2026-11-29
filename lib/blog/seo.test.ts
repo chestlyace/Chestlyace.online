@@ -25,6 +25,7 @@ const summary = (
 const post = (extra: Partial<Post> = {}): Post => ({
   ...summary("hello"),
   content: "x",
+  cardTemplate: "field",
   canonicalUrl: null,
   commentsEnabled: true,
   likeCount: 0,

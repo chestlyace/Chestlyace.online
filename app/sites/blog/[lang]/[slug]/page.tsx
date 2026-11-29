@@ -19,6 +19,8 @@ import { getMessages } from "@/content/messages";
 import { isLang, localizedPath } from "@/lib/i18n";
 import { format } from "@/lib/i18n/format";
 import { pageMetadata } from "@/lib/seo";
+import { cardPath } from "@/lib/covers/card";
+import { postCard } from "@/lib/covers/data";
 
 export async function generateStaticParams() {
   return (await getCachedPosts("en")).map((post) => ({ slug: post.slug }));
@@ -43,6 +45,7 @@ export async function generateMetadata({
     }),
     description: post.description,
     image: post.coverUrl,
+    card: { path: cardPath(postCard(page)), alt: post.title },
     canonical: post.canonicalUrl,
     article: {
       publishedTime: post.publishedAt,

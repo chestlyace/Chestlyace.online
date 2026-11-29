@@ -3429,8 +3429,10 @@ under the grain. A card is always drawn.
 **Where it is served.** `blog.chestlyace.me/<slug>/og.png` and `/fr/<slug>/og.png`;
 `chestlyace.me/projects/<slug>/og.png` and `/fr/projects/<slug>/og.png` (route handlers
 with `next/og`'s `ImageResponse`, D95). The page's `og:image` and `twitter:image`
-point there with `?v=<updated_at as a number>`, so a change gives a new address and
-previews refresh; the response is cached for a year (`immutable`). Twitter's card
+point there with `?v=<fingerprint>`, a short hash of everything the card shows
+(owner, 2026-11-29, on PR #185), so a change to the card gives a new address and
+previews refresh, while an edit the card doesn't show leaves it alone; that address is
+cached for a year (`immutable`), any other for five minutes. Twitter's card
 becomes `summary_large_image`. A draft, an unpublished project or an unknown slug
 answers 404. Shared drafts (§14.27) keep their current preview.
 
