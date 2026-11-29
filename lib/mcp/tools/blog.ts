@@ -18,6 +18,7 @@ import {
 } from "@/lib/admin/commentsApi";
 import { findProblems } from "@/lib/blog/markdown";
 import type { Database } from "@/lib/db";
+import { artAfterSave } from "@/lib/covers/auto";
 import { publishedBlog } from "../revalidate";
 import { hasScope } from "../scopes";
 import {
@@ -268,6 +269,7 @@ const update = defineTool({
     const result = await updatePost(db, id, body);
     if (!result.ok) refuse(result, "post");
     publishedBlog();
+    artAfterSave("blog_post", result.post);
     return {
       summary: `Updated post ${result.post.slug}`,
       data: summarise(result.post),
@@ -294,6 +296,8 @@ const publish = defineTool({
     const result = await updatePost(db, id, body);
     if (!result.ok) refuse(result, "post");
     publishedBlog();
+    // Published with no cover: its art is made right after (D95).
+    artAfterSave("blog_post", result.post);
     return {
       summary: `Published ${result.post.slug}`,
       data: summarise(result.post),

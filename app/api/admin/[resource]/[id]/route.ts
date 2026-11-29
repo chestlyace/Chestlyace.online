@@ -9,6 +9,7 @@ import {
   unknownResource,
 } from "@/lib/admin/route";
 import { getDb } from "@/lib/db";
+import { artAfterSave } from "@/lib/covers/auto";
 
 // PATCH /api/admin/<resource>/<id>: changes the fields in the body, nothing else.
 export async function PATCH(
@@ -31,7 +32,9 @@ export async function PATCH(
   );
   if (!result.ok) return failure(result);
   published(resource);
-  return json({ item: result.row });
+  // A project saved as published with no image: its art is made right after (D95).
+  const art = resource === "projects" && artAfterSave("project", result.row);
+  return json({ item: result.row, ...(art ? { art: true } : {}) });
 }
 
 // DELETE /api/admin/<resource>/<id>
