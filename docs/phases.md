@@ -446,8 +446,8 @@ previews (`design.md` §13.72–13.74; `content-schema.md` §3a; `architecture.m
 
 | Step | Content | Status |
 |---|---|---|
-| C.1 Design | The specs, the schema, the environment variables, the Bedrock runbook and D95; docs only | In review (issue #180) |
-| C.2 Share card | Migration (`card_template` on `blog_posts` and `projects`), the three templates with the code-drawn field, the fonts and grain files, the `og.png` routes in English and French, the pages' `og:image` and `summary_large_image`, the Card template control with its preview in the editor and the project form, tests | Not started |
+| C.1 Design | The specs, the schema, the environment variables, the Bedrock runbook and D95; docs only | Done (PR #181) |
+| C.2 Share card | Migration (`card_template` on `blog_posts` and `projects`), the three templates with the code-drawn field, the fonts and grain files, the `og.png` routes in English and French, the pages' `og:image` and `summary_large_image`, the Card template control with its preview in the editor and the project form, tests | In review (issue #183) |
 | C.3 Artwork | Migration (`cover_generated`, `image_generated`, `cover_generations`), `lib/bedrock.ts` (SigV4 by hand), the style prompt, the server upload to Cloudinary, the cover generator (Generate, Keep, Regenerate, Discard and its states), automatic generation after publishing (also when publishing through MCP), the daily limit, the art layer in the share card, tests | Not started |
 
 **Order and review** (owner, 2026-11-29): one issue and one pull request per step,
