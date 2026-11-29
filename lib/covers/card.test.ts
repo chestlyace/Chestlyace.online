@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  artSource,
   cardDate,
   cardDayMonth,
   cardLabels,
@@ -9,6 +10,7 @@ import {
   cardTemplateOf,
   cardVersion,
   isCardTemplate,
+  isGeneratedArt,
   titleSize,
   type CardData,
 } from "./card";
@@ -133,5 +135,51 @@ describe("cardPath", () => {
       cardVersion(post),
     );
     expect(cardVersion({ ...post })).toBe(cardVersion(post));
+  });
+});
+
+describe("the art", () => {
+  const origin = "https://blog.chestlyace.me";
+
+  it("tells generated art by its folder", () => {
+    expect(
+      isGeneratedArt(
+        "https://res.cloudinary.com/d/image/upload/v1/portfolio/projects/generated/a.png",
+      ),
+    ).toBe(true);
+    expect(
+      isGeneratedArt(
+        "https://res.cloudinary.com/d/image/upload/v1/portfolio/blog/a.png",
+      ),
+    ).toBe(false);
+    expect(isGeneratedArt(null)).toBe(false);
+  });
+
+  it("asks Cloudinary for a cropped JPEG, grayscale unless generated", () => {
+    const uploaded =
+      "https://res.cloudinary.com/d/image/upload/f_auto,q_auto/v1/portfolio/blog/a.png";
+    expect(artSource({ url: uploaded, generated: false }, origin)).toBe(
+      "https://res.cloudinary.com/d/image/upload/c_fill,w_1200,h_630,g_auto,e_grayscale,f_jpg,q_85/v1/portfolio/blog/a.png",
+    );
+    expect(
+      artSource(
+        {
+          url: "https://res.cloudinary.com/d/image/upload/v1/portfolio/blog/generated/b.png",
+          generated: true,
+        },
+        origin,
+      ),
+    ).toBe(
+      "https://res.cloudinary.com/d/image/upload/c_fill,w_1200,h_630,g_auto,f_jpg,q_85/v1/portfolio/blog/generated/b.png",
+    );
+  });
+
+  it("leaves other addresses alone, and finds an old file name on the site", () => {
+    expect(
+      artSource({ url: "https://example.com/a.png", generated: false }, origin),
+    ).toBe("https://example.com/a.png");
+    expect(artSource({ url: "/hero.png", generated: false }, origin)).toBe(
+      "https://blog.chestlyace.me/hero.png",
+    );
   });
 });

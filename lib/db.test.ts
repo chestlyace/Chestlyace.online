@@ -59,6 +59,7 @@ describe("migrations", () => {
       "blog_likes",
       "blog_posts",
       "certifications",
+      "cover_generations",
       "creative_faqs",
       "creative_services",
       "creatives_settings",

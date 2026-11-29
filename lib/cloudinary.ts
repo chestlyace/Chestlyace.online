@@ -141,6 +141,58 @@ export function signedUpload(
   };
 }
 
+// Generated art (D95, content-schema.md §3a) is uploaded by the server itself, with
+// the same kind of signature, into its own folders.
+export const GENERATED_FOLDERS = {
+  blog_post: "portfolio/blog/generated",
+  project: "portfolio/projects/generated",
+} as const;
+
+export type ServerUpload = { url: string; width: number; height: number };
+
+/**
+ * Uploads a PNG (base64) from the server. Returns its delivery address with
+ * `f_auto,q_auto`, or null when Cloudinary isn't set up. Throws when the upload fails.
+ */
+export async function uploadFromServer(
+  base64Png: string,
+  folder: string,
+  env: Record<string, string | undefined>,
+  options: { fetch?: typeof fetch; now?: number } = {},
+): Promise<ServerUpload | null> {
+  const cloud = env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = env.CLOUDINARY_API_KEY;
+  const secret = env.CLOUDINARY_API_SECRET;
+  if (!cloud || !apiKey || !secret) return null;
+
+  const timestamp = Math.floor((options.now ?? Date.now()) / 1000);
+  const form = new FormData();
+  form.set("file", `data:image/png;base64,${base64Png}`);
+  form.set("api_key", apiKey);
+  form.set("timestamp", String(timestamp));
+  form.set("folder", folder);
+  form.set("signature", signParams({ folder, timestamp }, secret));
+
+  const response = await (options.fetch ?? fetch)(
+    `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`,
+    { method: "POST", body: form, signal: AbortSignal.timeout(60_000) },
+  );
+  if (!response.ok) {
+    throw new Error(`Cloudinary answered ${response.status}`);
+  }
+  const body = (await response.json()) as {
+    secure_url?: string;
+    width?: number;
+    height?: number;
+  };
+  if (!body.secure_url) throw new Error("Cloudinary sent no address");
+  return {
+    url: optimizeCloudinaryUrl(body.secure_url),
+    width: body.width ?? 0,
+    height: body.height ?? 0,
+  };
+}
+
 // Images are delivered as WebP/AVIF at a sensible quality: `f_auto,q_auto` goes
 // in right after `/upload/`. Anything that isn't a Cloudinary image is left alone.
 export function optimizeCloudinaryUrl(url: string): string {

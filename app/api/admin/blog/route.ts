@@ -7,6 +7,7 @@ import {
   readBody,
 } from "@/lib/admin/route";
 import { getDb } from "@/lib/db";
+import { artAfterSave } from "@/lib/covers/auto";
 
 // GET /api/admin/blog: every post, drafts included, newest first.
 export async function GET(request: Request) {
@@ -22,5 +23,7 @@ export async function POST(request: Request) {
   const result = await createPost(getDb(), await readBody(request));
   if (!result.ok) return failure(result);
   publishedBlog();
-  return json({ item: result.post }, 201);
+  // Published with no cover: its art is made right after (D95).
+  const art = artAfterSave("blog_post", result.post);
+  return json({ item: result.post, ...(art ? { art: true } : {}) }, 201);
 }

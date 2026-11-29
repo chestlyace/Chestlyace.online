@@ -5,6 +5,7 @@ import { ImageResponse } from "next/og";
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
+  artSource,
   cardLabels,
   cardPills,
   titleSize,
@@ -99,6 +100,119 @@ function Grain({ src, opacity }: { src: string; opacity: number }) {
   );
 }
 
+// The artwork layer (§13.72): the art never fills the card at full strength. Each
+// template places it, fades it and darkens it so the text over it stays readable,
+// worked out for a white point in the art.
+function ArtImage({ src, style }: { src: string; style: CSSProperties }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      width={Number(style.width)}
+      height={CARD_HEIGHT}
+      style={{ position: "absolute", top: 0, objectFit: "cover", ...style }}
+    />
+  );
+}
+
+function FieldArt({ src }: { src: string }) {
+  return (
+    <>
+      {/* The art starts where the fade below is still opaque, so it shows no edge. */}
+      <ArtImage src={src} style={{ left: 420, width: 780, opacity: 0.85 }} />
+      <div
+        style={{
+          ...fill,
+          left: 420,
+          width: 780,
+          background: "rgba(10,10,10,0.55)",
+        }}
+      />
+      <div
+        style={{
+          ...fill,
+          backgroundImage: `linear-gradient(to right, ${INK} 35%, rgba(10,10,10,0) 70%)`,
+        }}
+      />
+    </>
+  );
+}
+
+// The Pills vignette: an ellipse 70% wide and 90% tall that fades the art to the
+// background at its edge. Drawn as an SVG, which the renderer reads exactly (its
+// CSS radial gradients with a clear centre come out solid).
+const VIGNETTE = `data:image/svg+xml;base64,${Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${CARD_HEIGHT}"><defs><radialGradient id="v" cx="0.5" cy="0.5" r="0.5" gradientTransform="translate(0.15 0.05) scale(0.7 0.9)"><stop offset="0.45" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity="1"/></radialGradient></defs><rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="url(#v)"/></svg>`,
+).toString("base64")}`;
+
+function PillsArt({ src }: { src: string }) {
+  return (
+    <>
+      <ArtImage src={src} style={{ left: 0, width: CARD_WIDTH }} />
+      <div style={{ ...fill, background: "rgba(10,10,10,0.6)" }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={VIGNETTE}
+        alt=""
+        width={CARD_WIDTH}
+        height={CARD_HEIGHT}
+        style={fill}
+      />
+    </>
+  );
+}
+
+function LightArt({ src }: { src: string }) {
+  return (
+    <>
+      {/* As on Field: the art starts where the white is still opaque. */}
+      <ArtImage src={src} style={{ left: 600, width: 600 }} />
+      <div
+        style={{
+          ...fill,
+          left: 600,
+          width: 600,
+          backgroundImage:
+            "linear-gradient(to right, rgba(37,99,235,0.85) 0%, rgba(37,99,235,0.85) 100%)",
+        }}
+      />
+      <div
+        style={{
+          ...fill,
+          backgroundImage: `linear-gradient(to right, ${PAPER} 50%, rgba(255,255,255,0) 65%)`,
+        }}
+      />
+    </>
+  );
+}
+
+const ART_TIMEOUT_MS = 6000;
+const ART_MAX_BYTES = 8 * 1024 * 1024;
+
+/**
+ * The art as a data address the renderer can draw (PNG or JPEG only), or null when it
+ * can't be had: the card then draws the code-drawn field, so it is always drawn.
+ */
+export async function loadArt(
+  source: string,
+  fetcher: typeof fetch = fetch,
+): Promise<string | null> {
+  if (/^data:image\/(?:png|jpeg);base64,/.test(source)) return source;
+  try {
+    const response = await fetcher(source, {
+      signal: AbortSignal.timeout(ART_TIMEOUT_MS),
+    });
+    const type = response.headers.get("content-type")?.split(";")[0] ?? "";
+    if (!response.ok || !/^image\/(?:png|jpeg)$/.test(type)) return null;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length === 0 || bytes.length > ART_MAX_BYTES) return null;
+    return `data:${type};base64,${bytes.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 function Pill({
   children,
   style,
@@ -127,16 +241,22 @@ function Pill({
   );
 }
 
-function Field({ data, grain }: { data: CardData; grain: string }) {
+type TemplateProps = { data: CardData; grain: string; art: string | null };
+
+function Field({ data, grain, art }: TemplateProps) {
   const l = cardLabels(data);
   const pills = cardPills(data);
   return (
     <div
       style={{ ...fill, display: "flex", background: INK, color: LIGHT_TEXT }}
     >
-      <Glow
-        background={`radial-gradient(60% 90% at 92% 30%, ${BLUE} 0%, rgba(37,99,235,0.55) 35%, rgba(37,99,235,0) 70%), radial-gradient(40% 60% at 70% 105%, rgba(96,165,250,0.7) 0%, rgba(37,99,235,0) 70%)`}
-      />
+      {art ? (
+        <FieldArt src={art} />
+      ) : (
+        <Glow
+          background={`radial-gradient(60% 90% at 92% 30%, ${BLUE} 0%, rgba(37,99,235,0.55) 35%, rgba(37,99,235,0) 70%), radial-gradient(40% 60% at 70% 105%, rgba(96,165,250,0.7) 0%, rgba(37,99,235,0) 70%)`}
+        />
+      )}
       <Grain src={grain} opacity={0.5} />
       <div
         style={{
@@ -210,7 +330,7 @@ function pillSpots(size: number): CSSProperties[] {
   ];
 }
 
-function Pills({ data, grain }: { data: CardData; grain: string }) {
+function Pills({ data, grain, art }: TemplateProps) {
   const l = cardLabels(data);
   const pills = cardPills(data);
   const size = titleSize("pills", data.title);
@@ -220,9 +340,13 @@ function Pills({ data, grain }: { data: CardData; grain: string }) {
     <div
       style={{ ...fill, display: "flex", background: INK, color: LIGHT_TEXT }}
     >
-      <Glow
-        background={`radial-gradient(45% 70% at 50% 55%, rgba(37,99,235,0.75) 0%, rgba(37,99,235,0.25) 45%, rgba(37,99,235,0) 75%)`}
-      />
+      {art ? (
+        <PillsArt src={art} />
+      ) : (
+        <Glow
+          background={`radial-gradient(45% 70% at 50% 55%, rgba(37,99,235,0.75) 0%, rgba(37,99,235,0.25) 45%, rgba(37,99,235,0) 75%)`}
+        />
+      )}
       <Grain src={grain} opacity={0.5} />
       <div
         style={{
@@ -294,7 +418,7 @@ function Pills({ data, grain }: { data: CardData; grain: string }) {
   );
 }
 
-function Light({ data, grain }: { data: CardData; grain: string }) {
+function Light({ data, grain, art }: TemplateProps) {
   const l = cardLabels(data);
   const pills = cardPills(data);
   const chip: CSSProperties = {
@@ -309,9 +433,13 @@ function Light({ data, grain }: { data: CardData; grain: string }) {
     <div
       style={{ ...fill, display: "flex", background: PAPER, color: DARK_TEXT }}
     >
-      <Glow
-        background={`radial-gradient(70% 120% at 100% 50%, ${BLUE} 0%, rgba(37,99,235,0.85) 30%, rgba(37,99,235,0) 68%)`}
-      />
+      {art ? (
+        <LightArt src={art} />
+      ) : (
+        <Glow
+          background={`radial-gradient(70% 120% at 100% 50%, ${BLUE} 0%, rgba(37,99,235,0.85) 30%, rgba(37,99,235,0) 68%)`}
+        />
+      )}
       <Grain src={grain} opacity={0.45} />
       <div
         style={{
@@ -426,8 +554,11 @@ export async function renderCard(
   init?: { headers?: Record<string, string> },
 ): Promise<ImageResponse> {
   const { fonts, grain } = await loadAssets();
+  const art = data.art
+    ? await loadArt(artSource(data.art, `https://${data.host}`))
+    : null;
   const Template = TEMPLATES[data.template];
-  return new ImageResponse(<Template data={data} grain={grain} />, {
+  return new ImageResponse(<Template data={data} grain={grain} art={art} />, {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
     fonts,

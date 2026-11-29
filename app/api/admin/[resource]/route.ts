@@ -8,6 +8,7 @@ import {
   unknownResource,
 } from "@/lib/admin/route";
 import { getDb } from "@/lib/db";
+import { artAfterSave } from "@/lib/covers/auto";
 
 // GET /api/admin/<resource>: every entry, drafts included, in display order.
 export async function GET(
@@ -42,5 +43,7 @@ export async function POST(
   const result = await createRow(getDb(), resource, await readBody(request));
   if (!result.ok) return failure(result);
   published(resource);
-  return json({ item: result.row }, 201);
+  // A project saved as published with no image: its art is made right after (D95).
+  const art = resource === "projects" && artAfterSave("project", result.row);
+  return json({ item: result.row, ...(art ? { art: true } : {}) }, 201);
 }

@@ -11,6 +11,7 @@ import {
 import { adminConfig } from "@/lib/admin/config";
 import { CREATIVES_RESOURCES, RESOURCES } from "@/lib/admin/resources";
 import { isCreativesResource } from "@/lib/admin/api";
+import { artAfterSave } from "@/lib/covers/auto";
 import { toolName } from "../catalog";
 import { publishedCreatives, publishedPortfolio } from "../revalidate";
 import { hasScope } from "../scopes";
@@ -47,6 +48,11 @@ export function labelOf(row: Row): string {
 
 const refresh = (api: string) =>
   isCreativesResource(api) ? publishedCreatives() : publishedPortfolio();
+
+// A project saved as published with no image gets its art right after (D95).
+const artFor = (api: string, row: Row) => {
+  if (api === "projects") artAfterSave("project", row);
+};
 
 type Translated = { translations?: { fr?: Record<string, unknown> } };
 
@@ -146,6 +152,7 @@ export function resourceTools(api: string): AnyTool[] {
         });
         if (!result.ok) refuse(result, noun);
         refresh(api);
+        artFor(api, result.row);
         return {
           summary: `Added ${noun} ${labelOf(result.row)}`,
           data: result.row,
@@ -175,6 +182,7 @@ export function resourceTools(api: string): AnyTool[] {
         );
         if (!result.ok) refuse(result, noun);
         refresh(api);
+        artFor(api, result.row);
         return {
           summary: `Changed ${noun} ${labelOf(result.row)}`,
           data: result.row,
@@ -200,6 +208,7 @@ export function resourceTools(api: string): AnyTool[] {
           });
           if (!result.ok) refuse(result, noun);
           refresh(api);
+          artFor(api, result.row);
           return {
             summary: `${published ? "Published" : "Hid"} ${noun} ${labelOf(current)}`,
             data: result.row,

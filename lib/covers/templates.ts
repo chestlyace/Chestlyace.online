@@ -22,3 +22,11 @@ export function isCardTemplate(value: unknown): value is CardTemplate {
 export function cardTemplateOf(value: unknown): CardTemplate {
   return isCardTemplate(value) ? value : DEFAULT_CARD_TEMPLATE;
 }
+
+/**
+ * Whether an image address is generated art (D95): the server uploads it into its own
+ * Cloudinary folders (content-schema.md §3a), so the address says so.
+ */
+export function isGeneratedArt(url: string | null | undefined): boolean {
+  return /\/portfolio\/(?:blog|projects)\/generated\//.test(url ?? "");
+}

@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import type { FieldDef, Values } from "@/lib/admin/config";
 import { cardTemplateOf } from "@/lib/covers/templates";
 import { CardTemplateField } from "./CardTemplateField";
+import { CoverGenerator } from "./CoverGenerator";
 import { Switch } from "./Switch";
 import { Dropzone, useUploads } from "./BulkUpload";
 import { UploadField } from "./UploadField";
@@ -82,12 +83,13 @@ export function AdminField({
       .filter(Boolean)
       .join(" ") || undefined;
   const invalid = error ? true : undefined;
+  // Other fields of the form, for a field drawn from them.
+  const str = (name: string) =>
+    typeof values[name] === "string" ? (values[name] as string) : "";
+  const list = (name: string) =>
+    Array.isArray(values[name]) ? (values[name] as string[]) : [];
 
   if (field.type === "cardTemplate") {
-    const str = (name: string) =>
-      typeof values[name] === "string" ? (values[name] as string) : "";
-    const list = (name: string) =>
-      Array.isArray(values[name]) ? (values[name] as string[]) : [];
     return (
       <CardTemplateField
         value={cardTemplateOf(value)}
@@ -309,20 +311,38 @@ export function AdminField({
           )}
         </div>
       ) : field.type === "image" ? (
-        <UploadField
-          id={id}
-          name={field.name}
-          use={field.use}
-          value={text}
-          onChange={onChange}
-          onBlur={() => {
-            const fixed = imageWithScheme(text.trim());
-            if (fixed !== text) onChange(fixed);
-            onBlur(fixed);
-          }}
-          invalid={Boolean(error)}
-          describedBy={describedBy}
-        />
+        <>
+          <UploadField
+            id={id}
+            name={field.name}
+            use={field.use}
+            value={text}
+            onChange={onChange}
+            onBlur={() => {
+              const fixed = imageWithScheme(text.trim());
+              if (fixed !== text) onChange(fixed);
+              onBlur(fixed);
+            }}
+            invalid={Boolean(error)}
+            describedBy={describedBy}
+          />
+          {field.generate && (
+            <div className="mt-3">
+              <CoverGenerator
+                kind={field.generate}
+                id={itemId}
+                topic={{
+                  title: str("title"),
+                  description: str("summary"),
+                  tags: list("techStack"),
+                }}
+                value={text}
+                emptyHint="No image yet: one is made when you publish the project."
+                onKeep={(url) => onChange(url)}
+              />
+            </div>
+          )}
+        </>
       ) : (
         <>
           <input

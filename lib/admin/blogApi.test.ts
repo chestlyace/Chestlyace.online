@@ -222,6 +222,28 @@ describe("the French version", () => {
   });
 });
 
+describe("generated covers (D95)", () => {
+  const generated =
+    "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto/v1/portfolio/blog/generated/a.png";
+
+  it("marks a cover from the generated folder, and clears the mark when it changes", async () => {
+    const post = await made({ slug: "gen", coverUrl: generated });
+    expect(post.coverGenerated).toBe(true);
+    const replaced = await updatePost(db, post.id, {
+      coverUrl:
+        "https://res.cloudinary.com/demo/image/upload/v1/portfolio/blog/mine.png",
+    });
+    expect(replaced).toMatchObject({
+      ok: true,
+      post: { coverGenerated: false },
+    });
+    const removed = await updatePost(db, post.id, { coverUrl: generated });
+    expect(removed).toMatchObject({ ok: true, post: { coverGenerated: true } });
+    const other = await updatePost(db, post.id, { title: "Other" });
+    expect(other).toMatchObject({ ok: true, post: { coverGenerated: true } });
+  });
+});
+
 describe("updatePost", () => {
   it("changes only what is sent, and an empty change is refused", async () => {
     const post = await made({ description: "Keep me" });
