@@ -388,6 +388,10 @@ errors, image upload field with preview. It is its own site on
 | `ConfirmDialog` | §13.23 — also the `destructive` Button variant |
 | `Toast`, `SaveBar` | §13.24, §13.25 |
 | `LoginForm` | §13.26 |
+| `CoverGenerator` | §13.73 — Generate / Regenerate, Keep, the Card template and its preview (D95) |
+
+The **Share card** (§13.72) is not a page component: it is drawn on the server by
+`next/og` from `lib/covers/` for each post's and project's `og.png` (D95).
 
 ## 10. Accessibility checklist
 
@@ -493,6 +497,10 @@ write is in [`blog-markdown.md`](./blog-markdown.md).
 [Draft feedback form](#1369-draft-feedback-form) · [Share dialog](#1370-share-dialog) ·
 [Draft feedback panel](#1371-draft-feedback-panel) (§13.68–13.71); the page is
 [§14.27](#1427-shared-draft-page).
+
+**Cover images (D95):** [Share card](#1372-share-card) ·
+[Cover generator](#1373-cover-generator) ·
+[Generated art style](#1374-generated-art-style) (§13.72–13.74).
 
 **Homepage writing (owner request, 2026-11-28):** the
 [Latest writing](#1428-latest-writing) section (§14.28), built from the Post item
@@ -2413,7 +2421,8 @@ Our own editor (D83), in the admin's plain, functional style (§13.18).
 
 1. **Post details**: the title (a large text field), the description, the address
    (slug, following the title as in §13.21), tags (tag list, §13.21, lowercase
-   kebab-case), the cover (the upload field, §13.22, plus "Use a generated cover"),
+   kebab-case), the cover (the upload field, §13.22, plus "Remove cover", and the
+   cover generator with the Card template, §13.73, D95),
    and a **Settings** disclosure: published date, comments on/off, canonical
    address, series name.
 2. **Tabs:** **Write** · **Preview** · **Markdown** (and **Feedback**, §13.71, once a
@@ -3310,6 +3319,219 @@ name; Delete is labelled "Delete feedback from <name>".
 
 **Approved in:** the shareable-drafts design PR (issue #160).
 
+### 13.72 Share card
+
+**Purpose.** The 1200×630 image a blog post or a project shows when its link is
+shared (LinkedIn, X, Slack, WhatsApp…): its Open Graph and Twitter image (D95). It is
+drawn by code on request, from the post's or project's current fields, so it always
+matches the title. It is never shown on the site's own pages.
+
+**References.** Owner-supplied, 2026-11-29 (images, described and not committed): a "this week in
+design" newsletter card (mesh gradient, small labels in three corners, a huge title,
+a caption with `↘`), a club-night poster (blue grain fading from white, thin rules
+with small labels, huge bold type, a big date), "HELLO WORLD" (dark, huge condensed
+type, blue pills scattered over it), "tradebot" and "HICLOUD" (dark, condensed type
+with pills overlapping it). What we take: **the title is the design**, set huge in a
+condensed face; small mono labels sit on the edges; tags are pills; the background
+is a grain and gradient field. Personalised with the portfolio's own tokens (§2),
+Bebas Neue and JetBrains Mono (§3): blue is the only colour.
+
+**Three templates.** The owner picks one per post and per project (the **Card
+template** field, §13.73); a new entry starts on **Field**. The owner saw mock-ups of all
+three on 2026-11-29 (portfolio tokens, a plain blue field in place of the art).
+
+| Template | From | Look |
+|---|---|---|
+| **Field** | the newsletter card, the club poster | Dark. A ruled top line of labels; a big left-aligned title; tag pills along the bottom with the address |
+| **Pills** | HELLO WORLD, tradebot, HICLOUD | Dark. The wordmark top left; a centred title with up to four tilted pills overlapping it; the full address under it |
+| **Light** | the club poster | White. A big left-aligned title; on the right, blue grain with a big date; outlined pills along the bottom |
+
+**Canvas** (all templates): 1200×630 PNG, 64px side margins, 52–56px top and bottom
+margins. Colours are fixed (an image has no theme): dark `#0A0A0A` with text
+`#F5F5F7`, light `#FFFFFF` with text `#1D1D1F`, blue `#2563EB`, muted `#A1A1A6`
+(dark) and `#6E6E73` (light). A **grain** layer (a committed 1200×630 transparent
+noise PNG, `public/og/grain.png`) is drawn over everything except the text.
+
+**Type.** Title: Bebas Neue, uppercase, leading 0.86. Labels: JetBrains Mono 500,
+20px, tracking +0.08em, uppercase. Pill text: JetBrains Mono 500, 18px (22px in
+Pills). The size of the title follows its length, since the image is drawn without
+measuring text:
+
+| Template | ≤ 12 characters | ≤ 40 | ≤ 70 | longer |
+|---|---|---|---|---|
+| Field, Light | 200px | 128px | 104px | 88px |
+| Pills | 240px | 148px | 120px | 96px |
+
+At most three lines; beyond that the last line ends in "…". Field and Light wrap
+the title in a box 900px (Field) or 700px (Light) wide; Pills centres it in 1000px.
+
+**The artwork layer** (D95: art "without saturating the poster"). The cover art
+(§13.73) never fills the card edge to edge at full strength. Per template:
+
+| Template | Where the art sits | How it is held back |
+|---|---|---|
+| Field | The right 60% of the card | A horizontal fade from `#0A0A0A` (opaque at 35% of the width) to clear at 70%, so the title's side stays black; the art at 85% opacity under a `#0A0A0A` layer at 55%, so the date and address over it keep at least 5.5:1 even on white in the art |
+| Pills | Behind the title, in an ellipse 70% wide and 90% tall, centred | The ellipse fades to `#0A0A0A` at its edge; a `#0A0A0A` layer at 60% over the art keeps the white title at least 5:1 even on white in the art |
+| Light | The right 45% of the card | A fade from white at 50% of the width to clear at 65%; a `#2563EB` layer at 85% over the art. The big date is large text and keeps at least 3:1; the small labels on that side (reading time, address) sit on solid `#2563EB` chips (radius full, 8px × 14px), 5.2:1 |
+
+The same rules apply to an **uploaded** cover or project image (owner, 2026-11-29:
+cards for those too). Cloudinary images are requested grayscale
+(`e_grayscale,c_fill,w_1200,h_630` added to the address), so a colourful screenshot
+does not fight the blue; an image hosted elsewhere is used as it is. The dimming
+above is worked out for white, so it holds for any image.
+
+**No art** (none generated yet, generation failed, or no Bedrock key): the
+template's art area shows the code-drawn field from the mock-ups instead: a radial
+`#2563EB` glow (Field: at the top right; Pills: centred; Light: from the right edge),
+under the grain. A card is always drawn.
+
+**Field, in detail.**
+
+- Top line, 56px from the top, a 2px `#F5F5F7` rule 16px under it: left
+  "CHESTLY ACE · BLOG" (project: "CHESTLY ACE · PROJECT"); centre the post's number,
+  `//012` (its place among published posts by `published_at`, three digits; projects
+  have none); right the date `2026-11-29` (`published_at`, as the post meta, §13.27;
+  project: its category label).
+- Title 140px from the top.
+- Bottom, 52px from the bottom: left up to four tags as pills (`#2563EB`, white text,
+  radius full, 10px × 18px padding, 12px apart; post tags, or the project's first four
+  tech-stack entries), right the address `blog.chestlyace.me ↗` (project:
+  `chestlyace.me ↗`).
+
+**Pills, in detail.**
+
+- Top, 52px: left the wordmark "CHESTLY ACE" (Bebas, 40px); right
+  "BLOG · 2026-11-29" (project: "PROJECT · <CATEGORY>").
+- Title centred, 135px from the top (a one-line title: 190px).
+- Up to four pills (`#2563EB`, white text, radius 12px, lowercase), placed on fixed
+  spots around the title box and filled in this order: above its top-left corner
+  (−4°), off the right end of the first line (+3°), off the left end of the last line
+  (+3°), under its bottom-right corner (−3°). They overlap the title's edges by about
+  30px, as in the references.
+- Bottom, 48px, centred, muted: the page's full address without `https://`
+  (`blog.chestlyace.me/<slug>`, `chestlyace.me/projects/<slug>`).
+
+**Light, in detail.**
+
+- Top left, 56px: "BLOG · CHESTLY ACE" (project: "PROJECT · CHESTLY ACE") over a
+  2px `#1D1D1F` rule, 420px long.
+- Title 140px from the top.
+- Right block, 64px from the right, 160px from the top, white, right-aligned: the day
+  and month in Bebas 120px (`29.11`), a 2px white rule, then "[ 8 MIN READ ]" on a blue chip (the
+  reading time, §13.28). A project shows its category label in Bebas 96px (up to two
+  lines) and no line under it.
+- Bottom, 52px: left up to three outlined pills (2px `#1D1D1F` edge, radius full,
+  8px × 16px), right the address with `↗` in white on a blue chip.
+
+**French.** On a French page the card uses the French title and labels: "PROJET",
+"[ 8 MIN DE LECTURE ]"; "BLOG" and the date stay as they are.
+
+**Where it is served.** `blog.chestlyace.me/<slug>/og.png` and `/fr/<slug>/og.png`;
+`chestlyace.me/projects/<slug>/og.png` and `/fr/projects/<slug>/og.png` (route handlers
+with `next/og`'s `ImageResponse`, D95). The page's `og:image` and `twitter:image`
+point there with `?v=<updated_at as a number>`, so a change gives a new address and
+previews refresh; the response is cached for a year (`immutable`). Twitter's card
+becomes `summary_large_image`. A draft, an unpublished project or an unknown slug
+answers 404. Shared drafts (§14.27) keep their current preview.
+
+**Accessibility.** `og:image:alt` is the title. The text on every template keeps at
+least 4.5:1 over its background, and the Light date (large text) at least 3:1, worked
+out for white at the brightest point of the art layer above.
+
+**Approved in:** the cover-images design PR (issue #180).
+
+### 13.73 Cover generator
+
+**Purpose.** Makes the AI artwork for a blog post's cover or a project's image, and
+picks the post's or project's Share card template (§13.72). In the blog editor's post
+details (§13.48) and in the project form (§14.11).
+
+**References.** The owner's plan (2026-11-29): a preview before anything is kept,
+one action to regenerate, and automatic generation so publishing never waits on it.
+Built from the upload field (§13.22), the buttons (§13.1) and the inline pending
+states (§13.66).
+
+**Anatomy.** Under the cover's (project: the image's) upload field:
+
+1. **Generate cover** (project: **Generate image**): a secondary `sm` Button with a
+   Lucide `sparkles` icon, shown while the field is empty. When a generated image is
+   in the field, it reads **Regenerate**.
+2. **The result panel**, shown after a generation: the art in a 16:9 frame (radius
+   `md`, max 360px wide) and three buttons: **Keep** (primary `sm`), **Regenerate**
+   (secondary `sm`), **Discard** (ghost `sm`).
+3. **Card template**: a segmented control, **Field · Pills · Light**, with a preview of
+   the Share card beneath it at 600×315 (radius `md`, `border` edge), drawn from the
+   form's current, unsaved values (`POST /api/admin/share-card/preview`, 500ms after
+   the last change).
+
+The existing "Use a generated cover" button (§13.48) becomes **Remove cover**, and the
+empty field's helper reads "No cover yet: one is made when you publish." (project:
+"No image yet: one is made when you publish the project.").
+
+**States.**
+
+| State | Treatment |
+|---|---|
+| Ready | As above |
+| Generating | The button is busy ("Generating…", the spinner of §13.66) and the result panel shows a 16:9 skeleton (§13.65). It takes 10–30 seconds; the rest of the form stays usable |
+| Result | The panel with Keep · Regenerate · Discard. Nothing changes in the entry until Keep; Keep fills the field (as an upload would) and marks the form unsaved (§13.25) |
+| Blocked by the model's filter | `danger` text: "The image model refused this one. Try again, or change the title or tags." |
+| Failed | `danger` text: "Couldn't make an image. Try again." with a "Try again" text button |
+| Daily limit reached | Disabled, with "The limit of <n> images a day is used up. Try again later." |
+| Not set up | Disabled, with "Image generation isn't set up (no Bedrock key)." |
+
+**Automatic generation.** When a post is published, or a project is saved as
+published, **with its cover or image field empty**, it is published at once and the
+art is made right after (`after()`): uploaded, saved to the entry, and the pages
+revalidated. The admin shows the toast (§13.24) "Published. A cover is being made." (project:
+"Published. An image is being made."). If it fails, nothing changes: the post keeps the "no cover" frame (§13.27) and the
+card keeps the code-drawn field. It never runs for an entry that has an image.
+
+**Motion.** The result panel and the card preview fade in (200ms); swapping the
+template cross-fades the preview (150ms). Reduced motion: no fades.
+
+**Accessibility.** The segmented control is a radio group labelled "Card template".
+Generation progress is announced politely ("Generating an image", then "Image ready"
+or the error). The result image and the card preview have `alt=""`; the buttons name
+what they do.
+
+**Approved in:** the cover-images design PR (issue #180).
+
+### 13.74 Generated art style
+
+**Purpose.** Keeps every generated image in one recognisable series (D95). It is not
+a component: it is the fixed part of every request sent to the image model.
+
+**References.** The owner's references (§13.72) put a grain and gradient field behind
+the type, and the owner asked for the portfolio's colours and look (2026-11-29). So
+the art is **abstract**: soft blurred forms and film grain in the portfolio's blue
+and black, with one simple shape that hints at the topic. No illustration, no
+objects drawn literally, no text.
+
+**The request** (Stable Image Ultra on Bedrock, D95):
+
+| Field | Value |
+|---|---|
+| `prompt` | The **style** part, then the **topic** part (below) |
+| `negative_prompt` | `text, letters, words, numbers, typography, logo, watermark, signature, people, faces, hands, photograph, photorealistic, busy, cluttered, bright colours, red, orange, green, yellow, purple, pink` |
+| `aspect_ratio` | `16:9` (the cover frame, §13.27; the card crops it) |
+| `output_format` | `png` |
+| `seed` | `0` (random) each time, so Regenerate gives a new image |
+
+**Style** (never changes):
+
+> Abstract minimal composition. Soft blurred gradient forms and fine film grain on a
+> near-black background (#0A0A0A), in cobalt blue (#2563EB) with lighter blue
+> (#60A5FA) highlights and small touches of white. One simple abstract shape
+> suggests the subject. Large areas of calm empty dark space. Precise, modern,
+> quiet. No text.
+
+**Topic** (per entry): "The subject, suggested abstractly: <title>. <description>.
+Themes: <tags>." A project uses its summary and its tech stack. The English values
+are used, whatever the page language.
+
+**Approved in:** the cover-images design PR (issue #180).
+
 ## 14. Page and section specs
 
 The main site's homepage (`/`) and the project page (`/projects/[slug]`). Each
@@ -4080,7 +4302,8 @@ projects are listed first on the site whatever the order here; the list shows a
 | | Category label | Text | | e.g. Full Stack; max 30 |
 | | Featured | Switch | | Full-width row on the homepage |
 | | Summary | Long text | ✓ | The card and page summary; max 300 |
-| | Image | Upload (image) | | `portfolio/projects`; the card and the page's hero |
+| | Image | Upload (image) | | `portfolio/projects`; the card and the page's hero. With **Generate image** (§13.73, D95) |
+| | Card template | Segmented control | | Field · Pills · Light, with the Share card preview (§13.72–13.73); default Field |
 | | Tech stack | Tag list | | Chips on the project page; max 12 |
 | Links | Live link | URL | | |
 | | Live link is private | Switch | | Shows a "Private" tag instead of a button |

@@ -41,6 +41,7 @@ sites from leaking into each other (see §3).
 | Image/file uploads | Cloudinary (existing assets already live there) | Proposed — Q14 |
 | Blog | Posts in Postgres, written in the admin's block editor as custom markdown; rendered on the server (unified/remark/rehype + Shiki), cached with the `blog` tag | Decided (D83, supersedes D7) |
 | Creatives content | Headless CMS | CMS choice open — Q1 |
+| Cover art and share cards | Stable Image Ultra on Amazon Bedrock (`us-west-2`), called with `fetch` and a hand-made SigV4 signature (`node:crypto`, no AWS SDK); share cards drawn with `next/og` (part of Next, no new dependency) | Decided (D95) |
 | Hosting | AWS EC2 `t3.small` running Ubuntu 24.04: Node 24 under systemd, Caddy for HTTPS, deploys from GitHub Actions (`hosting.md`) | Decided (D94, replaces D2's Vercel) |
 | Package manager | pnpm 10 (pinned in `packageManager`; newest major Vercel supports) | Decided (D16) |
 | Lint / format | ESLint (`eslint-config-next`) + Prettier (Markdown excluded) | Decided |
@@ -175,6 +176,8 @@ chestlyace.me/
 │  ├─ db.ts
 │  ├─ auth.ts
 │  ├─ cloudinary.ts
+│  ├─ bedrock.ts                   # Bedrock InvokeModel, signed with SigV4 by hand (D95)
+│  ├─ covers/                      # art prompt, generation, Share card templates (D95)
 │  ├─ cms.ts                       # creatives CMS client
 │  └─ blog/                        # markdown parsing/rendering, DEV client, session parser
 ├─ public/                         # brand/logo.png, favicons, resume, OG images
@@ -273,6 +276,10 @@ Full schema and endpoints: `content-schema.md`.
 | `ADMIN_PASSWORD_HASH` | admin | bcrypt hash, never the plain password |
 | `SESSION_SECRET` | admin | 32+ random bytes |
 | `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | admin uploads | |
+| `BEDROCK_ACCESS_KEY_ID` / `BEDROCK_SECRET_ACCESS_KEY` | cover generator (D95) | An IAM user's key that may only invoke the image model (`hosting.md` §4b). Unset: generation is off and the button says so |
+| `BEDROCK_REGION` | cover generator | Default `us-west-2`, the only region with Stable Image Ultra |
+| `BEDROCK_IMAGE_MODEL` | cover generator | Default `stability.stable-image-ultra-v1:1` |
+| `COVER_DAILY_LIMIT` | cover generator | Images per 24 hours; default 20 (`content-schema.md` §3a) |
 | `CMS_*` | creatives | Depends on the CMS chosen |
 | `REVALIDATE_SECRET` | `/api/revalidate` | Shared with the CMS webhook |
 | `NEXT_PUBLIC_MAIN_URL`, `NEXT_PUBLIC_CREATIVES_URL`, `NEXT_PUBLIC_BLOG_URL` | cross-site links | Override `lib/sites.ts` per environment |

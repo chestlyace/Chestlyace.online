@@ -435,3 +435,27 @@ the end.
 in; feedback sent there appears in the editor's Feedback tab and by email; a turned-off
 or renewed link answers 404; a published post's link goes to the post; the page is
 never indexed or listed; the public blog never shows a draft.
+
+## Automatic cover images (owner request, 2026-11-29; D95)
+
+**Goal:** every blog post and main-site project gets a cover image and a share card
+with no design work: abstract AI artwork in one house style (Stable Image Ultra on
+Amazon Bedrock) and a code-drawn 1200×630 card in one of three templates for link
+previews (`design.md` §13.72–13.74; `content-schema.md` §3a; `architecture.md` §8;
+`hosting.md` §4b).
+
+| Step | Content | Status |
+|---|---|---|
+| C.1 Design | The specs, the schema, the environment variables, the Bedrock runbook and D95; docs only | In review (issue #180) |
+| C.2 Share card | Migration (`card_template` on `blog_posts` and `projects`), the three templates with the code-drawn field, the fonts and grain files, the `og.png` routes in English and French, the pages' `og:image` and `summary_large_image`, the Card template control with its preview in the editor and the project form, tests | Not started |
+| C.3 Artwork | Migration (`cover_generated`, `image_generated`, `cover_generations`), `lib/bedrock.ts` (SigV4 by hand), the style prompt, the server upload to Cloudinary, the cover generator (Generate, Keep, Regenerate, Discard and its states), automatic generation after publishing (also when publishing through MCP), the daily limit, the art layer in the share card, tests | Not started |
+
+**Order and review** (owner, 2026-11-29): one issue and one pull request per step,
+**stacked** as D90 describes, without waiting for a merge in between; the owner
+reviews and merges them in order at the end.
+
+**Done when:** a published post or project with no image gets generated art without
+any action; Generate, Regenerate, Keep and Discard work in the editor and the project
+form; sharing a post's or project's link shows its card in the chosen template, in
+English or French; with no Bedrock key, or when generation fails, posts still publish
+and cards still draw with the plain field.

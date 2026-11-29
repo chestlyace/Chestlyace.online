@@ -238,8 +238,8 @@ after load.
 ### Other
 
 - Each site has its own canonical URLs, sitemap, and Open Graph image.
-- Generated OG images per project / post / piece (`opengraph-image.tsx`) are a
-  nice-to-have.
+- Generated OG images per project and post are decided (D95): the Share card,
+  `design.md` §13.72. Creatives pieces keep the site image.
 
 ## 5. Static files
 
