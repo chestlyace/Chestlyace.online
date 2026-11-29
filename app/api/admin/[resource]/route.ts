@@ -6,6 +6,7 @@ import {
   published,
   readBody,
   unknownResource,
+  warmSaved,
 } from "@/lib/admin/route";
 import { getDb } from "@/lib/db";
 
@@ -42,5 +43,6 @@ export async function POST(
   const result = await createRow(getDb(), resource, await readBody(request));
   if (!result.ok) return failure(result);
   published(resource);
+  warmSaved(resource, result.row);
   return json({ item: result.row }, 201);
 }

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useReveal } from "@/components/blog/blocks/useReveal";
 import { placeholderUrl, responsiveImage } from "@/lib/cloudinary";
+import { PICTURE_TILE_WIDTHS } from "@/lib/creatives/eventImageWidths";
 import { tileRatio } from "@/lib/creatives/gallery";
 import type { PublicEvent } from "@/lib/creatives/data";
 import { PictureLightbox } from "./PictureLightbox";
@@ -12,7 +13,6 @@ import { format } from "@/lib/i18n/format";
 
 type Picture = PublicEvent["images"][number];
 
-const WIDTHS = [480, 800, 1200, 1600];
 // The tile's real width: one column with the 16px gutters on a phone, two with the
 // 24px gutters, then three in the 8 of 12 columns beside the sidebar (40px gaps,
 // 32px gutters), which stop growing with the 1280px container.
@@ -38,7 +38,7 @@ function PictureTile({
   const t = useCreativesText();
   const root = useRef<HTMLLIElement>(null);
   useReveal(root);
-  const image = responsiveImage(picture.url, WIDTHS);
+  const image = responsiveImage(picture.url, PICTURE_TILE_WIDTHS);
   const placeholder = inlinePlaceholder ?? placeholderUrl(picture.url);
   return (
     <li
