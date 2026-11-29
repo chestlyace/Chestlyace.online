@@ -121,6 +121,8 @@ CREATE TABLE projects (
   gallery_urls          text[] NOT NULL DEFAULT '{}',  -- extra screenshots, in order
   order_index           integer NOT NULL DEFAULT 0,
   is_published          boolean NOT NULL DEFAULT true,
+  image_generated       boolean NOT NULL DEFAULT false,  -- image_url is generated art (D95)
+  card_template         text NOT NULL DEFAULT 'field',   -- Share card: 'field' | 'pills' | 'light' (D95)
   created_at            timestamptz NOT NULL DEFAULT now(),
   updated_at            timestamptz NOT NULL DEFAULT now()
 );
@@ -284,6 +286,37 @@ address gets `f_auto,q_auto` after `/image/upload/`, so Cloudinary serves each
 browser the best format. Images render through `next/image` (Cloudinary loader), replacing the
 old `optimizeCloudinaryImage()` string rewriting.
 
+### 3a. Generated images (D95)
+
+The cover generator (`design.md` §13.73) asks Stable Image Ultra on Amazon Bedrock
+for a 16:9 PNG (`lib/bedrock.ts`, `architecture.md` §8) and the **server** uploads it
+to Cloudinary with a signed upload (the same signature code as §3, no SDK), then
+returns the address with `f_auto,q_auto`. Nothing is stored in the entry until the
+owner presses Keep and saves, or until automatic generation saves it.
+
+| Use | Cloudinary folder | Transform |
+|---|---|---|
+| Generated blog cover | `portfolio/blog/generated` | none (16:9 as the model returns it) |
+| Generated project image | `portfolio/projects/generated` | none |
+
+Images that are discarded or replaced stay on Cloudinary, as with uploads.
+
+Every request is logged, to keep the daily limit (`COVER_DAILY_LIMIT`, default 20)
+and to show what was spent:
+
+```sql
+cover_generations
+  id           serial primary key
+  kind         text not null        -- 'blog_post' | 'project'
+  target_id    integer not null     -- blog_posts.id or projects.id (no foreign key: kept when the entry is deleted)
+  trigger      text not null        -- 'button' | 'publish'
+  status       text not null        -- 'ok' | 'filtered' | 'failed'
+  image_url    text                 -- the Cloudinary address when status = 'ok'
+  created_at   timestamptz not null default now()
+```
+
+The limit counts the rows of the last 24 hours, whatever their status.
+
 ---
 
 ## 4. Blog — database tables
@@ -301,6 +334,8 @@ blog_posts
   content           text not null default ''  -- custom markdown
   cover_url         text                      -- Cloudinary address
   cover_alt         text                      -- empty = decorative
+  cover_generated   boolean not null default false  -- cover_url is generated art (D95)
+  card_template     text not null default 'field'   -- Share card: 'field' | 'pills' | 'light' (D95)
   tags              text[] not null default '{}'  -- lowercase kebab-case; no categories (Q16)
   status            text not null default 'draft'   -- 'draft' | 'published'
   published_at      timestamptz               -- shown date and sort order

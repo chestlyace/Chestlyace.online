@@ -245,6 +245,46 @@ done
 The two lines must match. Then `rm /tmp/prisma.dump`. The migrations table comes
 across with the data, so the first deploy's migration step (§6) has nothing to do.
 
+## 4b. Cover images: the Bedrock key (D95)
+
+Only needed for the cover generator (`design.md` §13.73). Without it the site works
+and the Generate button says generation isn't set up.
+
+- [ ] AWS console, region **US West (Oregon) `us-west-2`** (the only region with the
+      model) → Amazon Bedrock → **Model access** → enable **Stability AI Stable Image
+      Ultra** and accept its terms. Note the price per image shown there.
+- [ ] IAM → **Users** → create `chestlyace-covers`, no console access, with this inline
+      policy and nothing else:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": "bedrock:InvokeModel",
+    "Resource": "arn:aws:bedrock:us-west-2::foundation-model/stability.stable-image-ultra-v1:1"
+  }]
+}
+```
+
+- [ ] On that user → **Security credentials** → **Create access key** ("Application
+      running outside AWS"). On the server, open the environment file (§4) with
+      `sudoedit /srv/chestlyace/shared/env`, add the two lines below with the key's
+      values, save, and restart. (Typing them into the editor keeps the secret out of
+      the shell history.)
+
+```
+BEDROCK_ACCESS_KEY_ID=<access key id>
+BEDROCK_SECRET_ACCESS_KEY=<secret access key>
+```
+
+```bash
+sudo systemctl restart chestlyace
+```
+
+- [ ] Optional: AWS Budgets → a monthly budget with an email alert, as a second guard
+      after `COVER_DAILY_LIMIT`.
+
 ## 5. GitHub: the deploy key and secrets
 
 - [ ] On your machine, make a key only GitHub Actions will use:
