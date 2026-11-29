@@ -33,6 +33,11 @@ export type CardData = {
   readingMinutes?: number | null;
   /** A project's category label. */
   category?: string | null;
+  /**
+   * The post's cover or the project's image, drawn held back (§13.72, "The artwork
+   * layer"); none draws the code-drawn field instead.
+   */
+  art?: { url: string; generated: boolean } | null;
 };
 
 // The title's size follows its length: the image is drawn without measuring text
@@ -130,6 +135,41 @@ export function cardVersion(data: CardData): string {
     .update(JSON.stringify(data))
     .digest("hex")
     .slice(0, 12);
+}
+
+/**
+ * Where the card fetches its art from. A Cloudinary image comes cropped to the card,
+ * as a JPEG (the renderer reads no WebP or AVIF), and grayscale unless it is generated
+ * art, so an uploaded screenshot doesn't fight the blue. Other addresses stay as they
+ * are; a bare file name from the old site is on the site itself.
+ */
+export function artSource(
+  art: NonNullable<CardData["art"]>,
+  origin: string,
+): string {
+  let url: URL;
+  try {
+    url = new URL(art.url, origin);
+  } catch {
+    return art.url;
+  }
+  if (
+    url.hostname === "res.cloudinary.com" &&
+    url.pathname.includes("/image/upload/")
+  ) {
+    const transform = [
+      "c_fill,w_1200,h_630,g_auto",
+      art.generated ? null : "e_grayscale",
+      "f_jpg,q_85",
+    ]
+      .filter(Boolean)
+      .join(",");
+    url.pathname = url.pathname.replace(
+      /\/image\/upload\/(?:[^/]*(?:f_auto|q_auto)[^/]*\/)?/,
+      `/image/upload/${transform}/`,
+    );
+  }
+  return url.toString();
 }
 
 /** The card's address for a page: `<path>/og.png?v=…`. */

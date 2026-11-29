@@ -120,6 +120,13 @@
       "when": 1795983394162,
       "tag": "0016_share_card_template",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795984438482,
+      "tag": "0017_generated_covers",
+      "breakpoints": true
     }
   ]
 }

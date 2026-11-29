@@ -48,7 +48,8 @@ export type FieldDef =
   | (Base & { type: "text"; max: number; placeholder?: string })
   | (Base & { type: "long"; max: number; placeholder?: string })
   | (Base & { type: "url" })
-  | (Base & { type: "image"; use: UploadUse })
+  // `generate`: the cover generator under it (design.md §13.73, D95).
+  | (Base & { type: "image"; use: UploadUse; generate?: "project" })
   | (Base & { type: "date" })
   | (Base & { type: "select"; options: Options })
   | (Base & { type: "switch" })
@@ -438,6 +439,7 @@ const projects: AdminConfig = {
           type: "image",
           name: "imageUrl",
           use: "project",
+          generate: "project",
           label: "Image",
           optional: true,
           helper: "The card's image and the page's main image.",

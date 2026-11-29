@@ -8,6 +8,7 @@ import {
   readBody,
 } from "@/lib/admin/route";
 import { getDb } from "@/lib/db";
+import { artAfterSave } from "@/lib/covers/auto";
 
 // GET, PATCH and DELETE /api/admin/blog/<id>
 export async function GET(
@@ -32,7 +33,9 @@ export async function PATCH(
   const result = await updatePost(getDb(), id, await readBody(request));
   if (!result.ok) return failure(result);
   publishedBlog();
-  return json({ item: result.post });
+  // Published with no cover: its art is made right after (D95).
+  const art = artAfterSave("blog_post", result.post);
+  return json({ item: result.post, ...(art ? { art: true } : {}) });
 }
 
 export async function DELETE(
