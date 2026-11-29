@@ -186,6 +186,8 @@ export function EditorForm({
       const result = (await response.json().catch(() => ({}))) as {
         item?: AdminRow;
         fields?: Record<string, string>;
+        /** Its image is being made (D95, design.md §13.73). */
+        art?: boolean;
       };
 
       if (response.ok) {
@@ -196,9 +198,11 @@ export function EditorForm({
         setValues(kept);
         const live = !config.hasPublished || values.isPublished === true;
         toast.success(
-          live
-            ? "Saved. It's live on the site."
-            : "Saved. It's a draft, so it isn't on the site yet.",
+          result.art
+            ? "Published. An image is being made."
+            : live
+              ? "Saved. It's live on the site."
+              : "Saved. It's a draft, so it isn't on the site yet.",
         );
         if (editing) {
           setSavedRecently(true);

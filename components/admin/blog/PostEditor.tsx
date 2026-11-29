@@ -213,6 +213,8 @@ export function PostEditor({
       const result = (await response.json().catch(() => ({}))) as {
         item?: Parameters<typeof snapshotOf>[0] & { id: number };
         fields?: Record<string, string>;
+        /** Its cover is being made (D95, design.md §13.73). */
+        art?: boolean;
       };
       if (response.ok && result.item) {
         ok = true;
@@ -242,7 +244,9 @@ export function PostEditor({
           flash("saved");
           toast.success(
             options.status === "published" && status !== "published"
-              ? "Published. It's live on the blog."
+              ? result.art
+                ? "Published. A cover is being made."
+                : "Published. It's live on the blog."
               : options.status === "draft" && status === "published"
                 ? "Unpublished. It's a draft again."
                 : "Saved.",

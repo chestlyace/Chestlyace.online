@@ -10,6 +10,7 @@ import type { FieldDef } from "@/lib/admin/config";
 import { cn } from "@/lib/cn";
 import { AdminField } from "../fields";
 import { CardTemplateField } from "../CardTemplateField";
+import { CoverGenerator } from "../CoverGenerator";
 
 type Errors = Record<string, string | undefined>;
 
@@ -146,15 +147,26 @@ export function PostDetails({
                   onChange("coverAlt", "");
                 }}
               >
-                Use a generated cover
+                Remove cover
               </Button>
             </div>
           </>
-        ) : (
-          <p className="text-sm text-muted">
-            No cover: the blog shows a generated one.
-          </p>
-        )}
+        ) : null}
+        <CoverGenerator
+          kind="post"
+          id={postId}
+          topic={{
+            title: details.title,
+            description: details.description,
+            tags: details.tags,
+          }}
+          value={details.coverUrl}
+          emptyHint="No cover yet: one is made when you publish."
+          onKeep={(url) => {
+            onChange("coverUrl", url);
+            onChange("coverAlt", "");
+          }}
+        />
       </div>
 
       <CardTemplateField
