@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { preconnect } from "react-dom";
 import { AlbumButton } from "@/components/creatives/AlbumButton";
 import { ContactBlock } from "@/components/creatives/ContactBlock";
 import { Details } from "@/components/creatives/Details";
@@ -10,6 +11,7 @@ import { Container } from "@/components/shared/Container";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { getCachedEvents } from "@/lib/creatives/cache";
 import { formatEventDate, nextEvent } from "@/lib/creatives/events";
+import { inlinePlaceholders } from "@/lib/creatives/placeholders";
 import { eventJsonLd } from "@/lib/creatives/seo";
 import { pageMetadata } from "@/lib/seo";
 import { isLang } from "@/lib/i18n";
@@ -57,6 +59,11 @@ export default async function EventPage({
   const event = events.find((e) => e.slug === slug);
   if (!event) notFound();
   const next = nextEvent(events, slug);
+  // The pictures come from Cloudinary: open the connection while the page loads.
+  preconnect("https://res.cloudinary.com");
+  const placeholders = await inlinePlaceholders(
+    event.images.map((picture) => picture.url),
+  );
 
   return (
     <>
@@ -90,7 +97,7 @@ export default async function EventPage({
                 {event.description}
               </p>
             )}
-            <EventPictures event={event} />
+            <EventPictures event={event} placeholders={placeholders} />
           </div>
         </Container>
       </div>

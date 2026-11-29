@@ -13,24 +13,33 @@ import { format } from "@/lib/i18n/format";
 type Picture = PublicEvent["images"][number];
 
 const WIDTHS = [480, 800, 1200, 1600];
-const SIZES = "(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw";
+// The tile's real width: one column with the 16px gutters on a phone, two with the
+// 24px gutters, then three in the 8 of 12 columns beside the sidebar (40px gaps,
+// 32px gutters), which stop growing with the 1280px container.
+const SIZES =
+  "(min-width: 1344px) 272px, (min-width: 1024px) calc(22.2vw - 27px), (min-width: 640px) calc(50vw - 30px), calc(100vw - 32px)";
+/** The first row (up to three columns) loads at once (§13.51's shared rules). */
+const EAGER = 3;
 
 function PictureTile({
   picture,
   index,
   span,
+  inlinePlaceholder,
   onOpen,
 }: {
   picture: Picture;
   index: number;
   span: number | null;
+  /** The blur as a `data:` address, when the page could fetch it. */
+  inlinePlaceholder: string | undefined;
   onOpen: (index: number, from: DOMRect) => void;
 }) {
   const t = useCreativesText();
   const root = useRef<HTMLLIElement>(null);
   useReveal(root);
   const image = responsiveImage(picture.url, WIDTHS);
-  const placeholder = placeholderUrl(picture.url);
+  const placeholder = inlinePlaceholder ?? placeholderUrl(picture.url);
   return (
     <li
       ref={root}
@@ -59,7 +68,7 @@ function PictureTile({
           width={picture.width}
           height={picture.height}
           alt=""
-          loading={index < 2 ? "eager" : "lazy"}
+          loading={index < EAGER ? "eager" : "lazy"}
           decoding="async"
           className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.03]"
         />
@@ -69,8 +78,15 @@ function PictureTile({
 }
 
 // The event's selected pictures (design.md §14.23): the masonry of §13.51 without
-// titles, and a lightbox through them with their captions.
-export function EventPictures({ event }: { event: PublicEvent }) {
+// titles, and a lightbox through them with their captions. `placeholders` holds the
+// blurs the page inlined, by picture address.
+export function EventPictures({
+  event,
+  placeholders = {},
+}: {
+  event: PublicEvent;
+  placeholders?: Record<string, string>;
+}) {
   const t = useCreativesText();
   const pictures = event.images;
   const { grid, spans, ready, style } = useMasonry(pictures);
@@ -96,6 +112,7 @@ export function EventPictures({ event }: { event: PublicEvent }) {
               picture={picture}
               index={index}
               span={spans[index]}
+              inlinePlaceholder={placeholders[picture.url]}
               onOpen={(i, from) => {
                 setOrigin(from);
                 setOpen(i);
