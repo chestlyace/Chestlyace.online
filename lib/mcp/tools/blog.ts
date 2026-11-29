@@ -19,6 +19,7 @@ import {
 import { findProblems } from "@/lib/blog/markdown";
 import type { Database } from "@/lib/db";
 import { artAfterSave } from "@/lib/covers/auto";
+import { CARD_TEMPLATES } from "@/lib/covers/templates";
 import { publishedBlog } from "../revalidate";
 import { hasScope } from "../scopes";
 import {
@@ -57,6 +58,11 @@ const fields = {
     .nullable()
     .describe("Cover picture address from media_upload_*, or null"),
   coverAlt: z.string().nullable().describe("The cover's description"),
+  cardTemplate: z
+    .enum(CARD_TEMPLATES)
+    .describe(
+      "The link-preview card's template: field (default), pills or light (D95)",
+    ),
   tags: z.array(z.string()).describe("Up to 8 tags"),
   commentsEnabled: z.boolean(),
   canonicalUrl: z
@@ -217,6 +223,7 @@ const create = defineTool({
     content: fields.content.optional(),
     coverUrl: fields.coverUrl.optional(),
     coverAlt: fields.coverAlt.optional(),
+    cardTemplate: fields.cardTemplate.optional(),
     tags: fields.tags.optional(),
     commentsEnabled: fields.commentsEnabled.optional(),
     canonicalUrl: fields.canonicalUrl.optional(),
@@ -252,6 +259,7 @@ const update = defineTool({
     content: fields.content.optional(),
     coverUrl: fields.coverUrl.optional(),
     coverAlt: fields.coverAlt.optional(),
+    cardTemplate: fields.cardTemplate.optional(),
     tags: fields.tags.optional(),
     commentsEnabled: fields.commentsEnabled.optional(),
     canonicalUrl: fields.canonicalUrl.optional(),
