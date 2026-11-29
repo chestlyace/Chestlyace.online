@@ -60,9 +60,8 @@ export function CardTemplateField({
           if (old) URL.revokeObjectURL(old);
           return url;
         });
-      } catch (error) {
+      } catch {
         if (!controller.signal.aborted) setFailed(true);
-        void error;
       }
     }, DEBOUNCE_MS);
     return () => {
