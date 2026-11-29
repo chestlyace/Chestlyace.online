@@ -108,6 +108,28 @@ describe("createRow", () => {
     );
   });
 
+  it("marks a project's generated image, and starts on the Field card (D95)", async () => {
+    const result = await createRow(db, "projects", {
+      title: "Gen",
+      slug: "gen",
+      summary: "s",
+      isFeatured: false,
+      isLiveUrlPrivate: false,
+      isSourceUrlPrivate: false,
+      imageUrl:
+        "https://res.cloudinary.com/demo/image/upload/v1/portfolio/projects/generated/a.png",
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      row: { imageGenerated: true, cardTemplate: "field" },
+    });
+    if (!result.ok) return;
+    const changed = await updateRow(db, "projects", result.row.id, {
+      imageUrl: "https://example.com/shot.png",
+    });
+    expect(changed).toMatchObject({ ok: true, row: { imageGenerated: false } });
+  });
+
   it("socials have no published flag", async () => {
     const result = await createRow(db, "socials", {
       platform: "Mastodon",

@@ -139,6 +139,8 @@ export const projects = pgTable("projects", {
     .default(sql`'{}'::jsonb`),
   // The Share card's template (design.md §13.72, D95).
   cardTemplate: text("card_template").notNull().default("field"),
+  // `image_url` is generated art (D95, design.md §13.73).
+  imageGenerated: boolean("image_generated").notNull().default(false),
   ...ordering,
   ...translationsColumn,
   ...timestamps,
@@ -238,6 +240,8 @@ export const blogPosts = pgTable(
     shareCreatedAt: timestamp("share_created_at", { withTimezone: true }),
     // The Share card's template (design.md §13.72, D95).
     cardTemplate: text("card_template").notNull().default("field"),
+    // `cover_url` is generated art (D95, design.md §13.73).
+    coverGenerated: boolean("cover_generated").notNull().default(false),
     ...translationsColumn,
     ...timestamps,
   },
@@ -651,4 +655,34 @@ export const agentActivity = pgTable(
     at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("agent_activity_at_idx").on(t.at)],
+);
+
+// Every request for generated art (D95, content-schema.md §3a): the daily limit counts
+// these, and they show what was spent. `target_id` is the post's or project's id, or
+// null for one not saved yet; no foreign key, so the row stays when the entry goes.
+export const coverGenerations = pgTable(
+  "cover_generations",
+  {
+    id: serial("id").primaryKey(),
+    kind: text("kind").notNull(),
+    targetId: integer("target_id"),
+    trigger: text("trigger").notNull(),
+    status: text("status").notNull(),
+    imageUrl: text("image_url"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("cover_generations_kind", sql`${t.kind} IN ('blog_post', 'project')`),
+    check(
+      "cover_generations_trigger",
+      sql`${t.trigger} IN ('button', 'publish')`,
+    ),
+    check(
+      "cover_generations_status",
+      sql`${t.status} IN ('ok', 'filtered', 'failed')`,
+    ),
+    index("cover_generations_created_at_idx").on(t.createdAt),
+  ],
 );

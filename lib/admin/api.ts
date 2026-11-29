@@ -9,6 +9,7 @@ import {
   type CreativesSettings,
 } from "@/lib/creativesCopy";
 import { withDefaults, type NewsletterSettings } from "@/lib/newsletterCopy";
+import { isGeneratedArt } from "@/lib/covers/templates";
 import { gallerySizesFor, type GallerySizes } from "./gallerySizes";
 import {
   certificationSchema,
@@ -240,6 +241,7 @@ export async function createRow(
       .values({
         ...parsed.data,
         ...extra,
+        ...generatedFlag(name, parsed.data),
         orderIndex: (Number(top) || 0) + 1,
       } as never)
       .returning();
@@ -249,6 +251,13 @@ export async function createRow(
     if (clash) return clash;
     throw error;
   }
+}
+
+// A project's image is marked as generated art when its address is in the generated
+// folder (D95), so replacing or removing it clears the mark.
+function generatedFlag(name: string, data: Record<string, unknown>) {
+  if (name !== "projects" || !("imageUrl" in data)) return {};
+  return { imageGenerated: isGeneratedArt(data.imageUrl as string | null) };
 }
 
 export async function updateRow(
@@ -287,7 +296,11 @@ export async function updateRow(
     });
     const [row] = await db
       .update(table)
-      .set({ ...parsed.data, ...extra } as never)
+      .set({
+        ...parsed.data,
+        ...extra,
+        ...generatedFlag(name, parsed.data),
+      } as never)
       .where(eq(table.id, id))
       .returning();
     return row ? { ok: true, row: row as Row } : notFound;

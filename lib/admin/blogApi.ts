@@ -1,6 +1,7 @@
 import { desc, eq, sql } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { findProblems } from "@/lib/blog/markdown";
+import { isGeneratedArt } from "@/lib/covers/templates";
 import type { Database } from "@/lib/db";
 import type { Failure } from "./api";
 import { blogPostSchema, fieldErrors } from "./schemas";
@@ -152,6 +153,7 @@ export async function createPost(
       .insert(blogPosts)
       .values({
         ...data,
+        coverGenerated: isGeneratedArt(data.coverUrl),
         publishedAt: data.publishedAt
           ? new Date(data.publishedAt)
           : data.status === "published"
@@ -188,6 +190,9 @@ export async function updatePost(
 
   const { publishedAt, ...rest } = parsed.data;
   const changes: Partial<typeof blogPosts.$inferInsert> = { ...rest };
+  // Generated art is marked by its address (D95): a new cover clears or sets it.
+  if (rest.coverUrl !== undefined)
+    changes.coverGenerated = isGeneratedArt(rest.coverUrl);
   if (publishedAt !== undefined)
     changes.publishedAt = publishedAt ? new Date(publishedAt) : null;
   // Going live for the first time stamps the date; unpublishing keeps it, so a
