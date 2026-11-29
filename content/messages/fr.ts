@@ -142,6 +142,11 @@ export const fr: Messages = {
       view: "Voir",
       viewAll: "Voir tous les projets",
     },
+    writing: {
+      label: "Articles",
+      title: "Derniers articles",
+      allPosts: "Tous les articles",
+    },
     experience: {
       label: "Expérience",
       title: "Expérience",

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   decideRoute,
   isSharedDraftPath,
+  overridesAllowed,
   siteFromHost,
   type RoutingInput,
 } from "@/lib/sites";
@@ -491,5 +492,25 @@ describe("isSharedDraftPath (D93)", () => {
       if (decision.kind === "rewrite")
         expect(isSharedDraftPath(decision.pathname)).toBe(true);
     }
+  });
+});
+
+describe("overridesAllowed", () => {
+  it.each([
+    ["development", { NODE_ENV: "development" }, true],
+    ["self-hosted production (next start)", { NODE_ENV: "production" }, false],
+    [
+      "self-hosted production with a pulled VERCEL_ENV",
+      { NODE_ENV: "production", VERCEL_ENV: "development" },
+      false,
+    ],
+    ["Vercel preview", { NODE_ENV: "production", VERCEL_ENV: "preview" }, true],
+    [
+      "Vercel production",
+      { NODE_ENV: "production", VERCEL_ENV: "production" },
+      false,
+    ],
+  ])("%s", (_, env, expected) => {
+    expect(overridesAllowed(env as NodeJS.ProcessEnv)).toBe(expected);
   });
 });

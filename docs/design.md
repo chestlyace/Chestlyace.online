@@ -494,6 +494,10 @@ write is in [`blog-markdown.md`](./blog-markdown.md).
 [Draft feedback panel](#1371-draft-feedback-panel) (§13.68–13.71); the page is
 [§14.27](#1427-shared-draft-page).
 
+**Homepage writing (owner request, 2026-11-28):** the
+[Latest writing](#1428-latest-writing) section (§14.28), built from the Post item
+(§13.27).
+
 **Core components (Phase 5a.2):** [Button](#131-button) ·
 [Icon button](#132-icon-button) · [Text link](#133-text-link) ·
 [Tag](#134-tag) · [Status pill](#135-status-pill) ·
@@ -3346,10 +3350,11 @@ spec follows the section checklist in §12. Components are linked, not repeated.
 | 02 | Skills (+ Certifications) | `skills` | — |
 | 03 | Services | `services` | — |
 | 04 | Projects | `projects` | Projects |
-| 05 | Experience | `experience` | Experience |
-| 06 | Volunteering | `volunteering` | — |
-| 07 | Contact | `contact` | Contact |
-| 08 | FAQ | `faq` | — |
+| 05 | Latest writing (§14.28) | `writing` | — |
+| 06 | Experience | `experience` | Experience |
+| 07 | Volunteering | `volunteering` | — |
+| 08 | Contact | `contact` | Contact |
+| 09 | FAQ | `faq` | — |
 
 - The index numbers are assigned at render time from the sections that are
   actually shown, so a hidden Volunteering (no published entries) leaves no gap.
@@ -3376,15 +3381,15 @@ spec follows the section checklist in §12. Components are linked, not repeated.
   (§13.8): the last section before it is `background`, the one above it
   `background-alt`, and so on. No two neighbours match, even when Volunteering is
   hidden. With every section shown: FAQ `background`, Contact `background-alt`,
-  Volunteering `background`, Experience `background-alt`, Projects `background`,
-  Services `background-alt`, Skills `background`, About `background-alt`, Hero
-  `background`.
+  Volunteering `background`, Experience `background-alt`, Latest writing
+  `background`, Projects `background-alt`, Services `background`, Skills
+  `background-alt`, About `background`, Hero `background`.
 - **Any component that uses `surface` (cards, tiles, fields) switches to
   `surface-raised` on a `background-alt` band** (§2). Component specs say this
   where it matters; this rule covers them all.
 - Padding: §5 — `py-24` / `md:py-40`. Containers: the wide container for grids and
   media (Skills, Services, Projects, Contact); the narrow `980px` container for
-  text-led sections (About, Experience, Volunteering, FAQ).
+  text-led sections (About, Latest writing, Experience, Volunteering, FAQ).
 
 **Scroll and anchors.**
 
@@ -3628,7 +3633,7 @@ big text statements; Apple's confident type.
 | Facts | `location`, `headline`, `availability` | New (see below) |
 | Resume | `resume_url` | "Download Resume ↓" |
 
-**Layout** (narrow container; band `background-alt` in the normal order):
+**Layout** (narrow container; band `background` in the normal order):
 
 1. **Heading** (§14.0): "01 — ABOUT".
 2. **Statement:** Bebas at `display-lg` (3 → 5rem), `foreground`, left-aligned,
@@ -3675,7 +3680,7 @@ strength at once. The facts are a `<dl>`.
 Frameworks, Databases, Cloud & DevOps, Tools (creative tools are on the creatives
 site — Q7; Figma stays). Certifications: §13.17.
 
-**Layout** (wide container, band `background` in the normal order):
+**Layout** (wide container, band `background-alt` in the normal order):
 
 1. **Heading:** "02 — SKILLS".
 2. **Group rows**, 48px apart. Desktop: a 12-column row — the group's mono `label`
@@ -3720,7 +3725,7 @@ websites and custom web applications, with attention to performance, maintainabl
 code, and clean delivery." Then the service cards in `order_index` order, then the
 creatives card.
 
-**Layout** (wide container, band `background-alt` in the normal order): the heading
+**Layout** (wide container, band `background` in the normal order): the heading
 and intro in normal flow, then the stack as specified in §13.11 — cards stick
 below the capsule, each one sitting 16px lower than the one before. The cards use
 `surface-raised` on this band; their dimming overlay uses the band's colour
@@ -3755,7 +3760,7 @@ sitemap in both languages. The header's Projects link and each project page's
 "← All projects" open `/projects`; the hero's "View Projects" still scrolls to the
 home page's section.
 
-**Layout** (wide container, band `background` in the normal order):
+**Layout** (wide container, band `background-alt` in the normal order):
 
 - **Desktop (`md+`):** two columns, 32px column gap, 64px row gap. The **right
   column is pushed down 96px**, so tiles step down the page.
@@ -4676,3 +4681,54 @@ with "Draft:".
 **Light and dark.** Nothing differs from the post page.
 
 **Approved in:** the shareable-drafts design PR (issue #160).
+
+### 14.28 Latest writing
+
+**Purpose.** A short list of the newest blog posts on the main site's home page, so a
+visitor sees how Chestly thinks as well as what he built, and each post gets a link
+from the home page (owner request after the SEO audit, 2026-11-28).
+
+**References.** The owner's choices (2026-11-28): after Projects; the three newest
+posts, chosen automatically; the Post item (§13.27) without its cover.
+
+**Content.** The three newest published posts of the page's language, newest first,
+read the way the blog home reads them (§14.13): on the French page a post without a
+published French version is shown in English, with its title and description marked
+`lang="en"` and the blog's "EN" mark in the meta line (docs/i18n.md §5). Heading
+"05 — WRITING", title "Latest writing" (French: "Articles", "Derniers articles"). The
+section is hidden when the blog has no published post (§14.0).
+
+**Layout** (narrow container, band as §14.0 assigns it):
+
+1. Section heading (§14.0), then the list 48px below it (64px from `md`).
+2. An `<ol>` of three items. Each is a Post item (§13.27) **without the cover**:
+   meta line (date · reading time · first tag), title row (Bebas `display-lg`,
+   uppercase, with the `arrow-up-right`), description (`lead`, `muted`, max 52ch,
+   two lines on phones). All three items are the same size; there is no larger
+   "latest post".
+3. Between items: 64px (48px on phones); no divider lines.
+4. Under the list, 64px below (48px on phones): an **"All posts"** button
+   (`secondary`, `lg`, trailing `arrow-right`; French "Tous les articles"), full
+   width on phones, as Projects' "View all projects" (§14.5).
+
+**Links.** The whole item is one link to the post on the blog, in the page's language
+(`blog.chestlyace.me/<slug>`, `/fr/<slug>` on the French page); "All posts" opens the
+blog home in the page's language. Both open in the same tab.
+
+**Motion.** The text entrance and hover of §13.27: the meta, title and description fade
+up 24px, 650ms `power3.out`, 80ms stagger, once, at 85% down the viewport; on hover the
+title turns `primary-text` and the arrow nudges 4px up and right. With no cover there
+is no cover reveal or zoom. Reduced motion: shown in the final state.
+
+**Accessibility.** The item titles are `h3` under the section's `h2`; the focus ring is
+§13.27's. No nav link: while the section is in view the header keeps Projects active
+(§14.0).
+
+**Data.** The blog's cached post list, so publishing, editing or unpublishing a post
+updates the home page too.
+
+**Light and dark.** Nothing differs from §13.27; on a `background-alt` band the text
+colours are unchanged.
+
+**Approved in:** the pull request that adds this section (owner's choice: the spec and
+the build in one PR, 2026-11-28).
