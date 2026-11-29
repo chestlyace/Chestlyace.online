@@ -8,10 +8,13 @@ import { ProjectsSection } from "@/components/main/ProjectsSection";
 import { ServicesSection } from "@/components/main/ServicesSection";
 import { SkillsSection } from "@/components/main/SkillsSection";
 import { VolunteeringSection } from "@/components/main/VolunteeringSection";
+import { WritingSection } from "@/components/main/WritingSection";
 import { notFound } from "next/navigation";
 import { getMessages } from "@/content/messages";
-import { isLang } from "@/lib/i18n";
+import { isLang, type Lang } from "@/lib/i18n";
 import { JsonLd } from "@/components/shared/JsonLd";
+import { getCachedPosts } from "@/lib/blog/cache";
+import type { PostSummary } from "@/lib/blog/data";
 import { getCachedHomepageData } from "@/lib/portfolio";
 import { mainJsonLd, homeAlternates } from "@/lib/seo";
 import {
@@ -28,12 +31,26 @@ export async function generateMetadata({
   return isLang(lang) ? { alternates: homeAlternates("main", lang) } : {};
 }
 
+// The blog's newest posts for Latest writing (design.md §14.28). The home page must
+// not fail because of the blog, so a failed read only hides that section.
+async function latestPosts(lang: Lang): Promise<PostSummary[]> {
+  try {
+    return (await getCachedPosts(lang)).slice(0, 3);
+  } catch (error) {
+    console.error("Latest writing: could not read the blog's posts", error);
+    return [];
+  }
+}
+
 export default async function Home({
   params,
 }: PageProps<"/sites/main/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const data = await getCachedHomepageData(lang);
+  const [data, posts] = await Promise.all([
+    getCachedHomepageData(lang),
+    latestPosts(lang),
+  ]);
   const { profile } = data;
 
   // The profile row is the page's source of truth; without it there is nothing
@@ -54,6 +71,7 @@ export default async function Home({
     shown.push("skills");
   if (data.services.length > 0) shown.push("services");
   if (data.projects.length > 0) shown.push("projects");
+  if (posts.length > 0) shown.push("writing");
   if (data.experience.length > 0) shown.push("experience");
   if (data.volunteering.length > 0) shown.push("volunteering");
   shown.push("contact");
@@ -96,6 +114,14 @@ export default async function Home({
           projects={data.projects}
           index={numbers.projects}
           band={bands.projects}
+        />
+      )}
+      {shown.includes("writing") && (
+        <WritingSection
+          lang={lang}
+          posts={posts}
+          index={numbers.writing}
+          band={bands.writing}
         />
       )}
       {shown.includes("experience") && (

@@ -164,6 +164,11 @@ export const en = {
       view: "View",
       viewAll: "View all projects",
     },
+    writing: {
+      label: "Writing",
+      title: "Latest writing",
+      allPosts: "All posts",
+    },
     experience: {
       label: "Experience",
       title: "Experience",
