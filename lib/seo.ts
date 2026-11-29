@@ -167,6 +167,11 @@ export function pageMetadata(
     title: string;
     description: string;
     image?: string | null;
+    /**
+     * The page's Share card (design.md §13.72, D95): its `og.png` address, with its
+     * alt text. It takes the place of `image` in link previews.
+     */
+    card?: { path: string; alt: string };
     /** An article (a blog post), with its dates and tags. */
     article?: { publishedTime: string; modifiedTime: string; tags: string[] };
     /** An absolute canonical address, when the page is cross-posted. */
@@ -182,11 +187,22 @@ export function pageMetadata(
 ): Metadata {
   const lang = page.lang ?? DEFAULT_LANG;
   const path = localizedPath(page.path, lang);
-  const images = page.image
-    ? [{ url: imagePath(page.image) }]
-    : SITE_COPY[site].image
-      ? [{ url: SITE_COPY[site].image.path }]
-      : undefined;
+  const images:
+    | { url: string; width?: number; height?: number; alt?: string }[]
+    | undefined = page.card
+    ? [
+        {
+          url: page.card.path,
+          width: 1200,
+          height: 630,
+          alt: page.card.alt,
+        },
+      ]
+    : page.image
+      ? [{ url: imagePath(page.image) }]
+      : SITE_COPY[site].image
+        ? [{ url: SITE_COPY[site].image.path }]
+        : undefined;
   return {
     title: page.title,
     description: page.description,
@@ -214,7 +230,7 @@ export function pageMetadata(
       images,
     },
     twitter: {
-      card: page.image ? "summary_large_image" : "summary",
+      card: page.card || page.image ? "summary_large_image" : "summary",
       title: page.title,
       description: page.description,
       images: images?.map((image) => image.url),

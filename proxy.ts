@@ -76,8 +76,10 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+// Static files skip the proxy, except a page's Share card (`…/og.png`, D95), which
+// is a route of its site like any page.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?)$).*)",
+    "/((?!_next/static|_next/image|(?!.*/og\\.png$).*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?)$).*)",
   ],
 };
