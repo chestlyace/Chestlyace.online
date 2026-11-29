@@ -75,6 +75,8 @@ export type PostSummary = {
 
 export type Post = PostSummary & {
   content: string;
+  /** The Share card's template (design.md §13.72, D95). */
+  cardTemplate: string;
   canonicalUrl: string | null;
   commentsEnabled: boolean;
   likeCount: number;
@@ -117,6 +119,8 @@ export type PostPage = {
   previous: PostSummary | null;
   /** The next newer post. */
   next: PostSummary | null;
+  /** The post's place among published posts, oldest first (the Share card's `//012`). */
+  number: number;
 };
 
 export async function getPublishedPost(
@@ -133,6 +137,7 @@ export async function getPublishedPost(
       commentsEnabled: blogPosts.commentsEnabled,
       likeCount: blogPosts.likeCount,
       series: blogPosts.series,
+      cardTemplate: blogPosts.cardTemplate,
     })
     .from(blogPosts)
     .where(and(published, eq(blogPosts.slug, slug)))
@@ -153,6 +158,7 @@ export async function getPublishedPost(
     } as Post,
     previous: all[index + 1] ?? null,
     next: index > 0 ? all[index - 1] : null,
+    number: all.length - index,
   };
 }
 
