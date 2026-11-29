@@ -2,13 +2,12 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { responsiveImage } from "@/lib/cloudinary";
+import { EVENT_HERO_WIDTHS } from "@/lib/creatives/eventImageWidths";
 import type { PublicEvent } from "@/lib/creatives/data";
 import { eventYear } from "@/lib/creatives/events";
 import { prefersReducedMotionNow } from "@/lib/media";
 import { takeFlight } from "./eventFlight";
 import { useCreativesText } from "@/components/creatives/useCreativesText";
-
-const WIDTHS = [960, 1400, 2000, 2800];
 
 // The event page's hero (design.md §14.23): the cover across the page, the year
 // top-right and the title bottom-left. Coming from an event tile, the cover grows out
@@ -16,7 +15,7 @@ const WIDTHS = [960, 1400, 2000, 2800];
 export function EventHero({ event }: { event: PublicEvent }) {
   const t = useCreativesText();
   const root = useRef<HTMLElement>(null);
-  const image = responsiveImage(event.cover.url, WIDTHS);
+  const image = responsiveImage(event.cover.url, EVENT_HERO_WIDTHS);
 
   useLayoutEffect(() => {
     const element = root.current;

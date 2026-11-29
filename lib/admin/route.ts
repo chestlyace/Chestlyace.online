@@ -1,10 +1,11 @@
 import { revalidateTag } from "next/cache";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { hasSession } from "./auth";
 import { isSameOrigin } from "./request";
 import { isAdminApiResource, isCreativesResource, type Failure } from "./api";
 import { BLOG_TAG } from "@/lib/blog/cache";
 import { CREATIVES_TAG } from "@/lib/creatives/cache";
+import { warmEvent } from "@/lib/creatives/warm";
 import { PORTFOLIO_TAG } from "@/lib/portfolio";
 
 // What every /api/admin route does first and last (content-schema.md §2).
@@ -69,4 +70,13 @@ export function publishedCreatives() {
 // A post written, published or deleted makes the blog read fresh data (D74).
 export function publishedBlog() {
   revalidateTag(BLOG_TAG, { expire: 0 });
+}
+
+// A saved event's images are made in every size its pages use, after the response
+// is sent, so its first visitor doesn't wait for Cloudinary (lib/creatives/warm.ts).
+export function warmSaved(resource: string, row: Record<string, unknown>) {
+  if (resource !== "photo-events") return;
+  after(async () => {
+    await warmEvent(row);
+  });
 }

@@ -6,14 +6,13 @@ import { useRef } from "react";
 import { useReveal } from "@/components/blog/blocks/useReveal";
 import { cn } from "@/lib/cn";
 import { placeholderUrl, responsiveImage } from "@/lib/cloudinary";
+import { EVENT_TILE_WIDTHS } from "@/lib/creatives/eventImageWidths";
 import type { PublicEvent } from "@/lib/creatives/data";
 import { eventYear, formatEventDate } from "@/lib/creatives/events";
 import { rememberTile } from "./eventFlight";
 import { useLang } from "@/components/shared/LangProvider";
 import { useCreativesText } from "@/components/creatives/useCreativesText";
 import { plural } from "@/lib/i18n/format";
-
-const WIDTHS = [640, 960, 1400, 2000];
 
 // One photography event (design.md §13.54): a 16:10 cover with the year top-right and
 // the title bottom-left, the place, date and number of pictures under it. Hovering
@@ -35,7 +34,7 @@ export function EventTile({
   const lang = useLang();
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
-  const image = responsiveImage(event.cover.url, WIDTHS);
+  const image = responsiveImage(event.cover.url, EVENT_TILE_WIDTHS);
   const placeholder = placeholderUrl(event.cover.url);
   const count = event.images.length;
   const meta = [event.place, formatEventDate(event.eventDate, lang)]
