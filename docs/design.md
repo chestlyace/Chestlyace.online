@@ -3370,9 +3370,9 @@ the title in a box 900px (Field) or 700px (Light) wide; Pills centres it in 1000
 
 | Template | Where the art sits | How it is held back |
 |---|---|---|
-| Field | The right 60% of the card | A horizontal fade from `#0A0A0A` (opaque at 35% of the width) to clear at 70%, so the title's side stays black; the art at 85% opacity under a `#0A0A0A` layer at 55%, so the date and address over it keep at least 5.5:1 even on white in the art |
+| Field | The right 65% of the card, from 35% of its width, where the fade below is still opaque, so the art shows no edge (owner, 2026-11-29, on PR #187) | A horizontal fade from `#0A0A0A` (opaque at 35% of the width) to clear at 70%, so the title's side stays black; the art at 85% opacity under a `#0A0A0A` layer at 55%, so the date and address over it keep at least 5.5:1 even on white in the art |
 | Pills | Behind the title, in an ellipse 70% wide and 90% tall, centred | The ellipse fades to `#0A0A0A` at its edge; a `#0A0A0A` layer at 60% over the art keeps the white title at least 5:1 even on white in the art |
-| Light | The right 45% of the card | A fade from white at 50% of the width to clear at 65%; a `#2563EB` layer at 85% over the art. The big date is large text and keeps at least 3:1; the small labels on that side (reading time, address) sit on solid `#2563EB` chips (radius full, 8px × 14px), 5.2:1 |
+| Light | The right half of the card, from 50% of its width, where the white is still opaque (owner, 2026-11-29, on PR #187) | A fade from white at 50% of the width to clear at 65%; a `#2563EB` layer at 85% over the art. The big date is large text and keeps at least 3:1; the small labels on that side (reading time, address) sit on solid `#2563EB` chips (radius full, 8px × 14px), 5.2:1 |
 
 The same rules apply to an **uploaded** cover or project image (owner, 2026-11-29:
 cards for those too). Cloudinary images are requested grayscale

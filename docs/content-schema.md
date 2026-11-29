@@ -308,7 +308,7 @@ and to show what was spent:
 cover_generations
   id           serial primary key
   kind         text not null        -- 'blog_post' | 'project'
-  target_id    integer not null     -- blog_posts.id or projects.id (no foreign key: kept when the entry is deleted)
+  target_id    integer              -- blog_posts.id or projects.id; null when Generate was pressed before the first save (owner, 2026-11-29). No foreign key: kept when the entry is deleted
   trigger      text not null        -- 'button' | 'publish'
   status       text not null        -- 'ok' | 'filtered' | 'failed'
   image_url    text                 -- the Cloudinary address when status = 'ok'
