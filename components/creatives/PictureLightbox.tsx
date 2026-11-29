@@ -12,6 +12,7 @@ import { format } from "@/lib/i18n/format";
 type Picture = PublicEvent["images"][number];
 
 const WIDTHS = [800, 1200, 1600, 2400];
+const SIZES = "100vw";
 const EASE = "cubic-bezier(0.77, 0, 0.175, 1)";
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -156,13 +157,19 @@ export function PictureLightbox({
     else if (dy > 90 && dy > Math.abs(dx)) close();
   };
 
-  // The neighbours are fetched ahead of time.
+  // The neighbours are fetched ahead of time, with the picture's own `srcset` and
+  // `sizes`, so the browser picks the same file it will show (not the largest).
   const nextUrl = pictures[(index + 1) % pictures.length].url;
   const previousUrl =
     pictures[(index - 1 + pictures.length) % pictures.length].url;
   useEffect(() => {
-    for (const url of [nextUrl, previousUrl])
-      new Image().src = responsiveImage(url, WIDTHS).src;
+    for (const url of [nextUrl, previousUrl]) {
+      const { src, srcSet } = responsiveImage(url, WIDTHS);
+      const image = new Image();
+      image.sizes = SIZES;
+      if (srcSet) image.srcset = srcSet;
+      image.src = src;
+    }
   }, [nextUrl, previousUrl]);
 
   return (
@@ -196,7 +203,7 @@ export function PictureLightbox({
             key={picture.url}
             src={sources.src}
             srcSet={sources.srcSet}
-            sizes="100vw"
+            sizes={SIZES}
             width={picture.width}
             height={picture.height}
             alt={picture.alt}
