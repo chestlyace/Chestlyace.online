@@ -288,8 +288,8 @@ old `optimizeCloudinaryImage()` string rewriting.
 
 ### 3a. Generated images (D95)
 
-The cover generator (`design.md` §13.73) asks Stable Image Ultra on Amazon Bedrock
-for a 16:9 PNG (`lib/bedrock.ts`, `architecture.md` §8) and the **server** uploads it
+The cover generator (`design.md` §13.73) asks Stable Image Ultra on Stability AI's API
+for a 16:9 PNG (`lib/stability.ts`, `architecture.md` §8, D96) and the **server** uploads it
 to Cloudinary with a signed upload (the same signature code as §3, no SDK), then
 returns the address with `f_auto,q_auto`. Nothing is stored in the entry until the
 owner presses Keep and saves, or until automatic generation saves it.

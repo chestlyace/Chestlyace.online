@@ -29,8 +29,7 @@ beforeEach(async () => {
 });
 
 const env = {
-  BEDROCK_ACCESS_KEY_ID: "AKID",
-  BEDROCK_SECRET_ACCESS_KEY: "secret",
+  STABILITY_API_KEY: "sk-test",
   CLOUDINARY_CLOUD_NAME: "demo",
   CLOUDINARY_API_KEY: "key",
   CLOUDINARY_API_SECRET: "shh",
@@ -39,18 +38,18 @@ const now = new Date("2026-11-29T12:00:00Z");
 const ART =
   "https://res.cloudinary.com/demo/image/upload/v1/portfolio/blog/generated/a.png";
 
-/** A fake network: Bedrock answers `bedrock`, Cloudinary stores the image. */
-function network(bedrock: () => Response) {
+/** A fake network: Stability answers `stability`, Cloudinary stores the image. */
+function network(stability: () => Response) {
   return vi.fn(async (url: string | URL | Request) => {
     const address = String(url);
-    if (address.includes("bedrock-runtime")) return bedrock();
+    if (address.includes("api.stability.ai")) return stability();
     if (address.includes("api.cloudinary.com"))
       return Response.json({ secure_url: ART, width: 1344, height: 768 });
     throw new Error(`Unexpected ${address}`);
   }) as unknown as typeof fetch;
 }
 const image = () =>
-  Response.json({ images: ["iVBOR"], finish_reasons: [null] });
+  Response.json({ image: "iVBOR", finish_reason: "SUCCESS", seed: 42 });
 
 const topic = { title: "A post", description: "About it.", tags: ["web"] };
 const request = {
@@ -84,23 +83,24 @@ describe("the prompt", () => {
   });
 
   it("reads an image, a refusal and an error", () => {
-    expect(readImageAnswer({ images: ["x"], finish_reasons: [null] })).toEqual({
+    expect(readImageAnswer({ image: "x", finish_reason: "SUCCESS" })).toEqual({
       kind: "image",
       base64: "x",
     });
+    // A filtered answer still carries a blurred image: it is never kept.
     expect(
-      readImageAnswer({ finish_reasons: ["Filter reason: prompt"] }),
+      readImageAnswer({ image: "blurred", finish_reason: "CONTENT_FILTERED" }),
     ).toEqual({ kind: "filtered" });
-    expect(readImageAnswer({ finish_reasons: ["Inference error"] })).toEqual({
+    expect(readImageAnswer({ finish_reason: "ERROR" })).toEqual({
       kind: "failed",
-      reason: "Inference error",
+      reason: "ERROR",
     });
     expect(readImageAnswer({})).toMatchObject({ kind: "failed" });
   });
 });
 
 describe("generateArt", () => {
-  it("is off without a Bedrock key or Cloudinary, and logs nothing", async () => {
+  it("is off without a Stability key or Cloudinary, and logs nothing", async () => {
     const fetcher = network(image);
     expect(await generateArt(db, request, { env: {}, fetch: fetcher })).toEqual(
       { ok: false, reason: "not-configured" },
@@ -141,7 +141,23 @@ describe("generateArt", () => {
       await generateArt(db, request, {
         env,
         fetch: network(() =>
-          Response.json({ finish_reasons: ["Filter reason: prompt"] }),
+          Response.json({
+            image: "blurred",
+            finish_reason: "CONTENT_FILTERED",
+          }),
+        ),
+        now: () => now,
+      }),
+    ).toEqual({ ok: false, reason: "filtered" });
+    // Stability's moderation can also refuse the prompt itself, with a 403.
+    expect(
+      await generateArt(db, request, {
+        env,
+        fetch: network(() =>
+          Response.json(
+            { id: "e", name: "content_moderation", errors: ["flagged"] },
+            { status: 403 },
+          ),
         ),
         now: () => now,
       }),
@@ -155,6 +171,7 @@ describe("generateArt", () => {
     ).toEqual({ ok: false, reason: "failed" });
     expect((await logged()).map((row) => row.status).sort()).toEqual([
       "failed",
+      "filtered",
       "filtered",
     ]);
   });

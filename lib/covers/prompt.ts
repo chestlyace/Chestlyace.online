@@ -32,7 +32,7 @@ export function topicPrompt(topic: Topic): string {
   return parts.join(" ").slice(0, MAX_TOPIC);
 }
 
-/** The request body for Stable Image Ultra on Bedrock. */
+/** The form fields for Stable Image Ultra on Stability's API (D96). */
 export function imageRequest(topic: Topic) {
   return {
     prompt: `${STYLE_PROMPT} ${topicPrompt(topic)}`,
@@ -49,20 +49,17 @@ export type ImageAnswer =
   | { kind: "filtered" }
   | { kind: "failed"; reason: string };
 
-/** Reads the model's answer: an image, a refusal by its filter, or an error. */
+/**
+ * Reads the model's answer: an image, a refusal by its filter, or an error.
+ * `CONTENT_FILTERED` still carries an image, but a blurred one, so it is a refusal.
+ */
 export function readImageAnswer(answer: unknown): ImageAnswer {
-  const body = (answer ?? {}) as {
-    images?: unknown;
-    finish_reasons?: unknown;
-  };
-  const reason = Array.isArray(body.finish_reasons)
-    ? body.finish_reasons[0]
-    : null;
-  if (typeof reason === "string" && /filter/i.test(reason))
-    return { kind: "filtered" };
-  if (typeof reason === "string" && reason) return { kind: "failed", reason };
-  const image = Array.isArray(body.images) ? body.images[0] : null;
-  if (typeof image === "string" && image.length > 0)
-    return { kind: "image", base64: image };
+  const body = (answer ?? {}) as { image?: unknown; finish_reason?: unknown };
+  const reason = body.finish_reason;
+  if (reason === "CONTENT_FILTERED") return { kind: "filtered" };
+  if (typeof reason === "string" && reason !== "SUCCESS")
+    return { kind: "failed", reason };
+  if (typeof body.image === "string" && body.image.length > 0)
+    return { kind: "image", base64: body.image };
   return { kind: "failed", reason: "No image in the answer" };
 }

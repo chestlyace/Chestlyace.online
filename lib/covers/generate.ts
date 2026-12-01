@@ -1,13 +1,13 @@
 import { and, count, eq, gt, isNull, or } from "drizzle-orm";
 import { blogPosts, coverGenerations, projects } from "@/db/schema";
-import { BedrockError, bedrockConfig, invokeModel } from "@/lib/bedrock";
 import { GENERATED_FOLDERS, uploadFromServer } from "@/lib/cloudinary";
 import type { Database } from "@/lib/db";
+import { StabilityError, generateUltra, stabilityKey } from "@/lib/stability";
 import { imageRequest, readImageAnswer, type Topic } from "./prompt";
 
-// Makes one piece of art (design.md §13.73–13.74, D95): checks it is set up and under
-// the daily limit, asks Stable Image Ultra on Bedrock, uploads the PNG to Cloudinary
-// and logs the request (content-schema.md §3a).
+// Makes one piece of art (design.md §13.73–13.74, D95, D96): checks it is set up and
+// under the daily limit, asks Stable Image Ultra on Stability's API, uploads the PNG to
+// Cloudinary and logs the request (content-schema.md §3a).
 
 export type ArtKind = "blog_post" | "project";
 export type ArtTrigger = "button" | "publish";
@@ -32,10 +32,10 @@ export function dailyLimit(env: Record<string, string | undefined>): number {
   return Number.isFinite(value) && value >= 0 ? value : DEFAULT_DAILY_LIMIT;
 }
 
-/** Whether generation can run: a Bedrock key and Cloudinary are both set. */
+/** Whether generation can run: a Stability key and Cloudinary are both set. */
 export function artConfigured(env: Record<string, string | undefined>) {
   return Boolean(
-    bedrockConfig(env) &&
+    stabilityKey(env) &&
     env.CLOUDINARY_CLOUD_NAME &&
     env.CLOUDINARY_API_KEY &&
     env.CLOUDINARY_API_SECRET,
@@ -61,8 +61,8 @@ export async function generateArt(
   },
   deps: ArtDeps,
 ): Promise<ArtResult> {
-  const config = bedrockConfig(deps.env);
-  if (!config || !artConfigured(deps.env))
+  const apiKey = stabilityKey(deps.env);
+  if (!apiKey || !artConfigured(deps.env))
     return { ok: false, reason: "not-configured" };
 
   const now = deps.now?.() ?? new Date();
@@ -82,9 +82,8 @@ export async function generateArt(
 
   try {
     const answer = readImageAnswer(
-      await invokeModel(config, imageRequest(request.topic), {
+      await generateUltra(apiKey, imageRequest(request.topic), {
         fetch: deps.fetch,
-        now,
       }),
     );
     if (answer.kind === "filtered") {
@@ -103,11 +102,9 @@ export async function generateArt(
     await log("ok", upload.url);
     return { ok: true, url: upload.url };
   } catch (error) {
-    // A prompt the model's filter refuses can also come back as a 400.
+    // A prompt Stability's moderation refuses comes back as a 403 `content_moderation`.
     const filtered =
-      error instanceof BedrockError &&
-      error.status === 400 &&
-      /filter|content/i.test(error.message);
+      error instanceof StabilityError && error.code === "content_moderation";
     await log(filtered ? "filtered" : "failed");
     console.error("Cover generation failed:", error);
     return { ok: false, reason: filtered ? "filtered" : "failed" };
