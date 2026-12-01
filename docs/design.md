@@ -3380,7 +3380,7 @@ cards for those too). Cloudinary images are requested grayscale
 does not fight the blue; an image hosted elsewhere is used as it is. The dimming
 above is worked out for white, so it holds for any image.
 
-**No art** (none generated yet, generation failed, or no Bedrock key): the
+**No art** (none generated yet, generation failed, or no Stability key): the
 template's art area shows the code-drawn field from the mock-ups instead: a radial
 `#2563EB` glow (Field: at the top right; Pills: centred; Light: from the right edge),
 under the grain. A card is always drawn.
@@ -3480,7 +3480,7 @@ empty field's helper reads "No cover yet: one is made when you publish." (projec
 | Blocked by the model's filter | `danger` text: "The image model refused this one. Try again, or change the title or tags." |
 | Failed | `danger` text: "Couldn't make an image. Try again." with a "Try again" text button |
 | Daily limit reached | Disabled, with "The limit of <n> images a day is used up. Try again later." |
-| Not set up | Disabled, with "Image generation isn't set up (no Bedrock key)." |
+| Not set up | Disabled, with "Image generation isn't set up (no Stability key)." |
 
 **Automatic generation.** When a post is published, or a project is saved as
 published, **with its cover or image field empty**, it is published at once and the
@@ -3510,7 +3510,7 @@ the art is **abstract**: soft blurred forms and film grain in the portfolio's bl
 and black, with one simple shape that hints at the topic. No illustration, no
 objects drawn literally, no text.
 
-**The request** (Stable Image Ultra on Bedrock, D95):
+**The request** (Stable Image Ultra on Stability AI's API, D95, D96):
 
 | Field | Value |
 |---|---|

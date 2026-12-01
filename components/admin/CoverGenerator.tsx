@@ -147,7 +147,7 @@ export function CoverGenerator({
       )}
       {off && showButton && (
         <p className="text-sm text-muted">
-          Image generation isn&apos;t set up (no Bedrock key).
+          Image generation isn&apos;t set up (no Stability key).
         </p>
       )}
       {!off && usedUp && showButton && (
