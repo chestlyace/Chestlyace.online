@@ -13,6 +13,9 @@ export const SITES = {
     host: "admin.chestlyace.me",
     devHost: "admin.localhost:3000",
   },
+  // A private, passphrase-locked page (#195): one encrypted file on every path,
+  // never listed anywhere and kept out of search engines.
+  us: { host: "us.chestlyace.me", devHost: "us.localhost:3000" },
 } as const;
 
 export type SiteKey = keyof typeof SITES;
@@ -20,9 +23,9 @@ export type SiteKey = keyof typeof SITES;
 export const SITE_KEYS = Object.keys(SITES) as SiteKey[];
 
 // The sites visitors can go to: what the Sites menu and the footer list.
-export type PublicSiteKey = Exclude<SiteKey, "admin">;
+export type PublicSiteKey = Exclude<SiteKey, "admin" | "us">;
 export const PUBLIC_SITE_KEYS = SITE_KEYS.filter(
-  (key): key is PublicSiteKey => key !== "admin",
+  (key): key is PublicSiteKey => key !== "admin" && key !== "us",
 );
 
 export const SITE_LABELS: Record<SiteKey, string> = {
@@ -30,6 +33,7 @@ export const SITE_LABELS: Record<SiteKey, string> = {
   creatives: "Creatives",
   blog: "Blog",
   admin: "Admin",
+  us: "Us",
 };
 
 export const PREVIEW_SITE_COOKIE = "preview-site";
@@ -59,6 +63,7 @@ const URL_OVERRIDES: Record<SiteKey, string | undefined> = {
   creatives: process.env.NEXT_PUBLIC_CREATIVES_URL,
   blog: process.env.NEXT_PUBLIC_BLOG_URL,
   admin: process.env.NEXT_PUBLIC_ADMIN_URL,
+  us: undefined,
 };
 
 export function siteUrl(site: SiteKey, path = "/"): string {
@@ -187,6 +192,13 @@ export function decideRoute(input: RoutingInput): RoutingDecision {
     const owner = apiOwner(input.pathname);
     if (owner !== "any" && owner !== site) return { kind: "not-found" };
     return { kind: "pass-through", site };
+  }
+
+  // The private host is one page on every path, with no language (#195).
+  if (site === "us") {
+    const pathname =
+      input.pathname === "/robots.txt" ? "/sites/us/robots.txt" : "/sites/us";
+    return { kind: "rewrite", site, pathname, setPreviewCookie };
   }
 
   if (site === "main") {

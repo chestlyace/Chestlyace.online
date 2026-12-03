@@ -61,6 +61,13 @@ export function proxy(request: NextRequest) {
 
   // A shared blog draft is private (D93, design.md §14.27): never indexed, never
   // stored by a cache, and its address (the token) never sent on as a referrer.
+  // The private page (#195) gets the same treatment as a shared draft.
+  if (decision.site === "us") {
+    noindex(response);
+    response.headers.set("Referrer-Policy", "no-referrer");
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+
   if (decision.site === "blog" && isSharedDraftPath(decision.pathname)) {
     noindex(response);
     response.headers.set("Referrer-Policy", "no-referrer");
