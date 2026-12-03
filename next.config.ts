@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   // The MCP endpoint serves the blog's markdown guide from `docs/` (docs/mcp.md §5).
   outputFileTracingIncludes: {
     "/sites/admin/mcp": ["./docs/blog-markdown.md"],
+    // The generated Claude Wrapped page is served as a file (issue #193).
+    "/sites/main/[lang]/wrapped": [
+      "./content/wrapped/claude-wrapped-2026.html",
+    ],
   },
 };
 
