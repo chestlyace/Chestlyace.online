@@ -43,3 +43,18 @@ describe("proxy matcher", () => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(expected);
   });
 });
+
+describe("proxy on the private host (#195)", () => {
+  it("keeps us.chestlyace.me out of search engines, caches and referrers", async () => {
+    const { NextRequest } = await import("next/server");
+    const { proxy } = await import("./proxy");
+    const response = proxy(
+      new NextRequest("https://us.chestlyace.me/", {
+        headers: { host: "us.chestlyace.me" },
+      }),
+    );
+    expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+});

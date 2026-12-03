@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
     "/sites/main/[lang]/wrapped": [
       "./content/wrapped/claude-wrapped-2026.html",
     ],
+    // The private page at us.chestlyace.me is served as a file (#195).
+    "/sites/us": ["./content/us/index.html"],
   },
 };
 

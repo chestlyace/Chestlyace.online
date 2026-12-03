@@ -3,6 +3,7 @@ import {
   decideRoute,
   isSharedDraftPath,
   overridesAllowed,
+  PUBLIC_SITE_KEYS,
   siteFromHost,
   type RoutingInput,
 } from "@/lib/sites";
@@ -512,5 +513,51 @@ describe("overridesAllowed", () => {
     ],
   ])("%s", (_, env, expected) => {
     expect(overridesAllowed(env as NodeJS.ProcessEnv)).toBe(expected);
+  });
+});
+
+describe("the private host us.chestlyace.me (#195)", () => {
+  const us: RoutingInput = {
+    host: "us.chestlyace.me",
+    pathname: "/",
+    siteParam: null,
+    siteCookie: undefined,
+    allowOverride: false,
+  };
+
+  it.each([
+    ["us.chestlyace.me", "us"],
+    ["us.localhost:3000", "us"],
+  ])("%s → %s", (host, site) => {
+    expect(siteFromHost(host)).toBe(site);
+  });
+
+  it.each(["/", "/anything/deep", "/fr", "/en/x", "/index.html"])(
+    "%s serves the one page, with no language",
+    (pathname) => {
+      expect(decideRoute({ ...us, pathname })).toEqual({
+        kind: "rewrite",
+        site: "us",
+        pathname: "/sites/us",
+      });
+    },
+  );
+
+  it("has its own robots.txt", () => {
+    expect(decideRoute({ ...us, pathname: "/robots.txt" })).toEqual({
+      kind: "rewrite",
+      site: "us",
+      pathname: "/sites/us/robots.txt",
+    });
+  });
+
+  it("answers no API", () => {
+    expect(decideRoute({ ...us, pathname: "/api/contact" })).toEqual({
+      kind: "not-found",
+    });
+  });
+
+  it("is never listed as a public site", () => {
+    expect(PUBLIC_SITE_KEYS).not.toContain("us");
   });
 });
