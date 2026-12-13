@@ -268,6 +268,44 @@ STABILITY_API_KEY=<the key>
       enough: each deploy copies the environment file into its release (§4).
 - [ ] Check it: in the admin, open a post with no cover and press **Generate**.
 
+## 4c. AI translation: Bedrock access (D97)
+
+Only needed for the Translate button (`design.md` §13.75, `i18n.md` §14). Without it
+the site works and the button says translation isn't set up. Nothing secret is stored
+for it: the server signs in to AWS with a role attached to the instance.
+
+- [ ] AWS console → Amazon Bedrock → **Model access**, in the region you will use
+      (the server's own if Bedrock lists it, else `us-east-1`): check that **Claude
+      Opus 5.5** is offered to the account and enable it. Bedrock opens each Claude
+      model account by account; if Opus 5.5 is not offered, use Claude Opus 4.8,
+      which is open to every Bedrock account, and set `BEDROCK_TRANSLATION_MODEL`
+      below. Note the price per token shown there.
+- [ ] IAM → **Roles** → create `chestlyace-server` for the **EC2** service, with one
+      inline policy that allows only calling that model on Bedrock, and nothing
+      else. The exact policy is written here in step T.2, once it has been tested
+      against the account.
+- [ ] EC2 → the instance → **Actions → Security → Modify IAM role** → choose
+      `chestlyace-server`. No restart is needed for the role itself.
+- [ ] On the server, open the environment file (§4) with
+      `sudoedit /srv/chestlyace/shared/env` and add:
+
+```
+BEDROCK_REGION=<the region, e.g. us-east-1>
+# only if the model is not Claude Opus 5.5:
+# BEDROCK_TRANSLATION_MODEL=anthropic.claude-opus-4-8
+```
+
+- [ ] Deploy (§6): GitHub → Actions → **Deploy** → Run workflow. A restart is not
+      enough: each deploy copies the environment file into its release (§4).
+- [ ] Check it: in the admin, open a project, switch to **Français** and press
+      **Translate from English**.
+- [ ] Optional: AWS Budgets → a monthly budget with an email alert, as a second guard
+      after `TRANSLATION_DAILY_LIMIT`.
+
+On your own machine the role does not exist: translation stays off unless you set
+`BEDROCK_REGION` in `.env.local` and have AWS credentials of your own in the
+environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`).
+
 ## 5. GitHub: the deploy key and secrets
 
 - [ ] On your machine, make a key only GitHub Actions will use:

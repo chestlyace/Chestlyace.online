@@ -42,6 +42,7 @@ sites from leaking into each other (see §3).
 | Blog | Posts in Postgres, written in the admin's block editor as custom markdown; rendered on the server (unified/remark/rehype + Shiki), cached with the `blog` tag | Decided (D83, supersedes D7) |
 | Creatives content | Headless CMS | CMS choice open — Q1 |
 | Cover art and share cards | Stable Image Ultra on Stability AI's own API, called with `fetch` and a multipart form, the key as a bearer token (no SDK); share cards drawn with `next/og` (part of Next, no new dependency) | Decided (D95; provider D96) |
+| AI translation | Claude on Amazon Bedrock (the `bedrock-mantle` Messages API) through `@anthropic-ai/bedrock-sdk`, the Bedrock package of Anthropic's official SDK; drafts the French in the admin, the owner reviews (`i18n.md` §14) | Decided (D97); the model and the sign-in are proposals of `i18n.md` §14.10 |
 | Hosting | AWS EC2 `t3.small` running Ubuntu 24.04: Node 24 under systemd, Caddy for HTTPS, deploys from GitHub Actions (`hosting.md`) | Decided (D94, replaces D2's Vercel) |
 | Package manager | pnpm 10 (pinned in `packageManager`; newest major Vercel supports) | Decided (D16) |
 | Lint / format | ESLint (`eslint-config-next`) + Prettier (Markdown excluded) | Decided |
@@ -178,6 +179,8 @@ chestlyace.me/
 │  ├─ cloudinary.ts
 │  ├─ stability.ts                 # Stable Image Ultra on Stability's API (D96)
 │  ├─ covers/                      # art prompt, generation, Share card templates (D95)
+│  ├─ bedrock.ts                   # the Claude client on Amazon Bedrock (D97)
+│  ├─ translate/                   # the instruction, request builder, structure check, limit and log (D97)
 │  ├─ cms.ts                       # creatives CMS client
 │  └─ blog/                        # markdown parsing/rendering, DEV client, session parser
 ├─ public/                         # brand/logo.png, favicons, resume, OG images
@@ -278,6 +281,9 @@ Full schema and endpoints: `content-schema.md`.
 | `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | admin uploads | |
 | `STABILITY_API_KEY` | cover generator (D95, D96) | A Stability AI API key (`hosting.md` §4b). Unset: generation is off and the button says so |
 | `COVER_DAILY_LIMIT` | cover generator | Images per 24 hours; default 20 (`content-schema.md` §3a) |
+| `BEDROCK_REGION` | AI translation (D97) | The AWS region to call Bedrock in, e.g. `us-east-1` (`hosting.md` §4c). Unset: translation is off and the button says so. The AWS credentials are not a variable on the server: they come from the instance's IAM role |
+| `BEDROCK_TRANSLATION_MODEL` | AI translation | Optional. The Bedrock model id; default `anthropic.claude-opus-5-5` (`i18n.md` §14.3) |
+| `TRANSLATION_DAILY_LIMIT` | AI translation | Presses per 24 hours; default 50 (`content-schema.md` §3b) |
 | `CMS_*` | creatives | Depends on the CMS chosen |
 | `REVALIDATE_SECRET` | `/api/revalidate` | Shared with the CMS webhook |
 | `NEXT_PUBLIC_MAIN_URL`, `NEXT_PUBLIC_CREATIVES_URL`, `NEXT_PUBLIC_BLOG_URL` | cross-site links | Override `lib/sites.ts` per environment |
