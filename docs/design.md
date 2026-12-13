@@ -3598,7 +3598,6 @@ its own Translate again and mark.
 A field's own Translate again shows the loader in place of its icon while it works,
 and its errors appear as that field's error text. The **Cancel** text button shows
 beside the main button while it works, as for the main button (owner, 2026-12-13).
-One translation runs at a time: the other translate buttons wait for it.
 
 **Visual values.** The button is §13.1 unchanged and the icon button is §13.2 at 36px
 (as the contact tiles' copy button, §13.14). The helper, result and error lines are
