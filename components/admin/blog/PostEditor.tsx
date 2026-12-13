@@ -25,6 +25,14 @@ import {
   type PostSnapshot,
   type PostStatus,
 } from "@/lib/admin/blogForm";
+import {
+  FRENCH_FIELDS,
+  applyFrench,
+  englishOf,
+  fieldsToFill,
+  translateBody,
+  type FrenchField,
+} from "@/lib/admin/blogTranslate";
 import { slugify } from "@/lib/admin/order";
 import type { ShareLink } from "@/lib/admin/shareApi";
 import type { Feedback } from "@/lib/blog/draftFeedback";
@@ -41,6 +49,7 @@ import { cn } from "@/lib/cn";
 import { Chip } from "../Chip";
 import { useConfirm } from "../ConfirmDialog";
 import { useToast } from "../Toast";
+import { useTranslator } from "../TranslateButton";
 import { useUnsavedChanges } from "../UnsavedGuard";
 import { BlockList } from "./BlockList";
 import { ExportDialog } from "./ExportDialog";
@@ -58,7 +67,8 @@ const AUTOSAVE_MS = 5000;
 // The post editor (design.md §13.48): details, then Write · Preview · Markdown
 // (Write and Preview side by side from `xl`), and a save bar with the status,
 // Save, Publish and a More menu. Drafts save by themselves 5 seconds after the
-// last change.
+// last change, except while a French field holds an AI draft nobody has read yet
+// (design.md §13.75): that is saved by Save alone.
 export function PostEditor({
   id: initialId,
   initial,
@@ -129,6 +139,14 @@ export function PostEditor({
   const [previewAt, setPreviewAt] = useState<number | undefined>(undefined);
   const savingRef = useRef(false);
   const noteTimer = useRef<number | undefined>(undefined);
+  // Translate with AI (design.md §13.75): the fields the model filled and nobody
+  // has edited or saved since, and what the last translation replaced, for Undo.
+  const translator = useTranslator();
+  const [aiDraft, setAiDraft] = useState<ReadonlySet<FrenchField>>(new Set());
+  const [undo, setUndo] = useState<{
+    before: Partial<FrenchPost>;
+    marked: ReadonlySet<FrenchField>;
+  } | null>(null);
 
   const content = mdText ?? blocksToMarkdown(blocks);
   const current: PostSnapshot = { details, content, status, french };
@@ -170,6 +188,64 @@ export function PostEditor({
   ) => {
     setFrench((now) => ({ ...now, [name]: value }));
     setErrors((now) => ({ ...now, [`fr:${name}`]: undefined }));
+    // An edited field is the owner's text again.
+    setAiDraft((now) => {
+      if (!now.has(name as FrenchField)) return now;
+      const next = new Set(now);
+      next.delete(name as FrenchField);
+      return next;
+    });
+  };
+
+  // The French as it is now, for a translation that arrives after other edits.
+  const frenchRef = useRef(french);
+  const aiDraftRef = useRef(aiDraft);
+  useEffect(() => {
+    frenchRef.current = french;
+    aiDraftRef.current = aiDraft;
+  });
+  const english = englishOf(details, content);
+
+  // Asks for the French of these fields and puts it in the form, unsaved. "Publish
+  // the French version" is never touched.
+  const translate = async (fields: FrenchField[], again?: FrenchField) => {
+    if (fields.length === 0) return;
+    const answer = await translator.start(
+      translateBody(id, english, french, fields),
+      fields,
+      again,
+    );
+    if (!answer) return;
+    const marked = aiDraftRef.current;
+    const { next, filled, before } = applyFrench(
+      frenchRef.current,
+      answer.fr,
+      fields,
+    );
+    setFrench(next);
+    setAiDraft(new Set([...marked, ...filled]));
+    setUndo({ before, marked });
+    setErrors((now) => {
+      const cleared = { ...now };
+      for (const field of filled) cleared[`fr:${field}`] = undefined;
+      return cleared;
+    });
+  };
+
+  const undoTranslation = () => {
+    if (!undo) return;
+    const fields = Object.keys(undo.before) as FrenchField[];
+    setFrench((now) => ({ ...now, ...undo.before }));
+    // Each field gets back the mark it had: an earlier draft is still a draft.
+    setAiDraft((now) => {
+      const next = new Set(now);
+      for (const field of fields)
+        if (undo.marked.has(field)) next.add(field);
+        else next.delete(field);
+      return next;
+    });
+    setUndo(null);
+    translator.reset();
   };
 
   const selectTab = (next: Tab) => {
@@ -235,6 +311,20 @@ export function PostEditor({
         }));
         setStatus(next.status);
         setErrors({});
+        // What was saved is no longer a draft to read. A translation that arrived
+        // while this save was on its way keeps its mark.
+        const unsaved = new Set(
+          FRENCH_FIELDS.filter(
+            (field) =>
+              aiDraftRef.current.has(field) &&
+              frenchRef.current[field] !== target.french[field],
+          ),
+        );
+        setAiDraft(unsaved);
+        if (unsaved.size === 0) {
+          setUndo(null);
+          translator.reset();
+        }
         if (!id) {
           setId(result.item.id);
           window.history.replaceState(null, "", `/blog/${result.item.id}`);
@@ -287,15 +377,17 @@ export function PostEditor({
   useEffect(() => {
     persistRef.current = persist;
   });
+  // An AI draft waits for Save: the owner reads it first (design.md §13.75).
+  const unreadDraft = aiDraft.size > 0;
   useEffect(() => {
     if (!dirty || status !== "draft" || saved.status !== "draft") return;
-    if (!canAutosave(details)) return;
+    if (!canAutosave(details) || unreadDraft) return;
     const timer = window.setTimeout(
       () => void persistRef.current({ auto: true }),
       AUTOSAVE_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [dirty, details, content, status, saved.status]);
+  }, [dirty, details, content, status, saved.status, unreadDraft]);
 
   const fixFirst = () => {
     const first = detailIssues[0];
@@ -375,7 +467,7 @@ export function PostEditor({
   const statusText = saving
     ? "Saving…"
     : dirty
-      ? status === "draft" && canAutosave(details)
+      ? status === "draft" && canAutosave(details) && !unreadDraft
         ? "Unsaved changes · saves in a moment"
         : "Unsaved changes"
       : note === "autosaved"
@@ -455,11 +547,15 @@ export function PostEditor({
       {lang === "fr" ? (
         <FrenchPanel
           french={french}
-          english={details}
-          englishContent={content}
+          english={english}
           errors={errors}
           postStatus={status}
           onChange={changeFrench}
+          translator={translator}
+          aiDraft={aiDraft}
+          onTranslate={() => void translate(fieldsToFill(english, french))}
+          onTranslateAgain={(field) => void translate([field], field)}
+          onUndo={undo ? undoTranslation : undefined}
         />
       ) : (
         <>

@@ -281,9 +281,36 @@ for it: the server signs in to AWS with a role attached to the instance.
       which is open to every Bedrock account, and set `BEDROCK_TRANSLATION_MODEL`
       below. Note the price per token shown there.
 - [ ] IAM → **Roles** → create `chestlyace-server` for the **EC2** service, with one
-      inline policy that allows only calling that model on Bedrock, and nothing
-      else. The exact policy is written here in step T.2, once it has been tested
-      against the account.
+      inline policy (JSON tab) and nothing else attached. Put your region and your
+      12-digit account id in it:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TranslateWithClaudeOnBedrock",
+      "Effect": "Allow",
+      "Action": "bedrock-mantle:CreateInference",
+      "Resource": "arn:aws:bedrock-mantle:<region>:<account id>:project/*"
+    }
+  ]
+}
+```
+
+      It allows one thing: asking a model for an answer through Bedrock's
+      `bedrock-mantle` endpoint (the one Claude's Messages API is served from) in
+      that region. It is the inference statement of AWS's own managed policy
+      `AmazonBedrockMantleInferenceAccess`, cut down to the one action the Translate
+      button uses. Which model is asked is set on the server
+      (`BEDROCK_TRANSLATION_MODEL`), never by a visitor.
+      **This policy was written from AWS's documentation and has not been run against
+      the account** (step T.2 was built without access to it). If the check below
+      answers "Couldn't translate" and the app's log
+      (`sudo journalctl -u chestlyace -n 50`) shows an access-denied error, attach
+      the managed policy `AmazonBedrockMantleInferenceAccess` to the role instead
+      (it also allows listing models and Bedrock's web search, which the site does
+      not use), and pass the log line on so this section is corrected.
 - [ ] EC2 → the instance → **Actions → Security → Modify IAM role** → choose
       `chestlyace-server`. No restart is needed for the role itself.
 - [ ] On the server, open the environment file (§4) with
@@ -297,8 +324,8 @@ BEDROCK_REGION=<the region, e.g. us-east-1>
 
 - [ ] Deploy (§6): GitHub → Actions → **Deploy** → Run workflow. A restart is not
       enough: each deploy copies the environment file into its release (§4).
-- [ ] Check it: in the admin, open a project, switch to **Français** and press
-      **Translate from English**.
+- [ ] Check it: in the admin, open a blog post, switch to **Français** and press
+      **Translate from English** (the other editors get the button in step T.3).
 - [ ] Optional: AWS Budgets → a monthly budget with an email alert, as a second guard
       after `TRANSLATION_DAILY_LIMIT`.
 

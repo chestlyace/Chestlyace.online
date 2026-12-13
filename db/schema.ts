@@ -686,3 +686,31 @@ export const coverGenerations = pgTable(
     index("cover_generations_created_at_idx").on(t.createdAt),
   ],
 );
+
+// Every press of a Translate button (D97, content-schema.md §3b): the daily limit
+// counts these, and they show what was spent. The text itself is never stored.
+// `target_id` is the entry's id, or null for one not saved yet and for the one-row
+// resources; no foreign key, so the row stays when the entry goes.
+export const translationRuns = pgTable(
+  "translation_runs",
+  {
+    id: serial("id").primaryKey(),
+    resource: text("resource").notNull(),
+    targetId: integer("target_id"),
+    fields: text("fields").array().notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    status: text("status").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "translation_runs_status",
+      sql`${t.status} IN ('ok', 'declined', 'too_long', 'structure', 'failed')`,
+    ),
+    index("translation_runs_created_at_idx").on(t.createdAt),
+  ],
+);

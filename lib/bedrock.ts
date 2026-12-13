@@ -1,0 +1,101 @@
+import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
+
+// Claude on Amazon Bedrock (D97, docs/i18n.md §14.3): the Messages API on the
+// `bedrock-mantle` endpoint, through the Bedrock package of Anthropic's SDK. The SDK
+// signs each request with the AWS credentials it finds by the standard chain: on the
+// server, the EC2 instance's IAM role (docs/hosting.md §4c), so no secret is stored.
+
+type Env = Record<string, string | undefined>;
+
+export const DEFAULT_TRANSLATION_MODEL = "anthropic.claude-opus-5-5";
+
+/** The AWS region to call Bedrock in, or null: setting it is what turns the AI on. */
+export function bedrockRegion(env: Env): string | null {
+  return env.BEDROCK_REGION?.trim() || null;
+}
+
+/** The Bedrock model id that translates (`BEDROCK_TRANSLATION_MODEL`, else Opus 5.5). */
+export function translationModel(env: Env): string {
+  return env.BEDROCK_TRANSLATION_MODEL?.trim() || DEFAULT_TRANSLATION_MODEL;
+}
+
+export type ModelRequest = {
+  /** The fixed instruction. */
+  system: string;
+  /** The request's own text. */
+  user: string;
+  /** A JSON schema the answer must follow (structured outputs); plain text without. */
+  schema?: Record<string, unknown>;
+  maxTokens: number;
+  signal?: AbortSignal;
+};
+
+export type ModelAnswer = {
+  text: string;
+  /** How the answer ended: whole, cut off by the output limit, or declined. */
+  stop: "done" | "too-long" | "declined";
+  inputTokens: number;
+  outputTokens: number;
+};
+
+/** Sends one request to the model. Throws when the call itself fails. */
+export type AskModel = (request: ModelRequest) => Promise<ModelAnswer>;
+
+const clients = new Map<string, AnthropicBedrockMantle>();
+
+function client(region: string): AnthropicBedrockMantle {
+  let found = clients.get(region);
+  if (!found) {
+    found = new AnthropicBedrockMantle({ awsRegion: region });
+    clients.set(region, found);
+  }
+  return found;
+}
+
+/** The model on Bedrock, or null when `BEDROCK_REGION` is not set. */
+export function bedrockModel(env: Env): AskModel | null {
+  const region = bedrockRegion(env);
+  if (!region) return null;
+  const model = translationModel(env);
+
+  return async ({ system, user, schema, maxTokens, signal }) => {
+    // Streamed, so a long answer never runs into an HTTP timeout.
+    const stream = client(region).messages.stream(
+      {
+        model,
+        max_tokens: maxTokens,
+        system,
+        messages: [{ role: "user", content: user }],
+        thinking: { type: "adaptive" },
+        output_config: {
+          effort: "medium",
+          ...(schema ? { format: { type: "json_schema", schema } } : {}),
+        },
+      },
+      { signal },
+    );
+    const message = await stream.finalMessage();
+
+    const text = message.content
+      .map((block) => (block.type === "text" ? block.text : ""))
+      .join("");
+    const usage = {
+      inputTokens: message.usage.input_tokens,
+      outputTokens: message.usage.output_tokens,
+    };
+    switch (message.stop_reason) {
+      case "end_turn":
+      case "stop_sequence":
+        return { text, stop: "done", ...usage };
+      case "max_tokens":
+      case "model_context_window_exceeded":
+        return { text, stop: "too-long", ...usage };
+      case "refusal":
+        return { text, stop: "declined", ...usage };
+      default:
+        throw new Error(
+          `The model stopped for an unexpected reason: ${message.stop_reason}`,
+        );
+    }
+  };
+}

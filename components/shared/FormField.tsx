@@ -21,6 +21,8 @@ export function FormField({
   optional = false,
   error,
   helper,
+  mark,
+  action,
   className,
   children,
   ...rest
@@ -30,20 +32,41 @@ export function FormField({
   optional?: boolean;
   error?: string | null;
   helper?: string;
+  /** A small mark after the label (the admin's "AI draft", design.md §13.75). */
+  mark?: ReactNode;
+  /** A control at the right end of the label's row (the admin's Translate again). */
+  action?: ReactNode;
   className?: string;
   children: ReactNode;
 } & HTMLAttributes<HTMLDivElement>) {
+  const row = Boolean(mark || action);
+  const name = (
+    <label
+      htmlFor={id}
+      className={cn(
+        "block text-sm font-medium text-foreground",
+        !row && "mb-2",
+      )}
+    >
+      {label}
+      {optional && <span className="font-normal text-muted"> (optional)</span>}
+    </label>
+  );
   return (
     <div className={className} {...rest}>
-      <label
-        htmlFor={id}
-        className="mb-2 block text-sm font-medium text-foreground"
-      >
-        {label}
-        {optional && (
-          <span className="font-normal text-muted"> (optional)</span>
-        )}
-      </label>
+      {row ? (
+        // The mark and the control are taller than the label's line: negative
+        // margins keep the row at the label's height, so nothing moves when they show.
+        <div className="mb-2 flex items-center gap-2">
+          {name}
+          {mark && <span className="-my-0.5 inline-flex">{mark}</span>}
+          {action && (
+            <span className="-my-2 ml-auto inline-flex">{action}</span>
+          )}
+        </div>
+      ) : (
+        name
+      )}
       {children}
       {helper && !error && (
         <p id={`${id}-help`} className="mt-1.5 text-sm text-muted">
