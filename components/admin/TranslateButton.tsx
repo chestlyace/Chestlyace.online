@@ -244,7 +244,8 @@ export function TranslateButton({
       className={cn("grid gap-2 md:justify-items-end md:text-right", className)}
     >
       <div className="flex items-center gap-3">
-        {busy && (
+        {/* Also while a field's own Translate again works: a post's text takes a while. */}
+        {run.state === "working" && (
           <button
             type="button"
             onClick={cancel}

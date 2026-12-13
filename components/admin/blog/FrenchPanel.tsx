@@ -198,7 +198,7 @@ export function FrenchPanel({
           nothing={nothingToTranslate(english, french)}
           onTranslate={onTranslate}
           onUndo={onUndo}
-          className="md:w-64 md:shrink-0"
+          className="md:w-72 md:shrink-0"
         />
       </div>
       {text("title", "Title (French)", 200)}

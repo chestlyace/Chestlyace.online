@@ -3585,8 +3585,8 @@ its own Translate again and mark.
 |---|---|
 | Ready | As above |
 | Nothing to translate | Disabled, with "Every French field has text. Use Translate again on a field to redo it." or, when the entry has no English yet, "Write the English first." |
-| Translating | The button is busy ("Translating…", the loader of §13.66), with a **Cancel** text button beside it. The fields being filled are read-only and show a skeleton line (§13.65) over their placeholder. Short entries take a few seconds, a long post one to two minutes; the English side and every other field stay usable |
-| Done | The fields are filled and marked "AI draft", the form is unsaved (§13.25), the result line shows with Undo |
+| Translating | The button is busy ("Translating…", the loader of §13.66), with a **Cancel** text button beside it. The fields being filled are read-only and show a skeleton line (§13.65) over their placeholder, drawn in `border` because a field's own fill is the skeleton's `tile` (owner, 2026-12-13). Short entries take a few seconds, a long post one to two minutes; the English side and every other field stay usable |
+| Done | The fields are filled and marked "AI draft", the form is unsaved (§13.25), the result line shows with Undo. A draft post's autosave (§13.48) waits while any field still carries the mark, and the save bar reads "Unsaved changes"; Save saves it (owner, 2026-12-13) |
 | Cancelled | Nothing is filled; back to Ready |
 | Failed | `danger` text under the button: "Couldn't translate. Try again." with a "Try again" text button. Nothing is filled |
 | The post's blocks changed | `danger` text: "The translation broke some of the post's blocks, so it wasn't used. Try again, or use Start from the English text and translate by hand." |
@@ -3596,7 +3596,9 @@ its own Translate again and mark.
 | Not set up | Disabled, with "Translation isn't set up (no Bedrock access)." |
 
 A field's own Translate again shows the loader in place of its icon while it works,
-and its errors appear as that field's error text.
+and its errors appear as that field's error text. The **Cancel** text button shows
+beside the main button while it works, as for the main button (owner, 2026-12-13).
+One translation runs at a time: the other translate buttons wait for it.
 
 **Visual values.** The button is §13.1 unchanged and the icon button is §13.2 at 36px
 (as the contact tiles' copy button, §13.14). The helper, result and error lines are
