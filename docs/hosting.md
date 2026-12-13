@@ -257,17 +257,15 @@ and the Generate button says generation isn't set up.
       `COVER_DAILY_LIMIT` (20 images, at most $1.60 a day).
 - [ ] Create an API key for this site in the account's **API keys** page. On the
       server, open the environment file (§4) with `sudoedit /srv/chestlyace/shared/env`,
-      add the line below with the key, save, and restart. (Typing it into the editor
-      keeps the secret out of the shell history.)
+      add the line below with the key, and save. (Typing it into the editor keeps the
+      secret out of the shell history.)
 
 ```
 STABILITY_API_KEY=<the key>
 ```
 
-```bash
-sudo systemctl restart chestlyace
-```
-
+- [ ] Deploy (§6): GitHub → Actions → **Deploy** → Run workflow. A restart is not
+      enough: each deploy copies the environment file into its release (§4).
 - [ ] Check it: in the admin, open a post with no cover and press **Generate**.
 
 ## 5. GitHub: the deploy key and secrets
