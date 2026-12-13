@@ -389,6 +389,7 @@ errors, image upload field with preview. It is its own site on
 | `Toast`, `SaveBar` | §13.24, §13.25 |
 | `LoginForm` | §13.26 |
 | `CoverGenerator` | §13.73 — Generate / Regenerate, Keep, the Card template and its preview (D95) |
+| `TranslateButton` | §13.75 — Translate from English on the Français side of every editor, Translate again per field, the "AI draft" mark (D97) |
 
 The **Share card** (§13.72) is not a page component: it is drawn on the server by
 `next/og` from `lib/covers/` for each post's and project's `og.png` (D95).
@@ -3016,6 +3017,9 @@ is shown". Other fields (images, slugs, dates, links) are shown only in English.
 lists show a French `alt` / caption field beside each English one. The save bar saves
 both languages together.
 
+**Translate from English.** On the Français side a button drafts the empty French
+fields with AI for the owner to review: §13.75 (D97).
+
 **Lists.** A **FR** chip in each row: filled `primary` when every translatable field
 of the entry has French, outlined when some or all are missing; a "Missing French"
 filter beside the other filters. A blog post's French also has a **"Publish the French
@@ -3533,6 +3537,88 @@ Themes: <tags>." A project uses its summary and its tech stack. The English valu
 are used, whatever the page language.
 
 **Approved in:** the cover-images design PR (issue #180).
+
+### 13.75 Translate with AI
+
+**Purpose.** Drafts an entry's French from its English so the owner corrects a
+translation instead of typing one (D97, `i18n.md` §14). On the Français side
+(§13.63) of every editor with French fields: the resource forms (§13.21, §14.11), the
+profile and settings forms, the blog editor's French panel (§13.48) and the creatives
+editors (§14.26). The owner always reviews: nothing is saved until the save bar's
+Save (§13.25), and a post's "Publish the French version" switch is never turned on
+by it.
+
+**References.** The owner's request (2026-12-13): AI writes the French of blog posts
+and of everything else translated by hand, and the owner reviews it before it is
+saved. Built from the cover generator's pattern (§13.73), the buttons (§13.1, §13.2),
+the translation fields (§13.63) and the inline pending states (§13.66). No new
+reference images: it uses the admin's existing look (D72).
+
+**Anatomy.**
+
+1. **Translate from English**: a secondary `sm` Button with a Lucide `languages` icon,
+   on the row of the "English | Français" control, at its right end, shown on the
+   Français side only. In the blog editor it sits at the top of the French panel,
+   beside the "Publish the French version" switch. It fills the French fields that
+   are **empty**; a field that has French is left as it is.
+2. **The helper line** under it, `sm` `muted`: "Fills the empty French fields from
+   the English. Read it before you save."
+3. **Translate again**: an Icon button (§13.2) at 36px visual size, Lucide
+   `languages`, at the right of a French field's label, shown when that field has
+   French and its English has text. It replaces that one field from the current
+   English.
+4. **The "AI draft" mark**: the outlined chip of the admin lists (§13.63, `label`
+   size) after the label of each field the model filled. It goes when the field is
+   edited or the entry is saved.
+5. **The result line**, in the helper line's place after a translation: "French
+   drafted for 6 fields. Read it, then save." with an **Undo** text button that puts
+   back what the fields held before. It stays until the form is saved, discarded or
+   translated again.
+
+In the creatives editors the pictures' French descriptions and captions and the
+credits' French roles count as fields: the button fills the empty ones, and each has
+its own Translate again and mark.
+
+**States.**
+
+| State | Treatment |
+|---|---|
+| Ready | As above |
+| Nothing to translate | Disabled, with "Every French field has text. Use Translate again on a field to redo it." or, when the entry has no English yet, "Write the English first." |
+| Translating | The button is busy ("Translating…", the loader of §13.66), with a **Cancel** text button beside it. The fields being filled are read-only and show a skeleton line (§13.65) over their placeholder. Short entries take a few seconds, a long post one to two minutes; the English side and every other field stay usable |
+| Done | The fields are filled and marked "AI draft", the form is unsaved (§13.25), the result line shows with Undo |
+| Cancelled | Nothing is filled; back to Ready |
+| Failed | `danger` text under the button: "Couldn't translate. Try again." with a "Try again" text button. Nothing is filled |
+| The post's blocks changed | `danger` text: "The translation broke some of the post's blocks, so it wasn't used. Try again, or use Start from the English text and translate by hand." |
+| Too long | `danger` text: "This text is too long to translate in one go." |
+| Declined by the model | `danger` text: "The model declined to translate this text." |
+| Daily limit reached | Disabled, with "The limit of <n> translations a day is used up. Try again later." |
+| Not set up | Disabled, with "Translation isn't set up (no Bedrock access)." |
+
+A field's own Translate again shows the loader in place of its icon while it works,
+and its errors appear as that field's error text.
+
+**Visual values.** The button is §13.1 unchanged and the icon button is §13.2 at 36px
+(as the contact tiles' copy button, §13.14). The helper, result and error lines are
+`sm` text, 8px under the button, right-aligned with it on desktop. The "AI draft" chip sits 8px after the label, `label` type,
+1px `border`, `muted` text, radius `sm`. Light and dark as the rest of the admin
+(D72); no new token.
+
+**Motion.** Filled text fades in (200ms) and the mark with it. Reduced motion: no
+fade.
+
+**Responsive behaviour.** From `md` up the button shares the control's row. On a
+phone it drops under the control, full width, with its helper line left-aligned;
+Translate again keeps a 44px tap target.
+
+**Accessibility.** The button names what it does; Translate again is labelled
+"Translate <field label> again". While it works the button has `aria-busy="true"`
+(§13.66) and progress is announced politely: "Translating to French", then "French
+drafted for <n> fields" or the error. Focus stays on the button. Cancel and Undo are
+real buttons, reachable by keyboard. The French fields keep `lang="fr"` (§13.63).
+The mark is text, not colour alone.
+
+**Approved in:** the AI-translation design PR (issue #197).
 
 ## 14. Page and section specs
 

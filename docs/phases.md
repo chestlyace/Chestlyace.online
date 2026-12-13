@@ -460,3 +460,31 @@ any action; Generate, Regenerate, Keep and Discard work in the editor and the pr
 form; sharing a post's or project's link shows its card in the chosen template, in
 English or French; with no Stability key, or when generation fails, posts still publish
 and cards still draw with the plain field.
+
+## AI translation (owner request, 2026-12-13; D97)
+
+**Goal:** the French of blog posts and of every other entry translated by hand in the
+admin is drafted by AI at the press of a button (Claude on Amazon Bedrock), and the
+owner reads and corrects it before it is saved (`i18n.md` §14; `design.md` §13.75;
+`content-schema.md` §2, §3b; `architecture.md` §8; `hosting.md` §4c).
+
+| Step | Content | Status |
+|---|---|---|
+| T.1 Design | The specs, the route, the log table, the environment variables, the Bedrock runbook and D97; docs only | In review (issue #197) |
+| T.2 Translation and the blog editor | The `@anthropic-ai/bedrock-sdk` dependency, `lib/bedrock.ts`, `lib/translate/` (the instruction with the voice and glossary, the request builder, the structure check of a post's blocks), the migration (`translation_runs`), the daily limit, `POST` and `GET /api/admin/translate`, the Translate button with all its states in the blog editor's French panel, `.env.example`, the tested IAM policy in `hosting.md` §4c, tests | Not started |
+| T.3 Every other editor | The button, Translate again and the "AI draft" mark in the resource forms, the profile, the creatives' pieces and events (pictures and credits included) and the two settings screens; tests | Not started |
+
+Each step is its own issue and pull request, started after the owner merges the one
+before it (`instructions.md` §1, §5).
+
+**Decided** (owner, 2026-12-13): a button and the owner's review, nothing automatic;
+Bedrock; the official SDK as a new dependency. **Proposed in the specs**
+(`i18n.md` §14.10), accepted by merging T.1: the Bedrock package of the SDK, Claude
+Opus 5.5, the instance's IAM role, 50 presses a day, what is left out for now.
+
+**Done when:** on a post with English text only, Translate from English fills the
+French title, description and text with every block intact, the owner saves and
+switches the French version on, and the French blog shows it; the same button fills
+a project's, a service's and an event's French; a field with French is never replaced
+without Translate again; with no `BEDROCK_REGION`, or when the model fails, the
+editors work exactly as today.

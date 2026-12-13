@@ -266,6 +266,30 @@ data instead of serving the old page while it refreshes).
 - Auth: `POST /api/auth/login` `{ password }` → sets session cookie;
   `POST /api/auth/logout` clears it.
 
+**Translate (D97).** `POST /api/admin/translate` drafts French with AI for the
+Translate button (`design.md` §13.75, `i18n.md` §14). It reads nothing from the
+database and saves nothing to the entry: the editor puts the answer in its form and
+the owner saves it as any French.
+
+```
+POST /api/admin/translate
+{
+  resource: "<a resource of lib/i18n/translatable.ts>",
+  id?: number,                                  // the entry, for the log; absent before its first save
+  fields: { <field>: string | string[] },       // the English to translate
+  context?: { <field>: string | string[] },     // French already written, for consistent terms
+  images?: [{ alt?: string, caption?: string }],   // design-pieces, photo-events
+  credits?: [{ role?: string }]                    // photo-events
+}
+→ 200 { fr: { <field>: string | string[] }, images?: […], credits?: […] }
+```
+
+A field that is not translatable for the resource, or a body with nothing to
+translate, is refused (422 `invalid`). Other answers: 422 `too-long`, `declined` or
+`structure` (a post's blocks did not survive, `i18n.md` §14.5), 429 `limit` with the
+limit, 502 `failed`, 503 `not-configured`. `GET /api/admin/translate` answers
+`{ configured, limit, left }` so the button can say so before it is pressed.
+
 ## 3. Uploads
 
 Uploads go straight from the admin's browser to Cloudinary using a short-lived
@@ -316,6 +340,29 @@ cover_generations
 ```
 
 The limit counts the rows of the last 24 hours, whatever their status.
+
+### 3b. Translation runs (D97)
+
+Every press of a Translate button (`design.md` §13.75) is logged, to keep the daily
+limit (`TRANSLATION_DAILY_LIMIT`, default 50) and to show what was spent. The text is
+not stored, only its size:
+
+```sql
+translation_runs
+  id             serial primary key
+  resource       text not null        -- a resource of lib/i18n/translatable.ts, e.g. 'blog-posts'
+  target_id      integer              -- the entry's id; null before its first save, and for the one-row resources. No foreign key: kept when the entry is deleted
+  fields         text[] not null      -- the names of the fields asked for
+  model          text not null        -- the Bedrock model id used
+  input_tokens   integer not null default 0
+  output_tokens  integer not null default 0
+  status         text not null        -- 'ok' | 'declined' | 'too_long' | 'structure' | 'failed'
+  created_at     timestamptz not null default now()
+```
+
+The limit counts the rows of the last 24 hours, whatever their status. A press that
+is refused before the model is called (not set up, over the limit, an invalid body)
+writes no row.
 
 ---
 
