@@ -77,6 +77,7 @@ describe("migrations", () => {
       "services",
       "skills",
       "socials",
+      "translation_runs",
       "volunteering",
     ]);
   });

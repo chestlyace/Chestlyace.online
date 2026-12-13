@@ -470,8 +470,8 @@ owner reads and corrects it before it is saved (`i18n.md` §14; `design.md` §13
 
 | Step | Content | Status |
 |---|---|---|
-| T.1 Design | The specs, the route, the log table, the environment variables, the Bedrock runbook and D97; docs only | In review (issue #197) |
-| T.2 Translation and the blog editor | The `@anthropic-ai/bedrock-sdk` dependency, `lib/bedrock.ts`, `lib/translate/` (the instruction with the voice and glossary, the request builder, the structure check of a post's blocks), the migration (`translation_runs`), the daily limit, `POST` and `GET /api/admin/translate`, the Translate button with all its states in the blog editor's French panel, `.env.example`, the tested IAM policy in `hosting.md` §4c, tests | Not started |
+| T.1 Design | The specs, the route, the log table, the environment variables, the Bedrock runbook and D97; docs only | Done (PR #198) |
+| T.2 Translation and the blog editor | The `@anthropic-ai/bedrock-sdk` dependency, `lib/bedrock.ts`, `lib/translate/` (the instruction with the voice and glossary, the request builder, the structure check of a post's blocks), the migration (`translation_runs`), the daily limit, `POST` and `GET /api/admin/translate`, the Translate button with all its states in the blog editor's French panel, `.env.example`, the IAM policy in `hosting.md` §4c (written from AWS's documentation; the owner's first press on the server is its test), tests | In review (issue #199) |
 | T.3 Every other editor | The button, Translate again and the "AI draft" mark in the resource forms, the profile, the creatives' pieces and events (pictures and credits included) and the two settings screens; tests | Not started |
 
 Each step is its own issue and pull request, started after the owner merges the one
