@@ -1,4 +1,8 @@
-import { badgeColours, type Badge } from "@/lib/community/badge";
+import {
+  badgeColours,
+  type Badge,
+  type BadgeColours,
+} from "@/lib/community/badgeLook";
 import { focusPosition } from "@/lib/community/focus";
 import { resizedUrl } from "@/lib/cloudinary";
 import { cn } from "@/lib/cn";
@@ -7,6 +11,58 @@ import { weave } from "./marks";
 // An event's badge (design.md §13.77): the card, with its strap and clip when it hangs.
 // It fills the width it is given and everything on it scales with that width. The fonts
 // come from lib/fontsCommunity.ts. Decorative: what holds it says what it is.
+
+/**
+ * The woven strap and its metal clip, hanging from the middle of the top of a positioned
+ * box, down to a card `length` pixels below.
+ */
+export function Strap({
+  length,
+  colours: { strap, diamonds, centres },
+  scale = 1,
+}: {
+  length: number;
+  colours: Pick<BadgeColours, "strap" | "diamonds" | "centres">;
+  scale?: number;
+}) {
+  return (
+    <span aria-hidden="true">
+      <span
+        className="absolute top-0 left-1/2 -ml-[9px] w-[18px]"
+        style={{
+          height: length,
+          transform: `scaleX(${scale})`,
+          ...weave(strap, diamonds, centres, 18),
+        }}
+      />
+      <span
+        className="absolute left-1/2 -ml-[7px] h-5 w-3.5 rounded-t-[4px] rounded-b-[7px] bg-linear-to-r from-[#8d948f] via-[#f1f4f2] to-[#8d948f]"
+        style={{ top: length - 12, transform: `scale(${scale})` }}
+      />
+    </span>
+  );
+}
+
+/** The hole the clip goes through. */
+export const Slot = () => (
+  <span
+    aria-hidden="true"
+    className="absolute top-1.5 left-1/2 h-[7px] w-[26px] -translate-x-1/2 rounded-full bg-[#04200f]/75 ring-[1.5px] ring-white/70"
+  />
+);
+
+/** The last badge of the rack, for whoever comes next (design.md §13.77). */
+export function BlankBadge({ text, next }: { text: string; next: string }) {
+  return (
+    <span className="@container relative flex aspect-[1/1.46] w-full flex-col justify-between overflow-hidden rounded-[12px] bg-sun pb-[7px] text-ink shadow-float-lifted">
+      <Slot />
+      <span className="px-[8%] pt-[26px] font-hand text-[max(24px,27cqw)] leading-[0.95]">
+        {text}
+      </span>
+      <span className="px-[8%] text-[max(13px,8cqw)] font-bold">{next}</span>
+    </span>
+  );
+}
 
 /** The picture half of a card that is 1 : 1.46. */
 const PICTURE_RATIO = 1 / 0.73;
@@ -26,14 +82,15 @@ export function EventBadge({
 }) {
   const colours = badgeColours(badge.style);
   const { picture } = badge;
+  // One long word must fit on its line.
+  const longest = Math.max(...badge.name.split(/\s+/).map((w) => w.length));
   const pattern = (size: number) =>
     weave(colours.strap, colours.diamonds, colours.centres, size);
   return (
     <div aria-hidden="true" className={cn("relative", className)}>
       {strap > 0 && (
-        <div className="relative mx-auto w-[18px]" style={{ height: strap }}>
-          <div className="absolute inset-0" style={pattern(18)} />
-          <div className="absolute -bottom-2 left-[2px] h-5 w-3.5 rounded-t-[4px] rounded-b-[7px] bg-linear-to-r from-[#8d948f] via-[#f1f4f2] to-[#8d948f]" />
+        <div className="relative" style={{ height: strap }}>
+          <Strap length={strap} colours={colours} />
         </div>
       )}
       <div
@@ -74,15 +131,15 @@ export function EventBadge({
         </div>
         {!mini && (
           <>
-            <div className="absolute top-1.5 left-1/2 h-[7px] w-[26px] -translate-x-1/2 rounded-full bg-[#04200f]/75 ring-[1.5px] ring-white/70" />
+            <Slot />
             <div className="absolute inset-x-0 top-1/2 bottom-0 flex flex-col justify-between overflow-hidden px-[8cqw] pt-[8cqw] pb-[7px]">
               <span
                 className={cn(
                   "min-h-0 overflow-hidden font-display leading-[0.88] break-words uppercase",
-                  badge.name.length > 22
+                  badge.name.length > 22 || longest > 11
                     ? "text-[15cqw]"
-                    : badge.name.length > 16
-                      ? "text-[18cqw]"
+                    : badge.name.length > 16 || longest > 9
+                      ? "text-[16cqw]"
                       : "text-[22cqw]",
                 )}
               >

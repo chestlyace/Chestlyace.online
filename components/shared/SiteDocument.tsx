@@ -3,7 +3,7 @@ import { fontVariables } from "@/lib/fonts";
 import type { FooterLink } from "@/lib/chrome";
 import { getMessages } from "@/content/messages";
 import type { Lang } from "@/lib/i18n";
-import type { PublicSiteKey } from "@/lib/sites";
+import type { SharedChromeSite } from "@/lib/sites";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { LangProvider } from "./LangProvider";
 import { NavigationProgress } from "./NavigationProgress";
@@ -22,7 +22,7 @@ export function SiteDocument({
   footer,
   children,
 }: {
-  site: PublicSiteKey;
+  site: SharedChromeSite;
   /** The language of the page: the `<html lang>` and the chrome's links. */
   lang: Lang;
   /** The footer's Connect and Contact columns (main only, from the database). */

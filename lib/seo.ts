@@ -4,7 +4,7 @@ import { getMessages } from "@/content/messages";
 import { DEFAULT_LANG, OG_LOCALES, localizedPath, type Lang } from "@/lib/i18n";
 import { format } from "@/lib/i18n/format";
 import { isHttpUrl } from "@/lib/links";
-import { siteUrl, type PublicSiteKey } from "@/lib/sites";
+import { COMMUNITY_PUBLIC, siteUrl, type PublicSiteKey } from "@/lib/sites";
 
 // What search engines and link previews see (ia-content.md §4). Per-site titles,
 // descriptions, canonical URLs and Open Graph tags; JSON-LD built from the
@@ -18,6 +18,8 @@ export function indexingEnabled(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   if (env.VERCEL_ENV === "preview") return false;
+  // Not even by name, until its last step opens it (D98).
+  if (site === "community" && !COMMUNITY_PUBLIC) return false;
   const value = (env.SITE_INDEXING ?? "").toLowerCase();
   if (value === "on" || value === "all") return true;
   return value
@@ -44,6 +46,10 @@ const SITE_COPY: Record<
     title: `${PERSON_NAME} — Design & Photography`,
     description: `Graphic design, branding, and photography by ${PERSON_NAME} (${PERSON_LEGAL_NAME}).`,
   },
+  community: {
+    title: `${PERSON_NAME} — Community`,
+    description: getMessages(DEFAULT_LANG).communityDefaults.seoDescription,
+  },
   blog: {
     title: `${PERSON_NAME} — Blog`,
     description:
@@ -61,7 +67,12 @@ function siteCopy(site: PublicSiteKey, lang: Lang) {
     return { ...SITE_COPY.blog, ...getMessages(lang).seo.blog };
   if (site === "creatives")
     return { ...SITE_COPY.creatives, ...getMessages(lang).seo.creatives };
-  if (site !== "main") return SITE_COPY[site];
+  if (site === "community")
+    return {
+      title: `${PERSON_NAME} — ${getMessages(lang).chrome.siteNames.community}`,
+      description: getMessages(lang).communityDefaults.seoDescription,
+      image: undefined,
+    };
   const { title, description } = getMessages(lang).seo.main;
   const values = { name: PERSON_NAME, legalName: PERSON_LEGAL_NAME };
   return {

@@ -91,7 +91,44 @@
   --ring: #fb923c;
 }
 
+/* Community (design.md §13.76): one look in both themes. */
+[data-site="community"] {
+  --background: #04200f;
+  --background-alt: #0b4a2a;
+  --surface: #0b4a2a;
+  --surface-raised: #0b4a2a;
+  --border: rgb(255 255 255 / 0.2);
+  --foreground: #ffffff;
+  --muted: #cfe0d3;
+  --primary: #ffc928;
+  --primary-hover: #ffc928;
+  --primary-foreground: #0a1f13;
+  --primary-text: #ffc928;
+  --ring: #ffc928;
+  --float-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+  --float-shadow-lifted: 0 10px 22px rgb(0 0 0 / 0.38);
+}
+
+/* Its white pieces (header, menu) and its yellow ones (the invitation). */
+[data-ground="white"],
+[data-ground="sun"] {
+  --foreground: #0a1f13;
+  --muted: #3f5548;
+  --primary: #1c7a45;
+  --ring: #0a1f13;
+}
+
 @theme inline {
+  --color-night: #04200f;
+  --color-green: #0b4a2a;
+  --color-leaf: #1c7a45;
+  --color-sun: #ffc928;
+  --color-pale: #fff3bf;
+  --color-red: #d8412b;
+  --color-ink: #0a1f13;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+  --font-hand: var(--font-caveat-brush), cursive;
+
   --color-background: var(--background);
   --color-background-alt: var(--background-alt);
   --color-surface: var(--surface);

@@ -27,10 +27,16 @@ export const fr: Messages = {
     sites: "Sites",
     youAreHere: "Vous êtes ici",
     opensSite: "ouvre le site {site}",
-    siteNames: { main: "Dev", creatives: "Créations", blog: "Blog" },
+    siteNames: {
+      main: "Dev",
+      creatives: "Créations",
+      community: "Communauté",
+      blog: "Blog",
+    },
     siteDescriptions: {
       main: "Ingénierie logicielle",
       creatives: "Design et photographie",
+      community: "Événements tech, un badge chacun",
       blog: "Écrits et notes",
     },
     footerDescriptions: {
@@ -527,6 +533,55 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
   // Le site Communauté.
   community: {
     dateRange: "{from} au {to}",
+    openBadge: "{title}, {role}. Ouvrir le badge",
+    events: "Événements",
+    blank: {
+      text: "Votre événement ici ?",
+      next: "Le prochain",
+      label: "Badge vierge : invitez Chestly à votre événement",
+    },
+    held: {
+      flip: "Retourner le badge",
+      when: "Quand",
+      where: "Où",
+      putBack: "Le raccrocher",
+      stepInside: "Entrer",
+      watchIt: "Regarder",
+      readIt: "Lire",
+      album: "Voir l’album, {n} photos",
+      albumOne: "Voir l’album, 1 photo",
+    },
+    inside: {
+      photos: "{n} photos",
+      photo: "1 photo",
+      video: "une vidéo",
+      story: "un récit",
+      and: "{first} et {last}",
+      only: "{thing} à l’intérieur",
+      meeting: "{inside}, plus une rencontre : {name}",
+      met: "{inside}, plus {n} rencontres",
+    },
+    openEvent: "Ouvrir {title}",
+    invite: {
+      yourEvent: "Votre événement",
+      placeholder: "Écrivez-le ici",
+      with: "Avec",
+      message:
+        "Bonjour Chestly, nous aimerions vous avoir parmi nous : {event}.",
+      someEvent: "notre prochain événement",
+      messageLabel: "Le message que vous enverrez",
+      email: "Invitez-moi par e-mail",
+      subject: "Une invitation : {event}",
+      whatsapp: "WhatsApp",
+    },
+    event: {
+      back: "Tous les badges",
+      video: "La vidéo",
+      watch: "Regarder sur {service}",
+      story: "Le récit",
+      people: "Les personnes rencontrées ici",
+      sayHello: "Dire bonjour",
+    },
   },
 
   // Le texte de l’accueil Communauté tel qu’écrit au départ (voir `communityDefaults` en anglais).

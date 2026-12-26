@@ -34,11 +34,17 @@ export const en = {
     youAreHere: "You’re here",
     /** The hint of a link to another of the sites, e.g. "opens the Blog site". */
     opensSite: "opens the {site} site",
-    siteNames: { main: "Dev", creatives: "Creatives", blog: "Blog" },
+    siteNames: {
+      main: "Dev",
+      creatives: "Creatives",
+      community: "Community",
+      blog: "Blog",
+    },
     // PLACEHOLDER — one line under each site in the Sites menu (design.md §13.7).
     siteDescriptions: {
       main: "Software engineering",
       creatives: "Design and photography",
+      community: "Tech events, one badge each",
       blog: "Writing and notes",
     },
     // PLACEHOLDER — the one-line description in the footer's brand block
@@ -559,6 +565,58 @@ Use the [contact form]({contact}) on my main site.
   // The Community site (design.md §13.76–13.87).
   community: {
     dateRange: "{from} to {to}",
+    /** The name of a badge on the rack. */
+    openBadge: "{title}, {role}. Open badge",
+    events: "Events",
+    blank: {
+      text: "Your event here?",
+      next: "Next",
+      label: "Blank badge: invite Chestly to your event",
+    },
+    /** A badge in the hand (design.md §13.80). */
+    held: {
+      flip: "Flip the badge",
+      when: "When",
+      where: "Where",
+      putBack: "Put it back",
+      stepInside: "Step inside",
+      watchIt: "Watch it",
+      readIt: "Read it",
+      album: "See the album, {n} photos",
+      albumOne: "See the album, 1 photo",
+    },
+    /** What an event holds: "15 photos and a story, plus meeting Someone". */
+    inside: {
+      photos: "{n} photos",
+      photo: "1 photo",
+      video: "a video",
+      story: "a story",
+      and: "{first} and {last}",
+      only: "{thing} inside",
+      meeting: "{inside}, plus meeting {name}",
+      met: "{inside}, plus {n} people I met",
+    },
+    openEvent: "Open {title}",
+    invite: {
+      yourEvent: "Your event",
+      placeholder: "Write it here",
+      with: "With",
+      message: "Hi Chestly, we’d love to have you at {event}.",
+      someEvent: "our next event",
+      messageLabel: "The message you will send",
+      email: "Invite me by email",
+      subject: "An invitation: {event}",
+      whatsapp: "WhatsApp",
+    },
+    /** The plain event page, until step 14b.4 brings its screens. */
+    event: {
+      back: "All badges",
+      video: "The video",
+      watch: "Watch on {service}",
+      story: "The story",
+      people: "People I met here",
+      sayHello: "Say hello",
+    },
   },
 
   // The Community home page's wording, used where the owner has not written their own

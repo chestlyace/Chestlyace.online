@@ -3,7 +3,7 @@ import { getMessages } from "@/content/messages";
 import { format } from "@/lib/i18n/format";
 import { localizedPath, type Lang } from "@/lib/i18n";
 import type { FooterLink } from "@/lib/chrome";
-import { PUBLIC_SITE_KEYS, siteUrl, type PublicSiteKey } from "@/lib/sites";
+import { LISTED_SITE_KEYS, siteUrl, type SharedChromeSite } from "@/lib/sites";
 import { Brand } from "./Brand";
 import { Container } from "./Container";
 import { FooterWordmark } from "./FooterWordmark";
@@ -36,7 +36,7 @@ export function SiteFooter({
   connect,
   contact,
 }: {
-  site: PublicSiteKey;
+  site: SharedChromeSite;
   lang: Lang;
   connect?: readonly FooterLink[];
   contact?: readonly FooterLink[];
@@ -58,7 +58,7 @@ export function SiteFooter({
             className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:col-span-7"
           >
             <Column title={m.footer.sites}>
-              {PUBLIC_SITE_KEYS.map((key) => {
+              {LISTED_SITE_KEYS.map((key) => {
                 const current = key === site;
                 return (
                   <li key={key}>

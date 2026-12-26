@@ -39,17 +39,21 @@ export function FocusBrackets({
   x,
   y,
   size = 44,
+  leaving = false,
   className,
 }: {
   /** 0 to 1 across and down the box they are placed in. */
   x: number;
   y: number;
   size?: number;
+  /** On its way out (`.focus-lock`). */
+  leaving?: boolean;
   className?: string;
 }) {
   return (
     <span
       aria-hidden="true"
+      data-leaving={leaving || undefined}
       className={cn("pointer-events-none absolute", className)}
       style={{
         left: `calc(${x * 100}% - ${size / 2}px)`,

@@ -2,6 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
 import type { CommunityPerson } from "@/db/schema";
@@ -277,6 +278,34 @@ describe("a person I met", () => {
 
     await change(row.id, { people: [{ ...person, agreed: false }, rest] });
     expect(await everythingPublic()).not.toMatch(/PLANTED/i);
+  });
+
+  it("is on no page until the owner says they agreed", async () => {
+    const { default: Home } = await import("@/app/sites/community/[lang]/page");
+    const { default: Event } =
+      await import("@/app/sites/community/[lang]/events/[slug]/page");
+    /** The home and the event's page in both languages, with all they send. */
+    const pages = async (slug: string) => {
+      const sent: string[] = [];
+      for (const lang of ["en", "fr"]) {
+        const params = Promise.resolve({ lang, slug });
+        const searchParams = Promise.resolve({});
+        for (const page of [
+          await Home({ params, searchParams }),
+          await Event({ params, searchParams }),
+        ])
+          sent.push(renderToStaticMarkup(page), JSON.stringify(page.props));
+      }
+      return sent.join("\n");
+    };
+    const row = await add({ ...ready, isPublished: true, people: [planted] });
+    const slug = String(row.slug);
+    const [person] = people(row);
+    expect(await pages(slug)).not.toMatch(/PLANTED/i);
+    await change(row.id, { people: [{ ...person, agreed: true }] });
+    expect(await pages(slug)).toContain("PLANTED-name");
+    await change(row.id, { people: [{ ...person, agreed: false }] });
+    expect(await pages(slug)).not.toMatch(/PLANTED/i);
   });
 
   it("leaves no trace: no mark, no id, no count of the others", async () => {

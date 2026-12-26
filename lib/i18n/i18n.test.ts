@@ -165,6 +165,9 @@ describe("messages", () => {
   // spelled alike, handles and the like. Everything else must differ, so English left in
   // the French dictionary is caught.
   const SAME = new Set([
+    "community.inside.photos",
+    "community.inside.photo",
+    "community.invite.whatsapp",
     "language.names.en",
     "language.names.fr",
     "chrome.siteNames.main",

@@ -531,3 +531,12 @@ export const NOT_FOUND: Record<Lang, NotFoundText> = {
     tryAgain: "Réessayer",
   },
 };
+
+/** Community's not-found page (design.md §14.29). */
+export const COMMUNITY_NOT_FOUND: Record<
+  Lang,
+  { title: string; back: string }
+> = {
+  en: { title: "This badge isn’t on the rack", back: "All badges" },
+  fr: { title: "Ce badge n’est pas accroché", back: "Tous les badges" },
+};

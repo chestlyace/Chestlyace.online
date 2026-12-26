@@ -1,15 +1,9 @@
-import { Bebas_Neue, Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import { bebasNeue } from "./fontsDisplay";
 
 // design.md §3: Bebas Neue (display), Inter as the fallback behind the system
 // font (SF on Apple devices), JetBrains Mono (labels and code). Outfit is
 // dropped (D38).
-const bebasNeue = Bebas_Neue({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-bebas-neue",
-  display: "swap",
-});
-
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
