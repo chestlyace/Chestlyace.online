@@ -32,6 +32,16 @@ Contact on the creatives site is a block at the bottom of every page (owner,
 2026-10-08; `design.md` §13.60), reusing the WhatsApp/email pattern. Videography
 is a later section (D87).
 
+### `community.chestlyace.me` (D98)
+
+| Route | Purpose |
+|---|---|
+| `/` | The badges, the wall and the invitation (`design.md` §14.29) |
+| `/events/[slug]` | One event: photos, video, story, people met (§14.30) |
+| `/sitemap.xml`, `/robots.txt` | Generated |
+
+A French version of each under `/fr`. Drafts are previewed on the admin host only.
+
 ### `blog.chestlyace.me`
 
 | Route | Purpose |
@@ -141,6 +151,8 @@ creatives.chestlyace.me".
 - No volunteering entries exist in the old data. Candidates: CEY2 Youth Church
   (Q6), plus anything new you add.
 - Hidden automatically while it has no published entries.
+- Stays beside the Community site (D98): ongoing roles here, single days there, with one
+  link across (`design.md` §14.7).
 
 ### 2.8 Contact — `#contact`
 
@@ -190,6 +202,13 @@ stay.
 The old header also showed a "chestlyace.me" globe link pointing at itself —
 dropped; the Sites chip replaces it.
 
+### Header and footer — Community
+
+Its own (D98, `design.md` §14.29): brand, EN | FR and the Sites button, no key links and no
+theme toggle; a footer without particles. Inside an event the header gives way to "Badges"
+and the contact sheet. From step 14b.5 the Sites menu everywhere reads **Dev · Creatives ·
+Community · Blog**.
+
 ### Footer — all sites
 
 Owner's choice (Phase 5a.2): **giant wordmark footer** (`design.md` §13.8).
@@ -221,6 +240,7 @@ data).
 | main | Chestly Ace (Amahndong Chestly) — Software Engineer | Chestly Ace (Amahndong Chestly) is a software engineer building fast, reliable web applications, backends, and APIs. Open to remote roles. |
 | creatives | Chestly Ace — Design & Photography | Graphic design, branding, and photography by Chestly Ace (Amahndong Chestly). |
 | blog | Chestly Ace — Blog | Writing on software engineering, web development, and building things. |
+| community | Chestly Ace — Community | Tech events Chestly Ace (Amahndong Chestly) showed up for, in photos, video and stories. |
 
 Keep both name forms ("Chestly Ace" and "Amahndong Chestly") in titles,
 descriptions, and JSON-LD — the old site deliberately targeted both.
@@ -231,13 +251,17 @@ descriptions, and JSON-LD — the old site deliberately targeted both.
   socials, url) + `WebSite` + `FAQPage`.
 - creatives: `Person` (same `@id`) + `CreativeWork` per piece.
 - blog: `Blog` + `BlogPosting` per post.
+- community: `CollectionPage` on the home; per event a `WebPage` about an `Event` (name,
+  and the start date and place only when they are known). People met are never in it.
 
 Generated on the server from data. The old site generated JSON-LD in the browser
 after load.
 
 ### Other
 
-- Each site has its own canonical URLs, sitemap, and Open Graph image.
+- Each site has its own canonical URLs, sitemap, and Open Graph image. Community's site
+  image is its woven pattern and title, with no people in it, because it is in the public
+  repository; an event uses its first picture.
 - Generated OG images per project and post are decided (D95): the Share card,
   `design.md` §13.72. Creatives pieces keep the site image.
 

@@ -137,6 +137,7 @@ but distinguishable:
 | admin | The main blue (no override; D72) | Decided |
 | creatives | Warm orange `#C2410C` (values below) | Decided (Q12, 2026-10-08; D87) |
 | blog | The main blue (no override) | Decided (Q12, 2026-10-07) |
+| community | Its own look, one for both themes: the exception to the rule above (§13.76) | Decided (D98, 2026-12-26) |
 
 **Creatives orange** (D87), contrast-checked (WCAG AA 4.5:1):
 
@@ -216,7 +217,7 @@ site's root layout.
 
 ## 7. Theming (dark/light)
 
-- Three states: **system** (default), light, dark. The toggle cycles through them.
+- Three states: **system** (default), light, dark (Community has one look and no toggle, §13.76). The toggle cycles through them.
 - Dark mode is class-based (`.dark` on `<html>`) so the toggle can override the
   system setting.
 - **No flash of the wrong theme**: a tiny inline script in `<head>` reads the
@@ -346,6 +347,12 @@ waiting on a click — runs longer.
 `GalleryGrid` (masonry), `GalleryFilter` (design / photography / events),
 `Lightbox` (the old one, rebuilt: keyboard arrows, swipe, Escape, focus trap,
 counter).
+
+### Community (`components/community/`)
+
+`EventBadge`, `BadgeRack`, `CameraFocus`, `HeldBadge`, `Shutter`, `PhotoScreen`,
+`ContactSheet`, `StoryScreen`, `VideoScreen`, `PersonScreen`, `Wall`, `Invitation`, and
+the site's own header and footer (D98). **Specs: §13.76–13.87 and §14.29–14.32.**
 
 ### Blog (`components/blog/`)
 
@@ -506,6 +513,16 @@ write is in [`blog-markdown.md`](./blog-markdown.md).
 **Homepage writing (owner request, 2026-11-28):** the
 [Latest writing](#1428-latest-writing) section (§14.28), built from the Post item
 (§13.27).
+
+**Community components (Phase 14a, D98):** [Community look](#1376-community-look) ·
+[Event badge](#1377-event-badge) · [Badge rack](#1378-badge-rack) ·
+[Camera focus](#1379-camera-focus) · [Badge in hand](#1380-badge-in-hand) ·
+[Shutter](#1381-shutter) ·
+[Photo screen and focus point](#1382-photo-screen-and-focus-point) ·
+[Contact sheet](#1383-contact-sheet) · [Story screens](#1384-story-screens) ·
+[Video and person screens](#1385-video-and-person-screens) ·
+[Wall and invitation](#1386-wall-and-invitation) ·
+[Focus-point control](#1387-focus-point-control-admin) (§13.76–13.87).
 
 **Core components (Phase 5a.2):** [Button](#131-button) ·
 [Icon button](#132-icon-button) · [Text link](#133-text-link) ·
@@ -3621,6 +3638,291 @@ The mark is text, not colour alone.
 
 **Approved in:** the AI-translation design PR (issue #197).
 
+**Community (Phase 14a, D98).** The fourth public site: every tech event the owner
+showed up for is a badge on a lanyard. Tap one, flip it, step through a camera
+shutter and you are inside that day. **Reference:** the owner's interactive mockup
+(2026-12-26, described here and not committed, because it shows attendees). The
+numbers below are the mockup's; where a value was missing or the mockup and the owner's
+answers differ, the text says so. No new package: the physics, the shutter and the
+pattern are our own code. **Approved in:** the Phase 14a PR (issue #201).
+
+### 13.76 Community look
+
+**Purpose.** The site's own colours, type and textures. Community is the one public
+site with **one look in both themes** (owner, 2026-12-26): it ignores the theme
+choice, has no theme toggle, and never changes the shared `theme` cookie.
+
+**Colours**, set as tokens on `data-site="community"` for light and dark alike:
+
+| Token | Value | Use |
+|---|---|---|
+| `night` | `#04200F` | Page background, event background, `theme-color` |
+| `green` | `#0B4A2A` | Bands, pattern ground, current site in the menu |
+| `leaf` | `#1C7A45` | Labels on white |
+| `sun` | `#FFC928` | Titles on dark, primary buttons, focus ring, brackets |
+| `pale` | `#FFF3BF` | Menu hover, card colour |
+| `red` | `#D8412B` | Handwriting, 24px and larger only (4.46:1 on white) |
+| `ink` | `#0A1F13` | Text on white, `sun` and `pale` |
+
+Checked: `ink` on `sun` 11.2:1, `sun` on `night` 11.2:1, `sun` on `green` 6.7:1,
+white on `green` 10.4:1, `leaf` on white 5.4:1.
+
+**Type.** Display: **Bebas Neue** (already loaded), uppercase, leading 0.82–0.92.
+Handwriting: **Caveat Brush**. Text: **Figtree** (400–800). The two new ones come
+through `next/font`, loaded by the Community layout and by the admin's Community
+screens (for the live badge) only. Nothing is smaller than 13px.
+
+**Textures.** Two small inline SVGs in one module: the **woven pattern** (a diamond with
+a smaller one inside, two colours, tiled at 18px on a strap, 32px on a badge, 64px on a
+page) and the **film sprockets** (light rounded holes on near-black). Two more marks:
+the **camera brackets** (four corners, 2.5px, with a darker line behind so they read on
+any picture) and the **pencil circle** (a hand-drawn `sun` ring).
+
+**Buttons.** Pills, 48px tall, 16px bold Figtree: `sun` with `ink` text (primary), white
+(the album), and outlined white on `night` at 60%. Press: `scale(0.96)`. They replace
+the magnetic Button (§13.1) on this site. **Focus:** a 3px `sun` outline, 3px offset
+(`ink` on `sun` grounds).
+
+**Icons.** Iconly-style line icons at 22px, from the sets already installed (§6).
+
+### 13.77 Event badge
+
+**Purpose.** One event as a conference badge. The same component on the rack, in the
+hand, in the admin's list and as the editor's live preview.
+
+**Anatomy.** Strap (18px, woven) → metal clip → card (ratio 1 : 1.46, radius 12px, a
+slot at the top). The card's top half is the **picture**; its lower half has the badge
+name (Bebas; one step smaller over 16 characters) and the date (bold, 13px or more).
+
+- **Picture**, the first that exists: the badge image; the first screen's picture,
+  held on its focus point; the woven pattern. On the pattern the optional **badge note**
+  is handwritten in `red` on a white slip turned −4°. The note never covers a picture.
+- **Date.** "Sep 2026" from the start date, or the date text as typed, on two lines at
+  most.
+
+**Colour sets.** The owner picks one of nine per event (strap, pattern diamonds, pattern
+centres, card, text):
+
+| Set | Strap | Diamonds | Centres | Card | Text |
+|---|---|---|---|---|---|
+| 1 | `#1668C7` | `#FFFFFF` | `#1668C7` | `#FFC928` | `#0A1F13` |
+| 2 | `#F58220` | `#0A1F13` | `#F58220` | `#0B4A2A` | `#FFFFFF` |
+| 3 | `#6B2F91` | `#FFC928` | `#6B2F91` | `#FFFFFF` | `#0A1F13` |
+| 4 | `#2A2FB0` | `#FFFFFF` | `#D8412B` | `#CF3C27` | `#FFFFFF` |
+| 5 | `#FFC928` | `#0B4A2A` | `#FFC928` | `#FFFFFF` | `#0A1F13` |
+| 6 | `#D8412B` | `#FFC928` | `#D8412B` | `#FFC928` | `#0A1F13` |
+| 7 | `#1C7A45` | `#FFF3BF` | `#04200F` | `#FFF3BF` | `#0A1F13` |
+| 8 | `#04200F` | `#FFC928` | `#D8412B` | `#1C7A45` | `#FFFFFF` |
+| 9 | `#FFF3BF` | `#D8412B` | `#0B4A2A` | `#0B4A2A` | `#FFF3BF` |
+
+Set 4's card is a shade darker than the mockup's `#D8412B`, so its small white date
+passes 4.5:1 (4.85 instead of 4.46). *Proposed.*
+
+**Blank badge.** All `sun`, "Your event here?" handwritten and "Next". It goes to the
+invitation (§13.86).
+
+**Accessibility.** A button (on the rack, a link to the event, so it works without
+JavaScript) named "<title>, <role>. Open badge". The picture is decorative here.
+
+### 13.78 Badge rack
+
+**Purpose.** All published events, in the admin's order, hanging over the opening photo.
+
+**Layout.**
+
+- **From 760px:** one row across the full width with staggered heights. A badge is as
+  wide as the row allows, up to 176px and 24% of the height.
+- **Phones:** rows of three, up to 132px or 30% of the width, starting 84px down.
+- The **blank badge** is last. On phones it shows only when it fills a gap in the last
+  row.
+- **Many events** (*added to the mockup's rule, so badges stay readable*): a badge is
+  never narrower than 96px. On laptops they first overlap by up to 40%; when that is not
+  enough a second row hangs lower. The opening section grows taller than the screen
+  instead of shrinking its badges.
+- With one badge it hangs in the middle; with no event, only the blank one does.
+
+**Physics.** Each badge is a small pendulum with a second, looser swing for the card on
+its clip. One `requestAnimationFrame` loop, `transform` only, which stops when
+everything is still, when the rack is off-screen and when the tab is hidden.
+
+| Value | Number |
+|---|---|
+| Pull back to rest | `2600 / (strap length + 60) + 6` |
+| Damping | 1.15 (strap), 5 (card) |
+| Card spring | 70, following a quarter of the strap's angle |
+| Largest angle / release speed | 1 rad / 6 rad per second |
+| Tap or drag | A drag starts after 8px; less is a tap |
+| Time step | At most 32ms |
+
+Dragging swings a badge and nudges neighbours it touches; scrolling and a passing mouse
+stir them. A vertical swipe still scrolls the page (`touch-action: pan-y`).
+
+**Reduced motion.** The badges hang still, dragging does nothing, a tap works.
+
+### 13.79 Camera focus
+
+**Purpose.** The camera looking for people in the opening photo.
+
+- The brackets lock onto the **points the owner tapped** in the admin (§14.32). They are
+  fixed positions, not face detection. A new one every 950ms, four on screen, the oldest
+  fading over 300ms. Each locks in 800ms: from 1.8× and white to 1× and `sun`.
+- A point hidden by a badge, the title or the screen's edge is skipped. With no
+  points there are no brackets.
+- It stops off-screen, in a hidden tab and while a badge is held. Reduced motion: four
+  still brackets. Decorative (`aria-hidden`).
+
+### 13.80 Badge in hand
+
+**Purpose.** What a badge says before you step in.
+
+**Behaviour.** A tap lifts the badge from its place to the centre (420ms), the page dims
+with `night` at 86%, and after 620ms it flips (700ms) to its back. Tapping it flips it
+again; dragging swings it.
+
+**The back:** title (Bebas), role (handwritten in `red`, −3°), **When**, **Where**, and a
+last line with what is inside. An empty place shows no "Where".
+
+- *What is inside:* "15 photos", "A video inside", "A story inside", joined when there
+  are several ("15 photos and a story"), then "plus meeting <first name>" or "plus <n>
+  people I met", counting **only people who agreed**.
+
+**Buttons.** "Put it back" (outlined), and the primary: "Step inside", "Watch it" when it
+opens on a video, "Read it" when it is only a story. Above them "See the album, <n>
+photos ↗" when the linked Creatives event is published; `<n>` is the number of pictures
+on that page.
+
+**Accessibility.** A modal dialog named by the event; focus moves in, is trapped, and
+returns to the badge. Escape or a tap outside puts it back. The hidden face is `inert`
+and the back's text is what a screen reader gets. On short landscape screens (under
+480px) the back drops When and Where, which the event page repeats.
+
+**Reduced motion.** Opens already showing its back.
+
+### 13.81 Shutter
+
+**Purpose.** The way from a badge into its event.
+
+Seven near-black blades close on the centre (260ms), the event's page opens behind them,
+and they open again (520ms), turning as they go: an animated `clip-path`. It lives in
+the site's layout so it survives the page change; the event is prefetched when the badge
+is lifted. If the page is not ready it stays closed, with the brand loader (§13.64) after
+400ms, and it always opens within 800ms of the page arriving.
+
+It plays only when stepping in from a badge. A direct visit, Next badge, Back and reduced
+motion change page plainly.
+
+### 13.82 Photo screen and focus point
+
+**Purpose.** One picture, full screen, with a few words.
+
+**Anatomy.** The picture fills the top 83% under a fade into `night`; at the bottom an
+optional tag (`sun` chip, "Day 1"), an optional heading (Bebas,
+`clamp(50px, 14.5vw, 112px)`) and an optional line. A **quote** screen is `sun`, with the
+picture on top (left half from 760px) and the quote in Bebas with its source under it.
+
+- **Focus point.** The picture covers its area and the point stays in view on every
+  screen. The brackets lock onto it once, with thirds lines fading in and out (1.9s).
+- **Phones.** The picture keeps its full height and can be panned sideways. It drifts to
+  the focus point over 2.4s and stops at the first touch. The first two pictures that can
+  be panned show a "Look around" hint for 2.6s.
+- **Loading.** Widths 480, 1100 and 2000 through Cloudinary and the 24px blur. Only the
+  current picture and the next one load; with `Save-Data` or a slow connection nothing
+  over 1100.
+- **The first screen** carries the event: the heading defaults to the event's title and
+  the line to its date and place, in larger `sun` type, with the album button.
+
+**Reduced motion.** No drift, thirds or lock; the picture opens on its point.
+
+**Accessibility.** Real `<img>` with the alt text from the admin; ← and → pan.
+
+### 13.83 Contact sheet
+
+**Purpose.** All the frames of an event at once.
+
+The button at the top right shows the place ("3 / 15") and opens a sheet over the event:
+a mono line `~/community/<slug> $ ls` (decorative), the title, the album button and every
+picture as a frame on film, three across on phones and five from 760px. Frames are cropped
+3:2 around the focus point and carry **their number only** (owner, 2026-12-26). The
+current one is circled in pencil. A tap jumps to that picture. Pictures (480px) load when
+the sheet opens. Escape or the button closes it and focus returns to the button. No
+pictures, no button.
+
+### 13.84 Story screens
+
+**Purpose.** An event told in words.
+
+Beside an unexposed film strip (56px, 84px from 760px), one thought per screen. Words
+light up in turn from 16% to 100%, 55ms apart, once.
+
+- An empty line starts a new screen; a paragraph over 230 characters is split at a
+  sentence. One pure function does this for the page and for the editor's counter.
+- Words between `*stars*` get the pencil circle. A star without its partner is just a star.
+- Under 76 characters a screen uses Bebas in `sun` (up to 150px); longer ones Figtree 600,
+  `clamp(24px, 6.3vw, 44px)`.
+- When the event has no photo and no video, an opening screen on the pattern shows the
+  badge note as a tag, the title, and the date, place and role that exist. The mockup's
+  sentence "I took no pictures, so it is told in words" is **not** built: the site only
+  says what the owner wrote.
+
+The text is plain and always escaped. Screen readers get whole sentences at once.
+Reduced motion: every word lit.
+
+### 13.85 Video and person screens
+
+**Video.** A 16:9 viewfinder frame on the pattern with the brackets, the optional poster
+and an 84px play button, then "The video" (or the event's title when it opens the event)
+and the optional line. **Nothing loads from YouTube or Vimeo before the tap.** Then the
+player opens in place from `youtube-nocookie.com`, or `player.vimeo.com` with `dnt=1`,
+and takes focus. The button is named "Play the video, from YouTube".
+
+**Person.** One screen each, last. A light flickers on over a badge that sways to rest
+(0.9s and 1.8s), holding their picture, or their initials on the pattern. Beside it: the
+tag "Someone I met here", the name (Bebas, `sun`), who they are to the owner
+(handwritten), how they met, and "Say hello ↗" when there is a link.
+
+**A person appears only when the owner has ticked that they agreed.** The public site
+never receives the others (`content-schema.md` §5a). In the owner's preview they carry a
+dashed "Draft: hidden until they say yes" mark. Reduced motion: light on, badge still.
+
+### 13.86 Wall and invitation
+
+**Wall.** Film strips of square frames from the published events, under "The people in the
+room". It shows **only pictures the owner ticked "Show on the wall"** (off by default,
+D98). Each gives one tile, cropped around its focus point: **close** (35% of the
+picture's height) or **wide** (90%).
+
+- 4, 8 (from 760px) or 12 (from 1200px) across; with fewer pictures than a row, the next
+  smaller count. Only full rows, at most 48 tiles, no picture twice, events mixed. **Under
+  8 ticked pictures the whole section is hidden.**
+- A few frames carry the pencil circle, the others on hover and focus. A tap opens the
+  event; the name is "Open <title>". Tiles load at 240px when near the screen.
+
+**Marquee.** The city names from the settings in Bebas, solid and outlined in turn, on
+`sun` (38s a loop, decorative). No names, no marquee. Reduced motion: still.
+
+**Invitation.** On `sun`: a white badge the visitor writes on ("Your event", 40
+characters, handwriting) beside "Hang the next one here", a line, the message as it will
+be sent, and two buttons: "Invite me by email" and "WhatsApp". Both open the visitor's own
+app with the message filled in. **Nothing is sent to or stored by the site.** The
+addresses come from the profile; a missing one hides its button. The placeholder is
+`#5F6B64` (the mockup's grey was 3.6:1).
+
+### 13.87 Focus-point control (admin)
+
+**Purpose.** Where the camera should look in a picture.
+
+The picture, uncropped, with the brackets on its point (default: the centre). **Tap** to
+place it, or drag it. **Keyboard:** the picture is focusable, arrow keys move the point by
+1% (10% with Shift) and Home returns it to the centre; the position is announced
+("62% across, 40% down"). On a phone a tap opens the picture at full width first, with
+**Done** and **Reset**, so a thumb can be exact. Two small previews show the phone and
+laptop crops.
+
+The opening photo (§14.32) uses the same control with **several points**: tap adds one,
+tapping one selects it, Delete removes it, 40 at most.
+
+Styled as the rest of the admin (D72), light and dark.
+
 ## 14. Page and section specs
 
 The main site's homepage (`/`) and the project page (`/projects/[slug]`). Each
@@ -3644,6 +3946,11 @@ spec follows the section checklist in §12. Components are linked, not repeated.
 [Event page](#1423-event-page) · [Services](#1424-creatives-services) ·
 [Header and footer additions](#1425-creatives-header-and-footer-additions) ·
 [Creatives admin pages](#1426-creatives-admin-pages)
+
+**Community (Phase 14a):** [Community home](#1429-community-home) ·
+[Event page](#1430-community-event-page) ·
+[Admin: Events](#1431-community-admin-events) ·
+[Admin: Settings](#1432-community-admin-settings)
 
 **Blog (Phase 9a):** [Blog home](#1413-blog-home) · [Post page](#1414-post-page) ·
 [Tags](#1415-tags) · [Newsletter confirmation](#1416-newsletter-confirmation) ·
@@ -4128,7 +4435,9 @@ entries are published (numbering closes up, §14.0).
 
 **Layout.** The same as Experience, in its own section: narrow container, the
 wheel (§13.13), band per §14.0. A volunteering entry has
-no "EDUCATION" tag.
+no "EDUCATION" tag. Under the intro, from step 14b.5, an inline link (§13.3): "See the
+events I showed up for ↗", to the Community site (D98: the section stays, for ongoing
+roles; Community is for single days).
 
 **Motion and accessibility.** As §13.13.
 
@@ -5044,3 +5353,153 @@ colours are unchanged.
 
 **Approved in:** the pull request that adds this section (owner's choice: the spec and
 the build in one PR, 2026-11-28).
+
+### 14.29 Community home
+
+**Purpose.** Every event at a glance, and a way to invite the owner to the next one.
+Route `/` on `community.chestlyace.me`. **Approved in:** the Phase 14a PR (issue #201),
+as §14.30–14.32.
+
+**Layout.**
+
+1. **Opening** (`100svh`, 600px at least): the opening photo from the settings, resting on
+   its bottom edge; the rack (§13.78) and the camera focus (§13.79); "COMMUNITY" in Bebas,
+   `min(25.6vw, 40svh)` (`min(19vw, 38svh)` from 760px), and the intro line. With no photo
+   uploaded, the woven pattern on `green`.
+2. A band of pattern and the **marquee** (§13.86).
+3. The **wall** (§13.86).
+4. The **invitation** (§13.86).
+
+A tapped badge opens in the hand (§13.80), then through the shutter (§13.81) to its page.
+Coming back returns to the same scroll position, focus on that badge.
+
+**Header.** The mockup's (owner, 2026-12-26), not the shared capsule (§13.6): a white pill,
+58px tall, up to 560px wide, with the logo, "Chestly Ace", the **EN | FR** switch (§13.62)
+and a `sun` **Sites** button opening the list Dev · Creatives · Community · Blog. Under
+480px the switch moves into that list so everything fits at 360px. No theme toggle. The
+language suggestion (§13.62) stays.
+
+**Footer.** The mockup's: on `night`, the sites, the socials whose "Show on" includes
+Community, EN | FR and the © line, under a still, giant "CHESTLY ACE" in `sun`. No
+particles (§13.61) here.
+
+**The other sites' menus.** Community joins the Sites menu (§13.7) and the footer's Sites
+column (§13.8) after Creatives, described as "Tech events, one badge each". **It is listed
+only from step 14b.5** (`phases.md`).
+
+**Weight.** Under 600 KB on a phone at first load: the opening photo is one Cloudinary crop
+for the screen's shape, badge pictures are 480px at most, the wall and events load later.
+
+**States.** *Loading:* the rack with pattern badges, still. *Nothing published:* the blank
+badge and the invitation. *Not found* (§13.67): a blank badge on its strap with 404
+written on it, "This badge isn't on the rack", and buttons All badges · Creatives · Dev.
+*Error:* the same badge, "Something broke on our side", Try again · All badges. The brand
+loader (§13.64) is drawn in `sun`. Status codes as §13.67.
+
+**Accessibility.** `<h1>` Community; the events are a list, reachable by keyboard in the
+admin's order; no sideways scroll at 360px; targets of 44px or more.
+
+### 14.30 Community event page
+
+**Purpose.** One day, told with photos, a video, a story, or any mix. Route
+`/events/<slug>`.
+
+**Layout.** A full-screen column of screens with scroll snapping (native scrolling), in
+this order; a part that is empty is not there:
+
+1. Photo and quote screens (§13.82), in the admin's order
+2. The video (§13.85)
+3. The story (§13.84)
+4. The people who agreed (§13.85)
+5. **The end:** "Next badge", the next event's title and "Go there", "Back to the badges",
+   and the album button. After the last event comes the first; with one event, only Back.
+
+**Chrome.** Instead of the header: "‹ Badges" at the top left, the contact-sheet button
+(§13.83) at the top right, and a 10px woven strap on the right edge that fills as you go.
+No footer.
+
+**Keyboard.** Page Up/Down, Space and ↑/↓ move between screens, ←/→ pan a picture, Escape
+closes the sheet, then returns to the badges.
+
+**Accessibility.** One `<h1>`, the event's title, whatever the first screen's heading
+says. Each screen is a `<section>` with its own heading or label. Short landscape phones
+keep the words readable above the picture's fade.
+
+**Search and sharing.** Title "<title> — Community — Chestly Ace". Description: the first
+non-empty of the first screen's line, the video's line, the story's first sentence, then
+the role, date and place. Share picture: the first screen's, cropped 1200×630 around its
+focus point, else the site's. A person who has not agreed is in none of these.
+
+**Reduced motion.** No snapping animation, drift, thirds, lights or word by word.
+
+### 14.31 Community admin: Events
+
+**Purpose.** The owner adds events, mostly **from a phone** (D98). A new **Community** group
+in the sidebar (§13.18), after Creatives: **Events** and **Settings**. Built from the
+existing admin parts.
+
+**The list** (`/community/events`) is the resource list (§13.19): a small badge, title,
+date and role, and what it holds ("15 photos and a story", "Nothing added yet", "album
+linked"), the FR chip, the published switch, drag to reorder, "New event". Turning on an
+event with nothing inside is refused with the reason.
+
+**The editor** (`/community/events/<id>`), one column of 720px with the **live badge**
+beside it from `lg`, above it on a phone:
+
+| Part | Content |
+|---|---|
+| Language | English \| Français (§13.63); from 14b.5 also Translate from English (§13.75) |
+| **Start from a Creatives event** | A select of the photography events, drafts included. Choosing one opens a grid of its pictures (cover included): tick the ones to bring, 30 at most, with "Select the first 30" and a count. It fills only empty fields (title, first day, place, role, and their French) and adds the ticked pictures with their descriptions and captions. Pictures already here are skipped. **Nothing is uploaded again.** It is a copy: later changes there do not follow. "None" removes the link and keeps the pictures |
+| Name | Event name (120), address (from the name), name on the badge (28), note where a picture would go (30, optional) |
+| Your role | A text field with five suggestions as chips: Attendee, Tech Photographer, Volunteer, Ambassador, Speaker |
+| When | First day and last day (optional). **"I don't know the exact day"** swaps them for "Date to show" ("2019 or 2020") |
+| Where | Place, optional |
+| **What do you have from this one?** | Four toggles: Photos, Video, Story, People I met. Each opens its section. Turning one off hides the section and keeps what was typed until you save; if it held something the save bar says so ("Saving removes 12 photos") |
+| Photos | The uploader of §13.22 (several at once, from the phone's gallery), up to 30. Each: the focus point (§13.87), description (alt), tag, heading, line, or "Show as a quote" (quote and source), and **Show on the wall** (off, then Close or Wide). Reorder by dragging or with up and down buttons. Three open, the rest behind "Show all" |
+| Video | A YouTube or Vimeo link, a line, a poster. Any other address is refused |
+| Story | 3,000 characters, with "4 screens so far" from the page's own function |
+| People I met | Up to 12. Name, who they are to you, how you met, a picture with its description, a link, and **"They said yes to being shown"**, off, with a "Draft" mark until it is on |
+| Badge | The nine colour sets (§13.77) and an optional badge picture with its focus point |
+| Published | Off for a new event |
+
+**Buttons.** The save bar (§13.25), plus **Preview** (saves first when needed) and, once
+published, "See it on the site".
+
+**Preview** (`/community/events/<id>/preview`): the real page with a draft banner, on the
+admin host behind the owner's session. Nobody else can open it, and there is no share
+link. People who have not agreed appear with their mark.
+
+**Saving.** A draft can be saved with only a name and a date. Problems show at the field
+and the first one is scrolled to. **Publishing** needs a picture, a video or a story, and
+a description on every picture.
+
+**On a phone** (360px and up): one column, 48px fields, 16px text so nothing zooms, no
+sideways scroll, the save bar above the keyboard, the up and down buttons beside every
+drag handle. An upload in progress warns before leaving.
+
+### 14.32 Community admin: Settings
+
+**Purpose.** What belongs to the home page and not to one event (owner, 2026-12-26). One
+form, `/community/settings`, English and French:
+
+| Field | Rule |
+|---|---|
+| Opening photo | One picture with its description, its focus point, and the points the brackets lock onto (§13.87) |
+| Intro line | 160 |
+| City names | Up to 12 of 24 characters, for the marquee |
+| Wall title and line | 40 and 120 |
+| Invitation title and line | 40 and 200 |
+| Search description | 200 |
+
+An empty text shows the built-in wording below; an empty photo shows the pattern; no city
+names, no marquee.
+
+**Built-in wording** (the mockup's, for the owner to change here):
+
+| | English |
+|---|---|
+| Intro | Every badge is an event I showed up for, most of the time with a camera. Swing one, then tap it. |
+| Wall | The people in the room. Tap a face to go back to the event it comes from. |
+| Invitation | Hang the next one here. Running a meetup, a hackathon or a conference? Write its name on the badge and send it to me. |
+| Message | Hi Chestly, we'd love to have you at <event>. |
+| Search | Tech events Chestly Ace (Amahndong Chestly) showed up for, in photos, video and stories. |

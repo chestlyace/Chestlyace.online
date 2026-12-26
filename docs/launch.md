@@ -384,6 +384,36 @@ tool, ok or error, a one-line summary), filterable by token. **Revoke** stops a 
 once; an agent using it is refused on its next call. Each token is limited to 120
 requests and 30 writes a minute.
 
+## 8c. Community (Phase 14)
+
+What only you can do, in order (D98).
+
+**After 14b.2 (the admin):**
+
+- [ ] Admin → **Community → Events → New event**. Start with one that is already on
+      Creatives, tick its pictures, set the focus points, and **Preview**.
+- [ ] Turn on "Show on the wall" only for pictures you are happy to show close up. If
+      someone asks to be taken off, turn it off, or remove the picture; it leaves the site
+      at once.
+- [ ] For each person you met: ask them first, then tick "They said yes to being shown".
+
+**After 14b.3 (the site):**
+
+- [ ] Add the domain record and the Caddy file (`hosting.md` §7a).
+- [ ] Community → **Settings**: upload the opening photo, tap the faces the camera should
+      find, add the cities.
+- [ ] In **Socials**, tick **Community** under "Show on" for the ones you want in its footer.
+- [ ] Try it on your own phone: swing a badge, tap it, go back.
+
+**After 14b.5 (it opens):**
+
+- [ ] Publish at least three events before you announce it.
+- [ ] Read the French of the site and of your events (`/fr`).
+- [ ] Search Console: add `community.chestlyace.me` and submit its `sitemap.xml`.
+- [ ] Share one event's link in WhatsApp and check its picture and title.
+- [ ] An agent token needs no change: a token with `write` can now add events too, always
+      as drafts.
+
 ## 9. Later
 
 - In Search Console add each host (the blog and the creatives site included) and

@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-One Next.js application in one repository serves three websites. Which site a
+One Next.js application in one repository serves four public websites. Which site a
 request belongs to is decided by its **host name**, not its path.
 
 | Host | Site | Purpose | Content source |
@@ -10,6 +10,7 @@ request belongs to is decided by its **host name**, not its path.
 | `chestlyace.me` | **main** | Chestly as a software engineer: about, skills, services, projects, experience, volunteering, contact | Postgres (admin-edited) |
 | `creatives.chestlyace.me` | **creatives** | Graphic design, photography, event coverage | Headless CMS (TBD — `open-questions.md` Q1) |
 | `blog.chestlyace.me` | **blog** | Writing, with readers' likes and comments | Postgres (admin-written posts, D83) |
+| `community.chestlyace.me` | **community** | The tech events the owner showed up for (D98) | Postgres (admin-edited), Cloudinary |
 | `admin.chestlyace.me` | **admin** | The owner's panel for the main site's data (D71) | Postgres (reads and writes), Cloudinary (uploads) |
 
 ```
@@ -70,6 +71,7 @@ export const SITES = {
   main:      { host: 'chestlyace.me',           devHost: 'localhost:3000' },
   admin:     { host: 'admin.chestlyace.me',     devHost: 'admin.localhost:3000' },
   creatives: { host: 'creatives.chestlyace.me', devHost: 'creatives.localhost:3000' },
+  community: { host: 'community.chestlyace.me', devHost: 'community.localhost:3000' },  // D98
   blog:      { host: 'blog.chestlyace.me',      devHost: 'blog.localhost:3000' },
 } as const;
 ```
@@ -107,6 +109,7 @@ Browsers resolve `*.localhost` to `127.0.0.1`, so no hosts-file edits are needed
 | `http://localhost:3000` | main |
 | `http://creatives.localhost:3000` | creatives |
 | `http://blog.localhost:3000` | blog |
+| `http://community.localhost:3000` | community |
 
 Vercel preview deployments got one URL (there are no previews since the move to
 the EC2 server, D94). Previews use a `?site=creatives` query parameter
@@ -141,6 +144,7 @@ chestlyace.me/
 │  │  │  ├─ not-found.tsx, [...notFound]/page.tsx
 │  │  │  ├─ [slug]/page.tsx       # single piece
 │  │  │  └─ services/page.tsx
+│  │  ├─ community/[lang]/        # D98: (home), events/[slug], sitemap.xml, robots.txt
 │  │  ├─ admin/                   # admin host: its own root layout, login, screens (D71)
 │  │  └─ blog/
 │  │     ├─ layout.tsx
@@ -160,6 +164,7 @@ chestlyace.me/
 │  │                               # SiteFooter, Brand, MobileMenu, ThemeToggle, Button…
 │  ├─ main/                        # Hero, ProjectCard, TimelineItem…
 │  ├─ creatives/                   # Gallery, Lightbox…
+│  ├─ community/                   # EventBadge, BadgeRack, Shutter, screens… (D98)
 │  └─ blog/                        # PostItem, Prose, rich blocks, Comments…
 ├─ content/
 │  └─ copy.ts                      # placeholder copy
@@ -182,6 +187,7 @@ chestlyace.me/
 │  ├─ bedrock.ts                   # the Claude client on Amazon Bedrock (D97)
 │  ├─ translate/                   # the instruction, request builder, structure check, limit and log (D97)
 │  ├─ cms.ts                       # creatives CMS client
+│  ├─ community/                   # cached reads, toPublicEvent, dates, story screens, video links (D98)
 │  └─ blog/                        # markdown parsing/rendering, DEV client, session parser
 ├─ public/                         # brand/logo.png, favicons, resume, OG images
 ├─ deploy/                         # the server's files (hosting.md, D94): deploy.sh,
@@ -229,6 +235,20 @@ Full schema and endpoints: `content-schema.md`.
   the affected pages.
 - CMS images are served through the CMS's own image CDN.
 
+### community — Postgres (D98)
+
+- Rows in `community_events` and `community_settings` (`content-schema.md` §5a), read on
+  the server and cached with the `community` tag, one entry per language.
+- **Every public read goes through `toPublicEvent()`, inside the cached function**, so a
+  person who has not agreed is not in the cache, the page or its data. Components take the
+  public type, which has no field to leak.
+- Pages are static until something changes. Drafts are rendered only by the admin's
+  preview route, uncached, behind the session, with the same components.
+- **Opening the site.** `COMMUNITY_PUBLIC` in `lib/sites.ts` (as `FRENCH_PUBLIC`) is `false`
+  until step 14b.5. Until then the host answers, so the owner can try it, but it is
+  `noindex`, its `robots.txt` disallows all, `SITE_INDEXING` does not open it, and no menu
+  lists it.
+
 ### blog — database and block editor (D83)
 
 - Posts are rows in `blog_posts` (`content-schema.md` §4), written in the admin's
@@ -249,6 +269,7 @@ Full schema and endpoints: `content-schema.md`.
 - Lives at `admin.chestlyace.me` (Q21, D71): its own site key, root layout and
   host; `noindex` (meta and `X-Robots-Tag`) and `robots.txt` disallows everything.
   Screens: `design.md` §13.18–13.26 and §14.11.
+- Manages the Community events and settings (D98, `design.md` §14.31–14.32).
 - Manages the **main site's data and the blog** (posts, comments, imports);
   creatives content is edited in the CMS's own studio.
 - **Auth** (replaces the old shared password compared with `===` and a JWT in
@@ -263,7 +284,8 @@ Full schema and endpoints: `content-schema.md`.
 ## 7. Shared UI across subdomains
 
 - `SiteHeader` and `SiteFooter` live in `components/shared/` and render on all
-  three sites, highlighting the current one.
+  three sites, highlighting the current one. Community has its own header and footer
+  (D98, `design.md` §14.29).
 - **Theme preference** is stored in a cookie scoped to `Domain=.chestlyace.me`
   so choosing dark mode on the main site carries over to the blog and creatives
   site. (`localStorage` is per-origin and would not carry over.)
@@ -286,7 +308,7 @@ Full schema and endpoints: `content-schema.md`.
 | `TRANSLATION_DAILY_LIMIT` | AI translation | Presses per 24 hours; default 50 (`content-schema.md` §3b) |
 | `CMS_*` | creatives | Depends on the CMS chosen |
 | `REVALIDATE_SECRET` | `/api/revalidate` | Shared with the CMS webhook |
-| `NEXT_PUBLIC_MAIN_URL`, `NEXT_PUBLIC_CREATIVES_URL`, `NEXT_PUBLIC_BLOG_URL` | cross-site links | Override `lib/sites.ts` per environment |
+| `NEXT_PUBLIC_MAIN_URL`, `NEXT_PUBLIC_CREATIVES_URL`, `NEXT_PUBLIC_BLOG_URL`, `NEXT_PUBLIC_COMMUNITY_URL` | cross-site links | Override `lib/sites.ts` per environment |
 
 - `.env.example` is committed with every key and no values. Real values live in
   the server's `/srv/chestlyace/shared/env` (`hosting.md` §4) and a git-ignored
@@ -300,7 +322,7 @@ Full schema and endpoints: `content-schema.md`.
 ## 9. Deployment
 
 - One AWS EC2 `t3.small` (D94, replaces Vercel). Caddy serves HTTPS
-  for `chestlyace.me`, `admin.`, `creatives.` and `blog.chestlyace.me`, redirects
+  for `chestlyace.me`, `admin.`, `creatives.`, `community.` (D98) and `blog.chestlyace.me`, redirects
   `www`, and proxies to `next start` on port 3000 (systemd), which the firewalls
   keep closed to the internet. Setup and day-to-day: `hosting.md`.
 - Every push to `main` deploys: GitHub Actions (`.github/workflows/deploy.yml`)
