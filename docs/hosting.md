@@ -428,6 +428,27 @@ sudo systemctl reload caddy
 | A | `blog` | `<IP>` | the CNAME to Vercel |
 | A | `creatives` | `<IP>` | the CNAME to Vercel |
 
+### 7a. Adding community.chestlyace.me (D98)
+
+Do this after step 14b.3 is merged and its deploy has passed. The site is then open to you
+at its address, but hidden from search engines and from the other sites' menus until 14b.5.
+
+- [ ] Namecheap → Advanced DNS → add an **A record**: host `community`, value `<IP>`. Touch
+      nothing else.
+- [ ] Wait until `dig +short community.chestlyace.me` answers with that address.
+- [ ] On the server, install the new Caddy file, check it and reload:
+
+```bash
+sudo install -m 644 /srv/chestlyace/current/deploy/Caddyfile /etc/caddy/Caddyfile
+```
+
+```bash
+sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+```
+
+- [ ] Open `https://community.chestlyace.me` on your phone. If the certificate is late:
+      `sudo journalctl -u caddy -f`.
+
 ## 8. After the switch
 
 - [ ] `https://chestlyace.me`, `https://admin.chestlyace.me`,

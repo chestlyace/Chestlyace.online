@@ -66,6 +66,8 @@ form's in-memory limiter), `429` with `Retry-After`.
 
 Guard rails on top of the scopes:
 
+0. **A person's agreement is never an agent's to give** (Community, §5, D98), whatever the
+   scopes.
 1. **Deletes are confirmed by name.** `*_delete` takes `confirm`, which must equal the
    item's title/slug/name exactly, else the call fails and says what to send. Deleting a
    whole table's worth is impossible (one item per call).
@@ -105,6 +107,21 @@ the agent can act on (field → message, like the admin's 422).
 | `<r>_update` | Changes the given fields only | write (+ publish for the published switch) |
 | `<r>_delete` | Deletes (needs `confirm`) | delete |
 | `<r>_reorder` | Sets the order from a list of ids (resources with an order) | write |
+
+**Community events** (step 14b.5, D98): `community_events_list`, `_get`, `_create`,
+`_update`, `_delete`, `_reorder`, with the scopes above, plus
+`community_settings_get/update`. What is particular to them:
+
+- A new event is **always** unpublished, also for a token with `publish`, which can then
+  publish it with `_update`.
+- **An agent can never say that a person agreed.** The input has no `agreed` field, and a
+  call that sends one is refused ("Only the owner can say a person agreed, in the admin").
+  People are matched by their `id`: one left as it was keeps its answer, one whose name,
+  text, picture or link changed goes back to not agreed, and a new one starts there.
+- `_get` returns the people with `agreed`, so an agent can remind the owner. `_list` returns
+  only their number, and the Activity log never holds a person's name.
+- Pictures: `media_upload_*` with the `community` use, or an address already used by a
+  Creatives event.
 
 `profile_get` / `profile_update` (one row, French included, résumé address). Settings:
 `creatives_settings_get/update`, `newsletter_settings_get/update`.

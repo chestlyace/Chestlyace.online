@@ -22,9 +22,10 @@ before the phase starts.
 | 8 | Main site launch | 8.1 done (PR #52); 8.2 done (PR #54); 8.3 done (PR #56); 8.4a done (PR #58); 8.4b done (PR #60); then the owner runs the cutover (`docs/launch.md`) | Q17, Q20 (answered 2026-10-07) |
 | 9 | Blog | 9a done (PR #62); 9b.1 done (PR #64); 9b.2 done (PR #66); 9b.3a done (PR #68); 9b.3b done (PR #70); 9b.3c done (PR #72); 9b.4 done (PR #74); 9b.5a done (PR #76); 9b.5b done (PR #78); 9b.5c done (PR #80); 9b.6a done (PR #82); 9b.6b done (PR #84); 9b.7 done (PR #86) | Q12 (blog: decided), Q16 (decided) |
 | 10 | Creatives site | 10a done (PR #88); 10b.1 done (PR #90); 10b.2 done (PR #92); 10b.3 done (PR #94); 10b.4 done (PR #96); 10b.5 done (PR #98); 10b.6 done (PR #100); 10b.7 done (PR #102); 10c launch prep done (PR #104) | Q1, Q12 (decided 2026-10-08) |
-| 11 | Languages (English and French) | 11a design done (PR #110); 11b.1 done (PR #112); 11b.2 done (PR #114); 11b.3 done (PR #116); 11b.4 done (PR #118); 11b.5 done (PR #120); 11b.6 in review (issue #123); 11b.6 after it | Decided 2026-10-10 (D89) |
+| 11 | Languages (English and French) | 11a design done (PR #110); 11b.1 done (PR #112); 11b.2 done (PR #114); 11b.3 done (PR #116); 11b.4 done (PR #118); 11b.5 done (PR #120); 11b.6 done (PR #124) | Decided 2026-10-10 (D89) |
 | 12 | Loading states and not-found pages | 12a design done (PR #122); 12b.1 done (PR #126); 12b.2 done (PR #128); 12b.3 done (PR #130); 12b.4 done (PR #132) | Decided 2026-10-11 (D91) |
-| 13 | MCP server | 13a design done (PR #122); 13b.1 done (PR #134); 13b.2 done (PR #136); 13b.3 done (PR #138); 13b.4 done (PR #140); 13b.5 in review (PR #166); 13b.6 in review (issue #143); the draft-sharing tools follow as S.4 (D93) | Decided 2026-10-11 (D92) |
+| 13 | MCP server | 13a design done (PR #122); 13b.1 done (PR #134); 13b.2 done (PR #136); 13b.3 done (PR #138); 13b.4 done (PR #140); 13b.5 done (PR #166); 13b.6 done (PR #167); the draft-sharing tools followed as S.4 (D93, PR #169) | Decided 2026-10-11 (D92) |
+| 14 | Community site | 14a in review (issue #201) | Decided 2026-12-26 (D98) |
 
 The main site ships first (Phases 1–8). The blog and creatives site follow on
 the same foundation.
@@ -352,7 +353,7 @@ tags last, so no half-French site is linked):
 | 11b.3 Content in the database | The `translations` column, schemas, localized reads, the admin's EN \| FR editors | Done (PR #116) |
 | 11b.4 Blog | French posts, feed, newsletter and its emails, privacy page | Done (PR #118) |
 | 11b.5 Creatives | The creatives pages, settings, seeds and wordmark words in French | Done (PR #120) |
-| 11b.6 Switcher and search engines | The switcher, suggestion, hreflang, sitemaps, `launch.md`, an end-to-end check | In review (issue #123) |
+| 11b.6 Switcher and search engines | The switcher, suggestion, hreflang, sitemaps, `launch.md`, an end-to-end check | Done (PR #124) |
 
 **Done when:** every page of the three sites reads in French, content translated in
 the admin appears without a deploy, and English is unchanged.
@@ -400,12 +401,47 @@ with the right status code.
 | 13b.2 Server, general and media tools | `@modelcontextprotocol/sdk`, `/mcp` on the admin host, `whoami`, `list_resources`, `get_guide`, uploads | Done (PR #136) |
 | 13b.3 Blog tools | Posts (with French), validation, publish, duplicate, delete, comments moderation | Done (PR #138) |
 | 13b.4 Portfolio tools | Projects, skills, experience, volunteering, certifications, services, FAQ, socials, profile | Done (PR #140) |
-| 13b.5 Creatives and settings tools | Pieces, events, creative services and FAQ, the two settings | In review (issue #141) |
-| 13b.6 Docs and end-to-end | `launch.md` section, prompts and resources, an end-to-end run with the SDK client | In review (issue #143) |
+| 13b.5 Creatives and settings tools | Pieces, events, creative services and FAQ, the two settings | Done (PR #166) |
+| 13b.6 Docs and end-to-end | `launch.md` section, prompts and resources, an end-to-end run with the SDK client | Done (PR #167) |
 
 **Done when:** an MCP client with a token can write and publish a blog post with a
 picture, add a project and a creatives piece, and the sites show them; a token without a
 scope is refused; a revoked token stops working; every call is in the Activity screen.
+
+---
+
+## Phase 14 — Community site (owner request, 2026-12-26; D98)
+
+**Goal:** a fourth public site at `community.chestlyace.me` for the tech events the owner
+showed up for, each one a badge, and the admin screens to add them from a phone.
+Specs: `design.md` §13.76–13.87 and §14.29–14.32, `content-schema.md` §5a.
+
+**14a — Design (docs only).** The specs, D98, these rows, and the status of earlier
+steps corrected.
+
+**14b — Build**, one issue and one pull request per step, **each started only after the
+owner has merged the one before** (`instructions.md` §1, §5):
+
+| Step | Content | Status |
+|---|---|---|
+| 14b.1 Data | Migration 0019, the schemas and every rule of §5a, the admin API for events and settings, `lib/community` (the public type, dates, story screens, video links), the `community` cache tag, the upload use with hidden data stripped, tests | Not started |
+| 14b.2 Admin | Community → Events (list, editor with the live badge, focus point, Creatives picker, French fields, preview route) and Community → Settings, checked on a phone. The preview shows the content plainly until 14b.4 brings the real screens | Not started |
+| 14b.3 The site and its home | The host, layout, header, footer, fonts and tokens; the rack, the badge in hand, camera focus, marquee, wall and invitation; the Caddy file. "Step inside" opens a plain event page until 14b.4. Then the owner adds the domain record (`hosting.md` §7a) | Not started |
+| 14b.4 The event page | The shutter, photo, quote, video, story and person screens, the contact sheet, the end screen; the admin's preview uses them | Not started |
+| **T.3** | Translate in every other editor ("AI translation" below), as its own issue and pull request | Not started |
+| 14b.5 The rest | Translate from English in the Community editors, the French read through, titles, share pictures, structured data, sitemap and hreflang, loading, not-found and error pages, the agent tools, the link from Volunteering, `COMMUNITY_PUBLIC` on (menus and search engines), `launch.md` §8c checked | Not started |
+
+After it: issue #176 (event images ready in every size), whose code never reached `main`,
+as a small pull request that covers Community's pictures too (owner, 2026-12-26).
+
+**Every step:** no real event, name or photo in the code, seeds, tests or docs. The owner
+adds them in the admin.
+
+**Done when:** the owner has added an event from a phone, with and without pictures and
+with an uncertain date; a person who has not agreed is nowhere on the public site, proven
+by tests on the server's output; the home is under 600 KB on a phone; everything works by
+keyboard and with reduced motion, at 360px and on a short landscape phone; and the site is
+in the Sites menu in English and French.
 
 ---
 
@@ -418,9 +454,9 @@ and whoever opens it can send private feedback that the owner reads in the admin
 | Step | Content | Status |
 |---|---|---|
 | S.1 Design | The specs, the schema, the route, the MCP tools and D93; docs only | Done (PR #161) |
-| S.2 Share links and the shared page | Migration (`share_token`, `share_created_at`), create / renew / turn off in the admin API, the Share dialog, `/drafts/[token]` and `/fr/drafts/[token]` with the draft banner, the 307 after publishing, the no-index and no-cache headers, `drafts` as a reserved slug, tests | In review (PR #163) |
-| S.3 Feedback | Migration (`blog_draft_feedback`), the feedback form and its API with the contact form's spam protection, the owner's email, the Feedback tab and the Posts list marks, the privacy page line, the French copy, tests | In review (PR #165) |
-| S.4 MCP tools | `blog_post_share`, `blog_post_unshare`, `blog_draft_feedback_*`, after Phase 13's blog tools, with tests | In review (issue #168) |
+| S.2 Share links and the shared page | Migration (`share_token`, `share_created_at`), create / renew / turn off in the admin API, the Share dialog, `/drafts/[token]` and `/fr/drafts/[token]` with the draft banner, the 307 after publishing, the no-index and no-cache headers, `drafts` as a reserved slug, tests | Done (PR #163) |
+| S.3 Feedback | Migration (`blog_draft_feedback`), the feedback form and its API with the contact form's spam protection, the owner's email, the Feedback tab and the Posts list marks, the privacy page line, the French copy, tests | Done (PR #165) |
+| S.4 MCP tools | `blog_post_share`, `blog_post_unshare`, `blog_draft_feedback_*`, after Phase 13's blog tools, with tests | Done (PR #169) |
 
 **Decided** (owner, 2026-11-18, on PR #161): the proposals in the specs stand as written
 (one link per draft, a name and the text only, 300 words and 10 sends an hour, an email
@@ -449,7 +485,7 @@ previews (`design.md` §13.72–13.74; `content-schema.md` §3a; `architecture.m
 | C.1 Design | The specs, the schema, the environment variables, the Bedrock runbook and D95; docs only | Done (PR #181) |
 | C.2 Share card | Migration (`card_template` on `blog_posts` and `projects`), the three templates with the code-drawn field, the fonts and grain files, the `og.png` routes in English and French, the pages' `og:image` and `summary_large_image`, the Card template control with its preview in the editor and the project form, tests | Done (PR #185) |
 | C.3 Artwork | Migration (`cover_generated`, `image_generated`, `cover_generations`), `lib/bedrock.ts` (SigV4 by hand), the style prompt, the server upload to Cloudinary, the cover generator (Generate, Keep, Regenerate, Discard and its states), automatic generation after publishing (also when publishing through MCP), the daily limit, the art layer in the share card, tests | Done (PR #187, brought to `main` by the PR that closes issue #186) |
-| C.4 Provider switch | `lib/stability.ts` replaces `lib/bedrock.ts`: the same Stable Image Ultra request on Stability AI's own API, `STABILITY_API_KEY` instead of the four `BEDROCK_*` variables, the not-set-up copy, the key runbook (`hosting.md` §4b), tests; D96 | In review (issue #189) |
+| C.4 Provider switch | `lib/stability.ts` replaces `lib/bedrock.ts`: the same Stable Image Ultra request on Stability AI's own API, `STABILITY_API_KEY` instead of the four `BEDROCK_*` variables, the not-set-up copy, the key runbook (`hosting.md` §4b), tests; D96 | Done (PR #190) |
 
 **Order and review** (owner, 2026-11-29): one issue and one pull request per step,
 **stacked** as D90 describes, without waiting for a merge in between; the owner
@@ -471,8 +507,8 @@ owner reads and corrects it before it is saved (`i18n.md` §14; `design.md` §13
 | Step | Content | Status |
 |---|---|---|
 | T.1 Design | The specs, the route, the log table, the environment variables, the Bedrock runbook and D97; docs only | Done (PR #198) |
-| T.2 Translation and the blog editor | The `@anthropic-ai/bedrock-sdk` dependency, `lib/bedrock.ts`, `lib/translate/` (the instruction with the voice and glossary, the request builder, the structure check of a post's blocks), the migration (`translation_runs`), the daily limit, `POST` and `GET /api/admin/translate`, the Translate button with all its states in the blog editor's French panel, `.env.example`, the IAM policy in `hosting.md` §4c (written from AWS's documentation; the owner's first press on the server is its test), tests | In review (issue #199) |
-| T.3 Every other editor | The button, Translate again and the "AI draft" mark in the resource forms, the profile, the creatives' pieces and events (pictures and credits included) and the two settings screens; tests | Not started |
+| T.2 Translation and the blog editor | The `@anthropic-ai/bedrock-sdk` dependency, `lib/bedrock.ts`, `lib/translate/` (the instruction with the voice and glossary, the request builder, the structure check of a post's blocks), the migration (`translation_runs`), the daily limit, `POST` and `GET /api/admin/translate`, the Translate button with all its states in the blog editor's French panel, `.env.example`, the IAM policy in `hosting.md` §4c (written from AWS's documentation; the owner's first press on the server is its test), tests | Done (PR #200) |
+| T.3 Every other editor | The button, Translate again and the "AI draft" mark in the resource forms, the profile, the creatives' pieces and events (pictures and credits included) and the two settings screens; tests | Not started. Moved after 14b.4 (owner, 2026-12-26) |
 
 Each step is its own issue and pull request, started after the owner merges the one
 before it (`instructions.md` §1, §5).

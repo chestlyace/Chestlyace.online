@@ -7,6 +7,7 @@ Three content sources, one per site (decisions D3, D6, D7):
 | main | Postgres (Prisma Postgres, D31) | Admin panel at `admin.chestlyace.me` |
 | blog | Postgres (posts, likes, comments, agent sessions; D83) | The admin's block editor; readers write comments |
 | creatives | Headless CMS (TBD) | The CMS's own editor |
+| community | Postgres (`community_events`, `community_settings`; §5a, D98) | Admin panel, Community |
 
 ---
 
@@ -279,6 +280,7 @@ POST /api/admin/translate
   fields: { <field>: string | string[] },       // the English to translate
   context?: { <field>: string | string[] },     // French already written, for consistent terms
   images?: [{ alt?: string, caption?: string }],   // design-pieces, photo-events
+                                                   // community-events: screens and people, from 14b.5
   credits?: [{ role?: string }]                    // photo-events
 }
 → 200 { fr: { <field>: string | string[] }, images?: […], credits?: […] }
@@ -303,6 +305,7 @@ returned URL. This avoids pushing large files through a serverless function.
 | Profile hero | `portfolio/profile` | max 1600×1600 |
 | Certification badge, skill icon | `portfolio/profile` | max 600×600 (skill icons may also be SVG) |
 | Blog image | `portfolio/blog` | max 1600×1600 (added in 9b) |
+| Community picture | `portfolio/community` | max 2400×2400, hidden data stripped (§5a, D98) |
 | Resume | `portfolio/profile` | raw PDF |
 
 Limit 10 MB. Images are JPG, PNG, WebP or AVIF; the résumé is a PDF. The stored
@@ -545,6 +548,108 @@ design pieces. Videography will add its own table when it is designed (D87).
 **Validation.** Zod on every write (as D74): `slug` unique and URL-safe, `title` ≤ 120
 characters, at most 60 pictures per event and 12 images per piece, every image with
 alt text and its pixel size, an album address that is an `https://` URL.
+
+## 5a. Community — content model
+
+Decided at 14a (D98). Two tables in the same database, edited in the admin
+(`design.md` §14.31–14.32) and created by migration 0019. `photo_events` cannot hold these
+events: it needs a cover and an exact date, and has no story, video, people or focus
+points. As everywhere (§1), `created_at`, `updated_at` and the trigger are implied.
+
+```
+community_events
+  id                serial primary key
+  slug              text unique not null
+  title             text not null             -- ≤ 120
+  badge_name        text not null             -- ≤ 28
+  badge_note        text                      -- ≤ 30, handwritten when the badge has no picture
+  start_date        date
+  end_date          date                      -- needs start_date, not before it
+  date_label        text                      -- ≤ 30, '2019 or 2020'; shown instead of the dates
+  place             text                      -- ≤ 80
+  role              text not null             -- ≤ 40, free text
+  badge_style       integer not null default 1   -- 1–9 (design.md §13.77)
+  badge_image       jsonb                     -- { url, width, height, focusX, focusY }
+  photo_event_id    integer references photo_events on delete set null
+  screens           jsonb not null default '[]'   -- up to 30, below
+  video_url         text                      -- YouTube or Vimeo, https
+  video_line        text                      -- ≤ 140
+  video_poster      jsonb                     -- { url, width, height }
+  story             text                      -- ≤ 3000, plain text
+  people            jsonb not null default '[]'   -- up to 12, below
+  order_index       integer
+  is_published      boolean not null default false   -- unlike the other tables
+  translations      jsonb not null default '{}'
+  check (start_date is not null or date_label is not null)
+  check (end_date is null or (start_date is not null and end_date >= start_date))
+
+screens[]   { url, width, height, alt, altFr?,
+              focusX, focusY,                 -- 0 to 1, default 0.5
+              tag?, tagFr?,                   -- ≤ 40, 'Day 1'
+              heading?, headingFr?,           -- ≤ 80
+              line?, lineFr?,                 -- ≤ 240
+              quote?, quoteFr?,               -- ≤ 240; makes it a quote screen
+              quoteSource?, quoteSourceFr?,   -- ≤ 80
+              wall? }                         -- 'close' | 'wide'; absent = not on the wall
+
+people[]    { id,                             -- random, made by the server, kept on edits
+              name,                           -- ≤ 80
+              who?, whoFr?,                   -- ≤ 80, 'who they are to me'
+              how?, howFr?,                   -- ≤ 600
+              photo?: { url, width, height, alt, altFr? },
+              link?,                          -- https
+              agreed }                        -- false by default
+
+community_settings                              -- one row (id = 1); may not exist yet
+  hero_image        jsonb                     -- { url, width, height, alt, altFr?, focusX, focusY }
+  hero_points       jsonb not null default '[]'   -- up to 40 { x, y }, 0 to 1
+  intro, wall_title, wall_text, invite_title, invite_text, seo_description   text
+  marquee_words     text[] not null default '{}'  -- up to 12 of ≤ 24
+  translations      jsonb not null default '{}'
+```
+
+**Rules the server enforces**, for the admin and for agents alike:
+
+1. **Dates.** At least one of `start_date` and `date_label`. Never invented from each other.
+2. **Publishing.** `is_published` can be true only when the event has a screen, a video or
+   a story, and every picture has alt text. The check runs on the row **as it will be
+   saved**, so emptying a published event is refused too. A draft may lack all of them.
+3. **A person whose `agreed` is not `true` never leaves the server for the public site.**
+   `toPublicEvent()` (`lib/community/public.ts`) is the only way a row reaches the public
+   site. It drops those people before anything is cached and removes `agreed` and `id`
+   from the rest, so they are in no page, page data, count, description, structured data
+   or sitemap. Tests read the rendered page and its data for a planted name, with the
+   person not agreed, agreed, then not agreed again.
+4. **`agreed` is the owner's alone.** Only the admin route accepts it (`mcp.md` §5). When
+   an agent changes an agreed person's name, picture, who, how or link, it goes back to
+   false.
+5. **Creatives link.** The form copies text and picture addresses (`design.md` §14.31);
+   nothing is uploaded again. The public site gets the album's address and its number of
+   pictures only while that event is published.
+6. **Video** is a link the server can read an id from: `youtube.com`, `youtu.be` or
+   `vimeo.com`, over https. The player's address is built from the id, never from the
+   typed text.
+7. **Text is plain text**, escaped on output. `*stars*` and empty lines are the only marks.
+
+**Drafts.** A draft is read only through the admin session (list, editor, preview). Its
+public address answers 404.
+
+**Pictures' hidden data.** A phone writes the place and the camera's serial number into a
+photo. Cloudinary removes almost all of it from the resized copies the pages use, but by
+its documentation keeps it in the stored original, also when an upload is resized. So the
+`community` and `creatives` uploads (§3) add **`fl_force_strip`**, which clears it on
+arrival. Step 14b.1 checks this with a real photo, small and large, because Cloudinary
+does not say what happens to one that needs no resizing. **Pictures uploaded to Creatives
+before this keep theirs in the original**; cleaning those is a question for the owner in
+14b.1, not part of this phase.
+
+**Socials.** `socials.show_on` (§1.6) accepts `community` as a fourth site, for this site's
+footer; nothing is ticked for it by default.
+
+**Admin API** (§2). `community-events` is a resource like the others (list, create, update,
+delete, reorder); `community-settings` is one row (GET, PATCH). Every write revalidates the
+`community` tag. A write to `photo-events` revalidates it too (the album button), and so
+does the profile (the invitation's addresses).
 
 ## 6. Old → new data mapping
 
