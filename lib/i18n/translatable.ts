@@ -84,6 +84,26 @@ export const TRANSLATABLE = {
     contactNote: "text",
     seoDescription: "long",
   },
+  // The text inside an event's `screens` and `people` has French siblings instead.
+  "community-events": {
+    title: "text",
+    badgeName: "text",
+    badgeNote: "text",
+    dateLabel: "text",
+    place: "text",
+    role: "text",
+    videoLine: "text",
+    story: "long",
+  },
+  "community-settings": {
+    intro: "long",
+    wallTitle: "text",
+    wallText: "long",
+    inviteTitle: "text",
+    inviteText: "long",
+    seoDescription: "long",
+    marqueeWords: "list",
+  },
   newsletter: {
     boxLabel: "text",
     boxTitle: "text",
@@ -135,4 +155,11 @@ export const TRANSLATION_LIMITS: Record<TranslationKind, number> = {
   list: 80, // per item; at most 20 items
   file: 500,
   article: 200_000,
+};
+
+/** Fields whose French has to fit where the English does: the Community badge (D98). */
+export const FRENCH_FIELD_LIMITS: Partial<
+  Record<TranslatableResource, Record<string, number>>
+> = {
+  "community-events": { badgeName: 28, badgeNote: 30, dateLabel: 30 },
 };

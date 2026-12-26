@@ -68,6 +68,8 @@ describe("which fields are translatable", () => {
       "creative-services": schema.creativeServices,
       "creative-faqs": schema.creativeFaqs,
       "creatives-settings": schema.creativesSettings,
+      "community-events": schema.communityEvents,
+      "community-settings": schema.communitySettings,
       newsletter: schema.newsletterSettings,
       "blog-posts": schema.blogPosts,
     };

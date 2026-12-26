@@ -40,7 +40,9 @@ export async function POST(
   const missing = unknownResource(resource);
   if (missing) return missing;
 
-  const result = await createRow(getDb(), resource, await readBody(request));
+  const result = await createRow(getDb(), resource, await readBody(request), {
+    writer: "owner",
+  });
   if (!result.ok) return failure(result);
   published(resource);
   // A project saved as published with no image: its art is made right after (D95).

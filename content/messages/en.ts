@@ -556,6 +556,25 @@ Use the [contact form]({contact}) on my main site.
       "Graphic design, branding, and photography by Chestly Ace (Amahndong Chestly).",
   },
 
+  // The Community site (design.md §13.76–13.87).
+  community: {
+    dateRange: "{from} to {to}",
+  },
+
+  // The Community home page's wording, used where the owner has not written their own
+  // (admin → Community → Settings, design.md §14.32).
+  communityDefaults: {
+    intro:
+      "Every badge is an event I showed up for, most of the time with a camera. Swing one, then tap it.",
+    wallTitle: "The people in the room",
+    wallText: "Tap a face to go back to the event it comes from.",
+    inviteTitle: "Hang the next one here",
+    inviteText:
+      "Running a meetup, a hackathon or a conference? Write its name on the badge and send it to me.",
+    seoDescription:
+      "Tech events Chestly Ace (Amahndong Chestly) showed up for, in photos, video and stories.",
+  },
+
   seo: {
     main: {
       title: "{name} ({legalName}) — Software Engineer",

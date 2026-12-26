@@ -29,6 +29,7 @@ export async function PATCH(
     resource,
     id,
     await readBody(request),
+    { writer: "owner" },
   );
   if (!result.ok) return failure(result);
   published(resource);

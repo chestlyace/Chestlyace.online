@@ -2,17 +2,28 @@ import { asc, eq, inArray, max } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { z } from "zod";
 import * as schema from "@/db/schema";
+import type { CommunityPerson } from "@/db/schema";
 import type { Database } from "@/lib/db";
 import type { Translations } from "@/lib/i18n/localize";
 import {
   withCreativesDefaults,
   type CreativesSettings,
 } from "@/lib/creativesCopy";
+import {
+  AGREED_IS_THE_OWNERS,
+  mentionsAgreed,
+  settlePeople,
+  type PersonInput,
+  type Writer,
+} from "@/lib/community/people";
+import { eventProblems, type EventToCheck } from "@/lib/community/rules";
 import { withDefaults, type NewsletterSettings } from "@/lib/newsletterCopy";
 import { isGeneratedArt } from "@/lib/covers/templates";
 import { gallerySizesFor, type GallerySizes } from "./gallerySizes";
 import {
   certificationSchema,
+  communityEventSchema,
+  communitySettingsSchema,
   creativeFaqSchema,
   creativeServiceSchema,
   creativesSettingsSchema,
@@ -50,6 +61,39 @@ type ResourceConfig = {
    * an update that omits a list must leave it alone, not empty it.
    */
   defaults?: Record<string, unknown>;
+  /**
+   * Rules that need the whole entry, as it would be saved: `current` is the stored one
+   * (null for a new one). Returns what to write, or messages by field.
+   */
+  settle?: (
+    data: Record<string, unknown>,
+    current: Row | null,
+    context: { input: unknown; writer: Writer },
+  ) => { data: Record<string, unknown> } | { fields: Record<string, string> };
+};
+
+// Community events (content-schema.md §5a): who may say a person agreed, then the dates
+// and what publishing takes, checked on the event as it will be.
+const settleCommunityEvent: ResourceConfig["settle"] = (
+  data,
+  current,
+  { input, writer },
+) => {
+  if (writer !== "owner" && mentionsAgreed(input))
+    return { fields: { people: AGREED_IS_THE_OWNERS } };
+  const settled =
+    "people" in data
+      ? {
+          ...data,
+          people: settlePeople(
+            data.people as PersonInput[],
+            (current?.people as CommunityPerson[] | undefined) ?? [],
+            writer,
+          ),
+        }
+      : data;
+  const fields = eventProblems({ ...current, ...settled } as EventToCheck);
+  return Object.keys(fields).length > 0 ? { fields } : { data: settled };
 };
 
 const RESOURCES: Record<string, ResourceConfig> = {
@@ -119,6 +163,14 @@ const RESOURCES: Record<string, ResourceConfig> = {
     schema: creativeFaqSchema,
     published: true,
   },
+  // The Community site (D98, design.md §14.31).
+  "community-events": {
+    table: schema.communityEvents as unknown as AdminTable,
+    schema: communityEventSchema,
+    published: true,
+    defaults: { badgeStyle: 1, screens: [], people: [] },
+    settle: settleCommunityEvent,
+  },
 };
 
 /** The resources of the creatives site: their writes revalidate its pages. */
@@ -129,6 +181,10 @@ export const isCreativesResource = (name: string) =>
     "creative-services",
     "creative-faqs",
   ].includes(name);
+
+/** The resources of the Community site: their writes revalidate its pages. */
+export const isCommunityResource = (name: string) =>
+  name === "community-events";
 
 export const isAdminApiResource = (name: string) =>
   Object.hasOwn(RESOURCES, name);
@@ -146,15 +202,27 @@ export type Failure =
 
 const notFound: Failure = { ok: false, status: 404, error: "not-found" };
 
+const invalid = (fields: Record<string, string>): Failure => ({
+  ok: false,
+  status: 422,
+  error: "invalid",
+  fields,
+});
+
 // A project's address (slug) is unique: a clash comes back as a message on that
-// field, not a server error.
-function uniqueViolation(error: unknown): Failure | null {
+// field, not a server error. So does a link to an entry that is gone.
+function constraintViolation(error: unknown): Failure | null {
   const code = (e: unknown) =>
     typeof e === "object" && e !== null && "code" in e
       ? String((e as { code: unknown }).code)
       : "";
   const cause = (error as { cause?: unknown } | null)?.cause;
-  if (code(error) !== "23505" && code(cause) !== "23505") return null;
+  const is = (wanted: string) =>
+    code(error) === wanted || code(cause) === wanted;
+  // The only link between two entries: a Community event's Creatives event.
+  if (is("23503"))
+    return invalid({ photoEventId: "That Creatives event no longer exists." });
+  if (!is("23505")) return null;
   return {
     ok: false,
     status: 422,
@@ -206,13 +274,15 @@ export async function getRow(
 }
 
 // New entries go to the end, and start unpublished so nothing half-written
-// goes live (design.md §14.11).
+// goes live (design.md §14.11). `writer` is the owner only for the admin's own routes;
+// left out, the write is treated as an agent's, which may do less.
 export async function createRow(
   db: Database,
   name: string,
   input: unknown,
+  { writer = "agent" }: { writer?: Writer } = {},
 ): Promise<{ ok: true; row: Row } | Failure> {
-  const { table, schema: shape, published, defaults } = resource(name);
+  const { table, schema: shape, published, defaults, settle } = resource(name);
   const body =
     typeof input === "object" && input !== null
       ? {
@@ -231,6 +301,11 @@ export async function createRow(
     };
   }
 
+  const settled = settle
+    ? settle(parsed.data, null, { input, writer })
+    : { data: parsed.data };
+  if ("fields" in settled) return invalid(settled.fields);
+
   try {
     const [{ top }] = await db
       .select({ top: max(table.orderIndex) })
@@ -239,7 +314,7 @@ export async function createRow(
     const [row] = await db
       .insert(table)
       .values({
-        ...parsed.data,
+        ...settled.data,
         ...extra,
         ...generatedFlag(name, parsed.data),
         orderIndex: (Number(top) || 0) + 1,
@@ -247,7 +322,7 @@ export async function createRow(
       .returning();
     return { ok: true, row: row as Row };
   } catch (error) {
-    const clash = uniqueViolation(error);
+    const clash = constraintViolation(error);
     if (clash) return clash;
     throw error;
   }
@@ -265,8 +340,9 @@ export async function updateRow(
   name: string,
   id: number,
   input: unknown,
+  { writer = "agent" }: { writer?: Writer } = {},
 ): Promise<{ ok: true; row: Row } | Failure> {
-  const { table, schema: shape } = resource(name);
+  const { table, schema: shape, settle } = resource(name);
   const parsed = shape.partial().safeParse(input);
   if (!parsed.success) {
     return {
@@ -286,6 +362,26 @@ export async function updateRow(
   }
 
   try {
+    // The entry is locked while its rules are checked, so two saves at once cannot
+    // each pass on what the other is changing.
+    if (settle)
+      return await db.transaction(async (tx) => {
+        const [current] = await tx
+          .select()
+          .from(table)
+          .where(eq(table.id, id))
+          .for("update");
+        if (!current) return notFound;
+        const settled = settle(parsed.data, current as Row, { input, writer });
+        if ("fields" in settled) return invalid(settled.fields);
+        const [row] = await tx
+          .update(table)
+          .set(settled.data as never)
+          .where(eq(table.id, id))
+          .returning();
+        return { ok: true, row: row as Row } as const;
+      });
+
     const extra = await measuredGallery(name, parsed.data, async () => {
       const [current] = await db
         .select({ sizes: schema.projects.gallerySizes })
@@ -305,7 +401,7 @@ export async function updateRow(
       .returning();
     return row ? { ok: true, row: row as Row } : notFound;
   } catch (error) {
-    const clash = uniqueViolation(error);
+    const clash = constraintViolation(error);
     if (clash) return clash;
     throw error;
   }
@@ -502,4 +598,52 @@ export async function updateCreativesSettings(
       set: parsed.data,
     });
   return { ok: true, row: await getCreativesSettings(db) };
+}
+
+// The Community home's photo and wording, one row (`id = 1`) that may not exist yet.
+// Unlike the creatives', a text may be blank here and means "use the built-in wording"
+// (design.md §14.32), so reading gives what is stored, not the wording in use.
+type CommunitySettings = z.infer<typeof communitySettingsSchema>;
+type CommunitySettingsRow = Omit<CommunitySettings, "translations"> & {
+  translations: Translations;
+};
+
+export async function getCommunitySettings(
+  db: Database,
+): Promise<CommunitySettingsRow> {
+  const [row] = await db
+    .select()
+    .from(schema.communitySettings)
+    .where(eq(schema.communitySettings.id, 1))
+    .limit(1);
+  return {
+    heroImage: row?.heroImage ?? null,
+    heroPoints: row?.heroPoints ?? [],
+    intro: row?.intro ?? null,
+    marqueeWords: row?.marqueeWords ?? [],
+    wallTitle: row?.wallTitle ?? null,
+    wallText: row?.wallText ?? null,
+    inviteTitle: row?.inviteTitle ?? null,
+    inviteText: row?.inviteText ?? null,
+    seoDescription: row?.seoDescription ?? null,
+    translations: row?.translations ?? {},
+  };
+}
+
+export async function updateCommunitySettings(
+  db: Database,
+  input: unknown,
+): Promise<{ ok: true; row: CommunitySettingsRow } | Failure> {
+  const parsed = communitySettingsSchema.partial().safeParse(input);
+  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+  if (Object.keys(parsed.data).length === 0)
+    return invalid({ _: "Nothing to change." });
+  await db
+    .insert(schema.communitySettings)
+    .values({ id: 1, ...parsed.data })
+    .onConflictDoUpdate({
+      target: schema.communitySettings.id,
+      set: parsed.data,
+    });
+  return { ok: true, row: await getCommunitySettings(db) };
 }

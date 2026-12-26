@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { parseVideoUrl } from "@/lib/community/video";
 import {
+  FRENCH_FIELD_LIMITS,
   TRANSLATABLE,
   TRANSLATION_LIMITS,
   type TranslatableResource,
@@ -25,7 +27,8 @@ function translationsSchema(resource: TranslatableResource) {
   // A post's French version also says whether it is live (docs/i18n.md §5).
   if (resource === "blog-posts") shape.published = z.boolean();
   for (const [field, kind] of Object.entries(TRANSLATABLE[resource])) {
-    const limit = TRANSLATION_LIMITS[kind];
+    const limit =
+      FRENCH_FIELD_LIMITS[resource]?.[field] ?? TRANSLATION_LIMITS[kind];
     shape[field] =
       kind === "list"
         ? z.array(z.string().trim().max(limit)).max(20)
@@ -148,6 +151,7 @@ export const SOCIAL_SITES = [
   ["main", "Main"],
   ["creatives", "Creatives"],
   ["blog", "Blog"],
+  ["community", "Community"],
 ] as const;
 
 const values = <T extends readonly (readonly [string, string])[]>(list: T) =>
@@ -743,4 +747,191 @@ const creativesSettingsBase = z
 export const creativesSettingsSchema = withTranslations(
   creativesSettingsBase,
   "creatives-settings",
+);
+
+// ---- Community (design.md §14.31–14.32, content-schema.md §5a, D98) ----------------
+// What one field may hold. The rules that need the whole event (its dates, what it takes
+// to publish, who agreed) are in lib/community/rules.ts and people.ts.
+
+export const COMMUNITY_LIMITS = { screens: 30, people: 12, heroPoints: 40 };
+
+/** Optional text inside a list item: blank or null means "nothing there". */
+const itemText = (label: string, max: number) =>
+  z.preprocess(
+    (value) => clean(value) ?? undefined,
+    z
+      .string()
+      .trim()
+      .max(max, `Keep the ${label} under ${max} characters.`)
+      .optional(),
+  );
+
+/** Text a draft may leave blank; publishing asks for it (lib/community/rules.ts). */
+const draftText = (label: string, max: number) =>
+  z.preprocess(
+    (value) => value ?? "",
+    z.string().trim().max(max, `Keep the ${label} under ${max} characters.`),
+  );
+
+const share = z
+  .number({ error: "The focus point is a number from 0 to 1." })
+  .min(0, "The focus point is a number from 0 to 1.")
+  .max(1, "The focus point is a number from 0 to 1.");
+
+const focus = { focusX: share.default(0.5), focusY: share.default(0.5) };
+
+const pictureSize = {
+  url: imageAddress,
+  width: pixels("width"),
+  height: pixels("height"),
+};
+
+const communityPicture = z
+  .object({
+    ...pictureSize,
+    alt: draftText("description", 200),
+    altFr: itemText("French description", 200),
+  })
+  .strict();
+
+const communityScreen = communityPicture
+  .extend({
+    ...focus,
+    tag: itemText("tag", 40),
+    tagFr: itemText("French tag", 40),
+    heading: itemText("heading", 80),
+    headingFr: itemText("French heading", 80),
+    line: itemText("line", 240),
+    lineFr: itemText("French line", 240),
+    quote: itemText("quote", 240),
+    quoteFr: itemText("French quote", 240),
+    quoteSource: itemText("source", 80),
+    quoteSourceFr: itemText("French source", 80),
+    wall: z.preprocess(
+      (value) => clean(value) ?? undefined,
+      z.enum(["close", "wide"], { error: "Choose close or wide." }).optional(),
+    ),
+  })
+  .strict();
+
+const httpsAddress = httpUrl.refine(
+  (value) => value.startsWith("https://"),
+  URL_MESSAGE,
+);
+
+const communityPerson = z
+  .object({
+    id: z.string().max(60).optional(),
+    name: text("name", 80),
+    who: itemText("text", 80),
+    whoFr: itemText("French text", 80),
+    how: itemText("text", 600),
+    howFr: itemText("French text", 600),
+    photo: z.preprocess(
+      (value) => value ?? undefined,
+      communityPicture.optional(),
+    ),
+    link: z.preprocess(
+      (value) => clean(value) ?? undefined,
+      httpsAddress.optional(),
+    ),
+    agreed: z.boolean({ error: "Agreed must be on or off." }).default(false),
+  })
+  .strict();
+
+const communityEventBase = z
+  .object({
+    title: text("name", 120),
+    slug,
+    badgeName: draftText("name on the badge", 28),
+    badgeNote: longText("note", 30),
+    startDate: optionalDate,
+    endDate: optionalDate,
+    dateLabel: longText("date", 30),
+    place: longText("place", 80),
+    role: draftText("role", 40),
+    badgeStyle: z
+      .number({ error: "Choose a badge." })
+      .int("Choose a badge.")
+      .min(1, "Choose a badge.")
+      .max(9, "Choose a badge."),
+    badgeImage: z.preprocess(
+      clean,
+      z
+        .object({ ...pictureSize, ...focus })
+        .strict()
+        .nullable(),
+    ),
+    photoEventId: z.preprocess(
+      clean,
+      z
+        .number({ error: "Choose a Creatives event." })
+        .int("Choose a Creatives event.")
+        .positive("Choose a Creatives event.")
+        .nullable(),
+    ),
+    screens: z
+      .array(communityScreen)
+      .max(
+        COMMUNITY_LIMITS.screens,
+        `Add at most ${COMMUNITY_LIMITS.screens} pictures.`,
+      ),
+    videoUrl: z.preprocess(
+      clean,
+      z
+        .string()
+        .trim()
+        .max(500, "That address is too long.")
+        .refine(
+          (value) => parseVideoUrl(value) !== null,
+          "Paste a YouTube or Vimeo link that starts with https://",
+        )
+        .nullable(),
+    ),
+    videoLine: longText("line", 140),
+    videoPoster: z.preprocess(clean, z.object(pictureSize).strict().nullable()),
+    story: longText("story", 3000),
+    people: z
+      .array(communityPerson)
+      .max(
+        COMMUNITY_LIMITS.people,
+        `Add at most ${COMMUNITY_LIMITS.people} people.`,
+      ),
+    isPublished: published,
+  })
+  .strict();
+
+export const communityEventSchema = withTranslations(
+  communityEventBase,
+  "community-events",
+);
+
+const communitySettingsBase = z
+  .object({
+    heroImage: z.preprocess(
+      clean,
+      communityPicture
+        .extend({ alt: altText, ...focus })
+        .strict()
+        .nullable(),
+    ),
+    heroPoints: z
+      .array(z.object({ x: share, y: share }).strict())
+      .max(
+        COMMUNITY_LIMITS.heroPoints,
+        `Add at most ${COMMUNITY_LIMITS.heroPoints} points.`,
+      ),
+    intro: longText("line", 160),
+    marqueeWords: tagList("name", 12, 24),
+    wallTitle: longText("title", 40),
+    wallText: longText("line", 120),
+    inviteTitle: longText("title", 40),
+    inviteText: longText("line", 200),
+    seoDescription: longText("description", 200),
+  })
+  .strict();
+
+export const communitySettingsSchema = withTranslations(
+  communitySettingsBase,
+  "community-settings",
 );

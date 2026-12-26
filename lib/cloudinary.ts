@@ -15,7 +15,8 @@ export type UploadUse =
   | "badge"
   | "icon"
   | "blog"
-  | "creatives";
+  | "creatives"
+  | "community";
 
 export type UploadRule = {
   folder: string;
@@ -55,10 +56,19 @@ export const UPLOAD_RULES: Record<UploadUse, UploadRule> = {
     resource: "image",
     formats: IMAGE_FORMATS,
   },
+  // `fl_force_strip` (here and below) clears what a camera writes into a photo, such as
+  // where it was taken: Cloudinary otherwise keeps it in the stored original
+  // (content-schema.md §5a).
+  community: {
+    folder: "portfolio/community",
+    transformation: "c_limit,fl_force_strip,w_2400,h_2400",
+    resource: "image",
+    formats: IMAGE_FORMATS,
+  },
   // Design pieces and photographs (design.md §14.26): kept larger for the lightbox.
   creatives: {
     folder: "portfolio/creatives",
-    transformation: "c_limit,w_2400,h_2400",
+    transformation: "c_limit,fl_force_strip,w_2400,h_2400",
     resource: "image",
     formats: IMAGE_FORMATS,
   },
