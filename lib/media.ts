@@ -34,6 +34,12 @@ export function useIsPhone(): boolean {
   return useMediaQuery("(max-width: 767.98px)", false);
 }
 
+// A phone, or any screen touched with a finger: exact work gets a bigger surface there
+// (design.md §13.87).
+export function useTouchLayout(): boolean {
+  return useMediaQuery("(max-width: 639.98px), (pointer: coarse)", false);
+}
+
 // Read directly, for effects: the hook above reports "not reduced" for the first
 // client render (it must match the server's markup), which would make an effect
 // apply a start state and then have to undo it. An effect runs on the client, so

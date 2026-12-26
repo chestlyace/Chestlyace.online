@@ -1,0 +1,52 @@
+// Keeping a picture's focus point in view (design.md §13.82, §13.87). Pure.
+
+export type Point = { x: number; y: number };
+
+export const clampShare = (value: number) =>
+  Math.min(1, Math.max(0, Math.round(value * 1000) / 1000));
+
+/**
+ * The `object-position` that puts the focus point as near the middle of the box as the
+ * picture's edges allow, for a picture that covers its box (`object-fit: cover`). Ratios
+ * are width over height.
+ */
+export function focusPosition(
+  picture: { width: number; height: number; focusX: number; focusY: number },
+  boxRatio: number,
+): string {
+  const ratio = picture.width / picture.height;
+  if (!Number.isFinite(ratio) || ratio <= 0) return "50% 50%";
+  // The part of the picture the box shows along each side.
+  const seenX = Math.min(1, boxRatio / ratio);
+  const seenY = Math.min(1, ratio / boxRatio);
+  const along = (focus: number, seen: number) =>
+    seen >= 1
+      ? 50
+      : Math.round(clampShare((focus - seen / 2) / (1 - seen)) * 1000) / 10;
+  return `${along(picture.focusX, seenX)}% ${along(picture.focusY, seenY)}%`;
+}
+
+/** "62% across, 40% down" */
+export const pointText = ({ x, y }: Point) =>
+  `${Math.round(x * 100)}% across, ${Math.round(y * 100)}% down`;
+
+/** Where a key moves a point: arrows by 1%, 10% with Shift, Home to the centre. */
+export function movedByKey(
+  point: Point,
+  key: string,
+  shift: boolean,
+): Point | null {
+  const step = shift ? 0.1 : 0.01;
+  const by: Record<string, [number, number]> = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, -step],
+    ArrowDown: [0, step],
+  };
+  if (key === "Home") return { x: 0.5, y: 0.5 };
+  if (!Object.hasOwn(by, key)) return null;
+  return {
+    x: clampShare(point.x + by[key][0]),
+    y: clampShare(point.y + by[key][1]),
+  };
+}

@@ -172,6 +172,31 @@ export const CREATIVES_RESOURCES: readonly (Omit<Resource, "id"> & {
   },
 ];
 
+// The Community site's screens (design.md §14.31–14.32), a group of their own.
+export type CommunityId = "community-events" | "community-settings";
+
+export const COMMUNITY_RESOURCES: readonly (Omit<Resource, "id"> & {
+  id: CommunityId;
+})[] = [
+  {
+    id: "community-events",
+    api: "community-events",
+    label: "Events",
+    href: "/community/events",
+    description: "The tech events you showed up for, one badge each.",
+    noun: "event",
+  },
+  {
+    id: "community-settings",
+    api: "community-settings",
+    label: "Settings",
+    href: "/community/settings",
+    description:
+      "The Community home page: its opening photo, its wording and the city names.",
+    noun: "settings",
+  },
+];
+
 export function findResource(id: string): Resource | undefined {
   return RESOURCES.find((resource) => resource.id === id);
 }
@@ -181,6 +206,7 @@ export function findEditable(id: string): AdminResource | undefined {
   if (id === NEWSLETTER_RESOURCE.id) return NEWSLETTER_RESOURCE;
   return (
     findResource(id) ??
-    CREATIVES_RESOURCES.find((resource) => resource.id === id)
+    CREATIVES_RESOURCES.find((resource) => resource.id === id) ??
+    COMMUNITY_RESOURCES.find((resource) => resource.id === id)
   );
 }

@@ -24,6 +24,7 @@ import {
   listCommunitySocials,
   listPublishedCommunityEvents,
 } from "./data";
+import { getCommunityPreview } from "./preview";
 
 const SECRET = "a-long-enough-secret-for-testing-0123456789";
 let db: Database;
@@ -320,6 +321,27 @@ describe("a person I met", () => {
     expect(ids[0]).toBe(id);
     expect(new Set(ids).size).toBe(3);
     expect(ids).not.toContain("made-up");
+  });
+
+  it("is in the owner's preview, marked, and still not public", async () => {
+    const { id } = await add({
+      ...ready,
+      isPublished: true,
+      people: [{ name: "Example Person", who: "A friend", whoFr: "Un ami" }],
+    });
+    expect((await getCommunityPreview(db, id, "fr"))?.people).toEqual([
+      {
+        name: "Example Person",
+        who: "Un ami",
+        how: null,
+        photo: null,
+        link: null,
+        agreed: false,
+      },
+    ]);
+    const [shown] = await listPublishedCommunityEvents(db);
+    expect(shown.people).toEqual([]);
+    expect(await getCommunityPreview(db, id + 1, "en")).toBeNull();
   });
 
   it("can only be agreed by the owner, never by an agent", async () => {

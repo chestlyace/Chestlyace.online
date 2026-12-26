@@ -1,0 +1,185 @@
+"use client";
+
+import type {
+  CommunityForm,
+  FrenchText,
+  PersonForm,
+  ScreenForm,
+} from "@/lib/admin/communityForm";
+import { thumbnailUrl } from "@/lib/cloudinary";
+import { replaced } from "../blog/formParts";
+import { EMPTY_FRENCH, Field, type Problems } from "./editorParts";
+
+// The French side of an event (design.md §13.63, §14.31): each text that is written in
+// English, with the English as the hint. Empty shows the English on the French site.
+
+const EVENT: [name: FrenchText, label: string, max: number][] = [
+  ["title", "Event name", 300],
+  ["badgeName", "Name on the badge", 28],
+  ["badgeNote", "Note on the badge", 30],
+  ["role", "Your role", 300],
+  ["dateLabel", "Date to show", 30],
+  ["place", "Place", 300],
+  ["videoLine", "Line under the video", 300],
+  ["story", "Story", 20000],
+];
+
+const SCREEN = [
+  ["alt", "Description", 200],
+  ["tag", "Tag", 40],
+  ["heading", "Heading", 80],
+  ["line", "Line", 240],
+  ["quote", "Quote", 240],
+  ["quoteSource", "Who said it", 80],
+] as const;
+
+const hint = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 120);
+
+export function EventFrench({
+  form,
+  onForm,
+  errors,
+}: {
+  form: CommunityForm;
+  onForm: (change: (form: CommunityForm) => CommunityForm) => void;
+  errors: Problems;
+}) {
+  const field = (
+    name: string,
+    label: string,
+    max: number,
+    english: string,
+    value: string,
+    set: (value: string) => void,
+  ) =>
+    // Nothing to translate, nothing to fill in.
+    english.trim() || value.trim() ? (
+      <Field
+        key={name}
+        type={max > 200 && max !== 300 ? "long" : "text"}
+        name={name}
+        label={label}
+        max={max}
+        optional
+        helper={EMPTY_FRENCH}
+        placeholder={hint(english)}
+        value={value}
+        errors={errors}
+        onChange={set}
+      />
+    ) : null;
+
+  const shown = (name: FrenchText) =>
+    (name !== "dateLabel" || form.undated) &&
+    (name !== "videoLine" || form.have.video) &&
+    (name !== "story" || form.have.story);
+
+  const setScreen = (index: number, next: Partial<ScreenForm>) =>
+    onForm((f) => ({
+      ...f,
+      screens: replaced(f.screens, index, { ...f.screens[index], ...next }),
+    }));
+  const setPerson = (index: number, next: Partial<PersonForm>) =>
+    onForm((f) => ({
+      ...f,
+      people: replaced(f.people, index, { ...f.people[index], ...next }),
+    }));
+
+  const texts = EVENT.filter(([name]) => shown(name)).map(
+    ([name, label, max]) =>
+      field(`fr:${name}`, label, max, form[name], form.french[name], (value) =>
+        onForm((f) => ({ ...f, french: { ...f.french, [name]: value } })),
+      ),
+  );
+
+  return (
+    <div lang="fr" className="flex flex-col gap-6">
+      {texts.some(Boolean) ? (
+        texts
+      ) : (
+        <p lang="en" className="text-body text-muted">
+          Write the English first. Each text then has its French here.
+        </p>
+      )}
+      {form.have.photos &&
+        form.screens.map((screen, index) => {
+          const fields = SCREEN.filter(
+            ([name]) => screen.isQuote || !name.startsWith("quote"),
+          ).map(([name, label, max]) =>
+            field(
+              `screens.${index}.${name}Fr`,
+              label,
+              max,
+              screen[name],
+              screen[`${name}Fr`],
+              (value) => setScreen(index, { [`${name}Fr`]: value }),
+            ),
+          );
+          return fields.some(Boolean) ? (
+            <fieldset
+              key={screen.key}
+              className="grid min-w-0 gap-4 rounded-lg bg-surface p-4"
+            >
+              <legend className="sr-only">Photo {index + 1}</legend>
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary thumbnail */}
+                <img
+                  src={thumbnailUrl(screen.url, 160)}
+                  alt=""
+                  loading="lazy"
+                  className="size-16 rounded-sm object-cover"
+                />
+                <p lang="en" className="type-label text-muted">
+                  Photo {index + 1}
+                </p>
+              </div>
+              {fields}
+            </fieldset>
+          ) : null;
+        })}
+      {form.have.people &&
+        form.people.map((person, index) => {
+          const at = `people.${index}`;
+          const fields = [
+            field(
+              `${at}.whoFr`,
+              "Who they are to you",
+              80,
+              person.who,
+              person.whoFr,
+              (whoFr) => setPerson(index, { whoFr }),
+            ),
+            field(
+              `${at}.howFr`,
+              "How you met",
+              600,
+              person.how,
+              person.howFr,
+              (howFr) => setPerson(index, { howFr }),
+            ),
+            person.photo &&
+              field(
+                `${at}.photo.altFr`,
+                "Picture description",
+                200,
+                person.photoAlt,
+                person.photoAltFr,
+                (photoAltFr) => setPerson(index, { photoAltFr }),
+              ),
+          ];
+          return fields.some(Boolean) ? (
+            <fieldset
+              key={person.key}
+              className="grid min-w-0 gap-4 rounded-lg bg-surface p-4"
+            >
+              <legend className="sr-only">{person.name}</legend>
+              <p className="type-label text-muted">
+                {person.name || `Person ${index + 1}`}
+              </p>
+              {fields}
+            </fieldset>
+          ) : null;
+        })}
+    </div>
+  );
+}
