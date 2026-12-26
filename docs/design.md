@@ -3692,7 +3692,8 @@ hand, in the admin's list and as the editor's live preview.
 
 **Anatomy.** Strap (18px, woven) → metal clip → card (ratio 1 : 1.46, radius 12px, a
 slot at the top). The card's top half is the **picture**; its lower half has the badge
-name (Bebas; one step smaller over 16 characters) and the date (bold, 13px or more).
+name (Bebas; one step smaller over 16 characters, two over 22, so 28 fit with a
+two-line date) and the date (bold, 13px or more).
 
 - **Picture**, the first that exists: the badge image; the first screen's picture,
   held on its focus point; the woven pattern. On the pattern the optional **badge note**

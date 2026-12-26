@@ -1,5 +1,6 @@
 import type {
   BadgeImage,
+  CommunityPerson,
   CommunityPicture,
   VideoPoster,
   communityEvents,
@@ -82,6 +83,23 @@ const picture = (from: CommunityPicture): PublicPicture => ({
   alt: from.alt,
 });
 
+/** What may be shown of a person. Whether they may be shown at all is asked before. */
+export function toPublicPerson(
+  english: CommunityPerson,
+  lang: Lang,
+): PublicPerson {
+  const [person] = localizeSiblings([english], lang, ["who", "how"]);
+  return {
+    name: person.name,
+    who: person.who ?? null,
+    how: person.how ?? null,
+    photo: person.photo
+      ? picture(localizeSiblings([person.photo], lang, ["alt"])[0])
+      : null,
+    link: person.link ?? null,
+  };
+}
+
 export function toPublicEvent(
   english: CommunityEventRow,
   lang: Lang,
@@ -137,19 +155,9 @@ export function toPublicEvent(
     },
     story: row.story,
     // `=== true`: anything else the database might hold is not a yes.
-    people: localizeSiblings(
-      row.people.filter((person) => person.agreed === true),
-      lang,
-      ["who", "how"],
-    ).map((person) => ({
-      name: person.name,
-      who: person.who ?? null,
-      how: person.how ?? null,
-      photo: person.photo
-        ? picture(localizeSiblings([person.photo], lang, ["alt"])[0])
-        : null,
-      link: person.link ?? null,
-    })),
+    people: row.people
+      .filter((person) => person.agreed === true)
+      .map((person) => toPublicPerson(person, lang)),
     album,
   };
 }

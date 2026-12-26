@@ -19,7 +19,7 @@ export function EditorHeader({
         <ArrowLeft className="size-[1em]" aria-hidden="true" />
         {resource.label}
       </Link>
-      <h1 className="mb-8 text-title text-foreground">{title}</h1>
+      <h1 className="mb-8 text-title wrap-anywhere text-foreground">{title}</h1>
     </>
   );
 }

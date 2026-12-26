@@ -9,6 +9,7 @@ import {
   HeartHandshake,
   LayoutDashboard,
   Camera,
+  IdCardLanyard,
   Mail,
   Palette,
   SlidersHorizontal,
@@ -65,6 +66,17 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { href: "/creatives/faq", label: "Questions", icon: CircleHelp },
       {
         href: "/creatives/settings",
+        label: "Settings",
+        icon: SlidersHorizontal,
+      },
+    ],
+  },
+  {
+    title: "Community",
+    items: [
+      { href: "/community/events", label: "Events", icon: IdCardLanyard },
+      {
+        href: "/community/settings",
         label: "Settings",
         icon: SlidersHorizontal,
       },

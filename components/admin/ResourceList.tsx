@@ -4,6 +4,7 @@ import { Ellipsis, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { AnimatePresence, Reorder, useDragControls } from "motion/react";
 import { AdminLink as Link } from "@/components/admin/AdminLink";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { EventBadge } from "@/components/community/EventBadge";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
 import { Tag } from "@/components/shared/Tag";
@@ -25,7 +26,7 @@ async function send(
   url: string,
   method: "PATCH" | "POST" | "DELETE",
   body?: unknown,
-): Promise<boolean> {
+): Promise<{ ok: boolean; reason?: string }> {
   try {
     const response = await fetch(url, {
       method,
@@ -33,9 +34,13 @@ async function send(
         body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    return response.ok;
+    if (response.ok) return { ok: true };
+    const result = (await response.json().catch(() => ({}))) as {
+      fields?: Record<string, string>;
+    };
+    return { ok: false, reason: Object.values(result.fields ?? {})[0] };
   } catch {
-    return false;
+    return { ok: false };
   }
 }
 
@@ -85,7 +90,7 @@ export function ResourceList({
   const persistOrder = async (before: number[]) => {
     const after = ids(latest.current);
     if (JSON.stringify(before) === JSON.stringify(after)) return;
-    const ok = await send(`/api/admin/${resource.api}/reorder`, "POST", {
+    const { ok } = await send(`/api/admin/${resource.api}/reorder`, "POST", {
       ids: after,
     });
     if (!ok) {
@@ -105,16 +110,19 @@ export function ResourceList({
         row.id === item.id ? { ...row, isPublished: next } : row,
       ),
     );
-    const ok = await send(`/api/admin/${resource.api}/${item.id}`, "PATCH", {
-      isPublished: next,
-    });
+    const { ok, reason } = await send(
+      `/api/admin/${resource.api}/${item.id}`,
+      "PATCH",
+      { isPublished: next },
+    );
     if (!ok) {
       setItems((current) =>
         current.map((row) =>
           row.id === item.id ? { ...row, isPublished: !next } : row,
         ),
       );
-      toast.error("Couldn't change that. Try again.");
+      // Why it can't be published, when the server says.
+      toast.error(reason ?? "Couldn't change that. Try again.");
     }
   };
 
@@ -129,7 +137,10 @@ export function ResourceList({
     ) {
       return;
     }
-    const ok = await send(`/api/admin/${resource.api}/${item.id}`, "DELETE");
+    const { ok } = await send(
+      `/api/admin/${resource.api}/${item.id}`,
+      "DELETE",
+    );
     if (ok) {
       setItems((current) => current.filter((row) => row.id !== item.id));
       toast.success(`Deleted “${title}”.`);
@@ -291,7 +302,8 @@ function Row({
   announce: (message: string) => void;
 }) {
   const controls = useDragControls();
-  const { title, subtitle } = config.row(item);
+  const { title, subtitle, detail } = config.row(item);
+  const badge = config.badge?.(item);
   const french = frenchStatus(config, item);
   const thumb = config.thumb?.(item) ?? null;
   const featured = config.featured?.(item) ?? false;
@@ -360,7 +372,9 @@ function Row({
         zIndex: 2,
       }}
       className={cn(
-        "relative flex min-h-16 items-center gap-3 border-b border-border bg-surface px-4 py-3 last:border-b-0 [@media(hover:hover)]:hover:bg-surface-raised",
+        "relative flex min-h-16 items-center border-b border-border bg-surface py-3 last:border-b-0 [@media(hover:hover)]:hover:bg-surface-raised",
+        // A badge and three lines need the room on a phone.
+        badge ? "gap-2 px-3 md:gap-3 md:px-4" : "gap-3 px-4",
         picked && "bg-surface-raised ring-2 ring-ring ring-inset",
       )}
     >
@@ -382,6 +396,7 @@ function Row({
         <GripVertical className="size-5" aria-hidden="true" />
       </button>
 
+      {badge && <EventBadge badge={badge} mini className="w-9 shrink-0" />}
       {thumb && (
         // eslint-disable-next-line @next/next/no-img-element -- Cloudinary thumbnail
         <img
@@ -391,10 +406,30 @@ function Row({
         />
       )}
       <Link href={href} className="min-w-0 flex-1 rounded-sm">
-        <span className="block truncate text-body font-medium text-foreground">
+        <span
+          className={cn(
+            "text-body font-medium text-foreground",
+            // With a third line there is more to read: on a phone it may wrap.
+            detail
+              ? "line-clamp-2 wrap-anywhere md:line-clamp-1"
+              : "block truncate",
+          )}
+        >
           {title}
         </span>
-        <span className="block truncate text-sm text-muted">{subtitle}</span>
+        <span
+          className={cn(
+            "text-sm text-muted",
+            detail ? "line-clamp-2 md:line-clamp-1" : "block truncate",
+          )}
+        >
+          {subtitle}
+        </span>
+        {detail && (
+          <span className="line-clamp-2 text-sm text-muted md:line-clamp-1">
+            {detail}
+          </span>
+        )}
       </Link>
 
       {french !== "none" && (

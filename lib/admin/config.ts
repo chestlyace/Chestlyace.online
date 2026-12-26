@@ -8,7 +8,10 @@ import {
 } from "@/lib/i18n/translatable";
 import { timelineDates } from "@/lib/timeline";
 import { SERVICE_ICONS } from "./serviceIcons";
-import type { CreativesId, ResourceId } from "./resources";
+import { badgeOf, type Badge, type BadgeSource } from "@/lib/community/badge";
+import { fullDate } from "@/lib/community/dates";
+import { holds, type Holding } from "@/lib/community/holds";
+import type { CommunityId, CreativesId, ResourceId } from "./resources";
 import {
   AVAILABILITY,
   WORK_TYPES,
@@ -26,6 +29,7 @@ import {
   SOCIAL_ICONS,
   SOCIAL_SITES,
   certificationSchema,
+  communityEventSchema,
   faqSchema,
   serviceSchema,
   skillSchema,
@@ -65,7 +69,7 @@ export type Values = Record<string, string | boolean | string[]>;
 export type AdminRow = Record<string, unknown> & { id: number };
 
 export type AdminConfig = {
-  id: ResourceId | "newsletter" | CreativesId;
+  id: ResourceId | "newsletter" | CreativesId | CommunityId;
   /** Singular, for "New skill" and "Edit …". */
   noun: string;
   schema: z.ZodObject;
@@ -81,8 +85,10 @@ export type AdminConfig = {
   thumb?: (item: AdminRow) => string | null;
   /** A "Featured" tag on a list row. */
   featured?: (item: AdminRow) => boolean;
-  /** What a list row says: a title and a second line. */
-  row: (item: AdminRow) => { title: string; subtitle: string };
+  /** A Community event's badge, in place of the picture. */
+  badge?: (item: AdminRow) => Badge;
+  /** What a list row says: a title, a second line and, for some, a third. */
+  row: (item: AdminRow) => { title: string; subtitle: string; detail?: string };
 };
 
 const label = (options: Options, value: unknown) =>
@@ -1012,9 +1018,29 @@ const creativesSettings: AdminConfig = {
   row: () => ({ title: "Creatives settings", subtitle: "" }),
 };
 
-const CONFIGS: Partial<
-  Record<ResourceId | "newsletter" | CreativesId, AdminConfig>
-> = {
+// ---- Community (design.md §14.31) ------------------------------------------------------
+// Events have their own editor (components/admin/community); this gives their list its
+// badge and its lines.
+
+const communityEvents: AdminConfig = {
+  id: "community-events",
+  noun: "event",
+  schema: communityEventSchema,
+  hasPublished: true,
+  defaults: {},
+  groups: [],
+  badge: (item) => badgeOf(item as unknown as BadgeSource),
+  row: (item) => ({
+    title: String(item.title),
+    subtitle: [fullDate(item as unknown as BadgeSource), item.role]
+      .filter(Boolean)
+      .join(" · "),
+    detail: holds(item as unknown as Holding),
+  }),
+};
+
+const CONFIGS: Partial<Record<AdminConfig["id"], AdminConfig>> = {
+  "community-events": communityEvents,
   design,
   photography,
   "creative-services": creativeServices,
@@ -1034,7 +1060,7 @@ const CONFIGS: Partial<
 
 export function adminConfig(id: string): AdminConfig | undefined {
   return Object.hasOwn(CONFIGS, id)
-    ? CONFIGS[id as ResourceId | "newsletter" | CreativesId]
+    ? CONFIGS[id as AdminConfig["id"]]
     : undefined;
 }
 
@@ -1073,6 +1099,7 @@ const WITH_FRENCH = new Set<string>([
   "newsletter",
   "design",
   "photography",
+  "community-events",
 ]);
 
 /** The translatable fields of an editor, in the editor's order ([] for one without French). */
