@@ -1,0 +1,155 @@
+import type {
+  BadgeImage,
+  CommunityPicture,
+  VideoPoster,
+  communityEvents,
+} from "@/db/schema";
+import type { Lang } from "@/lib/i18n";
+import { localize, localizeSiblings } from "@/lib/i18n/localize";
+import { parseVideoUrl, type Video } from "./video";
+
+// What the public Community site may know about an event (docs/content-schema.md §5a,
+// rule 3). `toPublicEvent` is the only way a row gets there: it names every field it lets
+// through, so a new column or a new key in the stored JSON is private until it is added
+// here, and it leaves out everyone who has not agreed to be shown.
+
+export type PublicPicture = {
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+};
+
+export type PublicScreen = PublicPicture & {
+  focusX: number;
+  focusY: number;
+  tag: string | null;
+  heading: string | null;
+  line: string | null;
+  quote: string | null;
+  quoteSource: string | null;
+  wall: "close" | "wide" | null;
+};
+
+/** Someone who agreed. Nothing here says so, because nobody else is ever here. */
+export type PublicPerson = {
+  name: string;
+  who: string | null;
+  how: string | null;
+  photo: PublicPicture | null;
+  link: string | null;
+};
+
+/** The linked Creatives event, while it is published there. */
+export type PublicAlbum = { slug: string; photoCount: number };
+
+export type PublicCommunityEvent = {
+  slug: string;
+  title: string;
+  badgeName: string;
+  badgeNote: string | null;
+  badgeStyle: number;
+  badgeImage: BadgeImage | null;
+  startDate: string | null;
+  endDate: string | null;
+  dateLabel: string | null;
+  place: string | null;
+  role: string;
+  screens: PublicScreen[];
+  video: (Video & { line: string | null; poster: VideoPoster | null }) | null;
+  story: string | null;
+  people: PublicPerson[];
+  album: PublicAlbum | null;
+};
+
+export type CommunityEventRow = typeof communityEvents.$inferSelect;
+
+const EVENT_FIELDS = [
+  "title",
+  "badgeName",
+  "badgeNote",
+  "dateLabel",
+  "place",
+  "role",
+  "videoLine",
+  "story",
+] as const;
+
+const picture = (from: CommunityPicture): PublicPicture => ({
+  url: from.url,
+  width: from.width,
+  height: from.height,
+  alt: from.alt,
+});
+
+export function toPublicEvent(
+  english: CommunityEventRow,
+  lang: Lang,
+  album: PublicAlbum | null,
+): PublicCommunityEvent {
+  const row = localize(english, lang, EVENT_FIELDS);
+  const video = row.videoUrl ? parseVideoUrl(row.videoUrl) : null;
+  const { badgeImage, videoPoster } = row;
+  return {
+    slug: row.slug,
+    title: row.title,
+    badgeName: row.badgeName,
+    badgeNote: row.badgeNote,
+    badgeStyle: row.badgeStyle,
+    badgeImage: badgeImage && {
+      url: badgeImage.url,
+      width: badgeImage.width,
+      height: badgeImage.height,
+      focusX: badgeImage.focusX,
+      focusY: badgeImage.focusY,
+    },
+    startDate: row.startDate,
+    endDate: row.endDate,
+    dateLabel: row.dateLabel,
+    place: row.place,
+    role: row.role,
+    screens: localizeSiblings(row.screens, lang, [
+      "alt",
+      "tag",
+      "heading",
+      "line",
+      "quote",
+      "quoteSource",
+    ]).map((screen) => ({
+      ...picture(screen),
+      focusX: screen.focusX,
+      focusY: screen.focusY,
+      tag: screen.tag ?? null,
+      heading: screen.heading ?? null,
+      line: screen.line ?? null,
+      quote: screen.quote ?? null,
+      quoteSource: screen.quoteSource ?? null,
+      wall: screen.wall ?? null,
+    })),
+    video: video && {
+      ...video,
+      line: row.videoLine,
+      poster: videoPoster && {
+        url: videoPoster.url,
+        width: videoPoster.width,
+        height: videoPoster.height,
+      },
+    },
+    story: row.story,
+    // `=== true`: anything else the database might hold is not a yes.
+    people: localizeSiblings(
+      row.people.filter((person) => person.agreed === true),
+      lang,
+      ["who", "how"],
+    ).map((person) => ({
+      name: person.name,
+      who: person.who ?? null,
+      how: person.how ?? null,
+      photo: person.photo
+        ? picture(localizeSiblings([person.photo], lang, ["alt"])[0])
+        : null,
+      link: person.link ?? null,
+    })),
+    album,
+  };
+}

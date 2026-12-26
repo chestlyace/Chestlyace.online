@@ -59,7 +59,14 @@ describe("signedUpload", () => {
   it("puts creatives images in portfolio/creatives, at most 2400×2400", () => {
     const up = signedUpload("creatives", env, now)!;
     expect(up.folder).toBe("portfolio/creatives");
-    expect(up.transformation).toBe("c_limit,w_2400,h_2400");
+    expect(up.transformation).toBe("c_limit,fl_force_strip,w_2400,h_2400");
+  });
+
+  it("strips a photo's hidden data on arrival for Community and Creatives", () => {
+    const up = signedUpload("community", env, now)!;
+    expect(up.folder).toBe("portfolio/community");
+    for (const use of ["community", "creatives"] as const)
+      expect(UPLOAD_RULES[use].transformation).toContain("fl_force_strip");
   });
 
   it("puts blog images in portfolio/blog, at most 1600×1600", () => {

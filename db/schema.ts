@@ -620,6 +620,135 @@ export const creativesSettings = pgTable(
   (t) => [check("creatives_settings_single_row", sql`${t.id} = 1`)],
 );
 
+// ---- Community (docs/content-schema.md §5a, D98) --------------------------------------
+// Tech events the owner showed up for. An event may have no picture and no exact date,
+// and starts as a draft. A person in `people` reaches the public site only when `agreed`
+// is true: public reads go through `toPublicEvent` (lib/community/public.ts).
+
+export type CommunityPicture = {
+  url: string;
+  width: number;
+  height: number;
+  /** May be blank in a draft, never in a published event. */
+  alt: string;
+  altFr?: string;
+};
+
+/** Where to look in a picture: 0 to 1 from its left and top. */
+export type FocusPoint = { focusX: number; focusY: number };
+
+export type CommunityScreen = CommunityPicture &
+  FocusPoint & {
+    tag?: string;
+    tagFr?: string;
+    heading?: string;
+    headingFr?: string;
+    line?: string;
+    lineFr?: string;
+    /** Makes it a quote screen. */
+    quote?: string;
+    quoteFr?: string;
+    quoteSource?: string;
+    quoteSourceFr?: string;
+    /** On the home page's wall, cropped close or wide; absent: not there. */
+    wall?: "close" | "wide";
+  };
+
+export type CommunityPerson = {
+  /** Made by the server, kept while the person is edited. */
+  id: string;
+  name: string;
+  who?: string;
+  whoFr?: string;
+  how?: string;
+  howFr?: string;
+  photo?: CommunityPicture;
+  link?: string;
+  /** They said yes to being shown. Only the owner sets it. */
+  agreed: boolean;
+};
+
+export type BadgeImage = Omit<CommunityPicture, "alt" | "altFr"> & FocusPoint;
+export type VideoPoster = Omit<CommunityPicture, "alt" | "altFr">;
+
+export const communityEvents = pgTable(
+  "community_events",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    badgeName: text("badge_name").notNull(),
+    badgeNote: text("badge_note"),
+    startDate: date("start_date"),
+    endDate: date("end_date"),
+    dateLabel: text("date_label"),
+    place: text("place"),
+    role: text("role").notNull(),
+    badgeStyle: integer("badge_style").notNull().default(1),
+    badgeImage: jsonb("badge_image").$type<BadgeImage>(),
+    photoEventId: integer("photo_event_id").references(() => photoEvents.id, {
+      onDelete: "set null",
+    }),
+    screens: jsonb("screens")
+      .$type<CommunityScreen[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    videoUrl: text("video_url"),
+    videoLine: text("video_line"),
+    videoPoster: jsonb("video_poster").$type<VideoPoster>(),
+    story: text("story"),
+    people: jsonb("people")
+      .$type<CommunityPerson[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    orderIndex: integer("order_index").notNull().default(0),
+    isPublished: boolean("is_published").notNull().default(false),
+    ...translationsColumn,
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      "community_events_dated",
+      sql`${t.startDate} IS NOT NULL OR ${t.dateLabel} IS NOT NULL`,
+    ),
+    check(
+      "community_events_end_after_start",
+      sql`${t.endDate} IS NULL OR (${t.startDate} IS NOT NULL AND ${t.endDate} >= ${t.startDate})`,
+    ),
+    check("community_events_badge_style", sql`${t.badgeStyle} BETWEEN 1 AND 9`),
+  ],
+);
+
+export type HeroImage = CommunityPicture & FocusPoint;
+export type HeroPoint = { x: number; y: number };
+
+// The home page's opening photo and wording (design.md §14.32): one row (`id = 1`); a
+// null text uses the built-in wording in content/messages.
+export const communitySettings = pgTable(
+  "community_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    heroImage: jsonb("hero_image").$type<HeroImage>(),
+    heroPoints: jsonb("hero_points")
+      .$type<HeroPoint[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    intro: text("intro"),
+    wallTitle: text("wall_title"),
+    wallText: text("wall_text"),
+    inviteTitle: text("invite_title"),
+    inviteText: text("invite_text"),
+    seoDescription: text("seo_description"),
+    marqueeWords: text("marquee_words")
+      .array()
+      .notNull()
+      .default(emptyTextArray),
+    ...translationsColumn,
+    ...timestamps,
+  },
+  (t) => [check("community_settings_single_row", sql`${t.id} = 1`)],
+);
+
 // ---- Agent access (docs/mcp.md §3, D92) ----------------------------------------------
 // API tokens an agent uses to reach the MCP endpoint, created by the owner in the admin.
 // Only the SHA-256 hash of a token is stored, with its first characters to recognise it.

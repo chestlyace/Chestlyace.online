@@ -524,6 +524,24 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
       "Design graphique, identité visuelle et photographie par Chestly Ace (Amahndong Chestly).",
   },
 
+  // Le site Communauté.
+  community: {
+    dateRange: "{from} au {to}",
+  },
+
+  // Le texte de l’accueil Communauté tel qu’écrit au départ (voir `communityDefaults` en anglais).
+  communityDefaults: {
+    intro:
+      "Chaque badge est un événement où j’étais, le plus souvent avec un appareil photo. Balancez-en un, puis touchez-le.",
+    wallTitle: "Les gens dans la salle",
+    wallText: "Touchez un visage pour retrouver l’événement d’où il vient.",
+    inviteTitle: "Accrochez le prochain ici",
+    inviteText:
+      "Vous organisez un meetup, un hackathon ou une conférence ? Écrivez son nom sur le badge et envoyez-le-moi.",
+    seoDescription:
+      "Les événements tech où était Chestly Ace (Amahndong Chestly), en photos, en vidéo et en récits.",
+  },
+
   seo: {
     main: {
       title: "{name} ({legalName}) — Ingénierie logicielle",

@@ -64,6 +64,7 @@ describe("which resources exist", () => {
       "photo-events",
       "creative-services",
       "creative-faqs",
+      "community-events",
     ]) {
       expect(isAdminApiResource(name)).toBe(true);
     }

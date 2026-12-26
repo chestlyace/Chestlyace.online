@@ -613,7 +613,8 @@ community_settings                              -- one row (id = 1); may not exi
 1. **Dates.** At least one of `start_date` and `date_label`. Never invented from each other.
 2. **Publishing.** `is_published` can be true only when the event has a screen, a video or
    a story, and every picture has alt text. The check runs on the row **as it will be
-   saved**, so emptying a published event is refused too. A draft may lack all of them.
+   saved**, so emptying a published event is refused too. A draft may lack all of them,
+   and its badge name and role may be blank; publishing asks for those two as well.
 3. **A person whose `agreed` is not `true` never leaves the server for the public site.**
    `toPublicEvent()` (`lib/community/public.ts`) is the only way a row reaches the public
    site. It drops those people before anything is cached and removes `agreed` and `id`
@@ -647,9 +648,11 @@ before this keep theirs in the original**; cleaning those is a question for the 
 footer; nothing is ticked for it by default.
 
 **Admin API** (§2). `community-events` is a resource like the others (list, create, update,
-delete, reorder); `community-settings` is one row (GET, PATCH). Every write revalidates the
-`community` tag. A write to `photo-events` revalidates it too (the album button), and so
-does the profile (the invitation's addresses).
+delete, reorder); `community-settings` is one row (GET, PATCH; a text is null while the
+built-in wording is used). Every write revalidates the `community` tag. What this site
+reads from other tables is cached under their site's tag too (`creatives` for the album
+button, `portfolio` for the invitation's addresses and the socials), so a write there
+refreshes it as well, from the admin or an agent.
 
 ## 6. Old → new data mapping
 

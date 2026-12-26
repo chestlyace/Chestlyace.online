@@ -47,6 +47,9 @@ const WHERE: Record<TranslatableResource, string> = {
   "creative-faqs":
     "the Creatives site: a frequently asked question and its answer",
   "creatives-settings": "the Creatives site: the wording of its pages",
+  "community-events":
+    "the Community site: a tech event Chestly showed up for, shown as a conference badge",
+  "community-settings": "the Community site: the wording of its home page",
   newsletter:
     "the blog: the wording of the newsletter box, its confirmation pages and its email",
   "blog-posts": "the blog: a post",
