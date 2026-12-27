@@ -9,8 +9,8 @@ import { NEW_TAB } from "@/lib/i18n/ui";
 import { Slot, Strap } from "./EventBadge";
 import { weave } from "./marks";
 
-const STRAP = { strap: "#0b4a2a", diamonds: "#ffc928", centres: "#04200f" };
-const PATTERN = ["#0a1f13", "#ffc928", "#04200f"] as const;
+const STRAP = { strap: "#171717", diamonds: "#ffc928", centres: "#141414" };
+const PATTERN = ["#141414", "#ffc928", "#141414"] as const;
 
 // "Hang the next one here" (design.md §13.86): a badge the visitor writes on, and their
 // own mail or WhatsApp to send it with.
@@ -53,10 +53,10 @@ export function Invitation({
             placeholder={words.placeholder}
             autoComplete="off"
             onChange={(event) => setName(event.target.value)}
-            className="w-full border-b-[3px] border-dashed border-leaf bg-transparent py-2 font-hand text-[34px] leading-[1.2] text-red placeholder:text-[#5f6b64] placeholder:opacity-100"
+            className="w-full border-b-[3px] border-dashed border-ash bg-transparent py-2 font-hand text-[34px] leading-[1.2] text-red placeholder:text-[#6e6e73] placeholder:opacity-100"
           />
           <dl className="mt-4 text-[15px] font-semibold">
-            <dt className="font-bold text-leaf">{words.with}</dt>
+            <dt className="font-bold text-ash">{words.with}</dt>
             <dd>Chestly Ace</dd>
           </dl>
           <div

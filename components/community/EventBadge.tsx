@@ -48,7 +48,7 @@ export function Strap({
 export const Slot = () => (
   <span
     aria-hidden="true"
-    className="absolute top-1.5 left-1/2 h-[7px] w-[26px] -translate-x-1/2 rounded-full bg-[#04200f]/75 ring-[1.5px] ring-white/70"
+    className="absolute top-1.5 left-1/2 h-[7px] w-[26px] -translate-x-1/2 rounded-full bg-[#0a0a0a]/75 ring-[1.5px] ring-white/70"
   />
 );
 

@@ -6,7 +6,7 @@ import { siteMetadata } from "@/lib/seo";
 import "../../../globals.css";
 import "@/components/community/community.css";
 
-export const viewport: Viewport = { themeColor: "#04200F" };
+export const viewport: Viewport = { themeColor: "#0A0A0A" };
 
 export async function generateMetadata({
   params,

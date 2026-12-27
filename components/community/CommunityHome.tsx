@@ -19,7 +19,7 @@ const NO_SCRIPT = `
 section:has(> .rack[data-waiting]) { height: auto; display: flex; flex-direction: column-reverse; justify-content: flex-start; }
 `;
 
-const BAND = ["#0a1f13", "#ffc928", "#04200f"] as const;
+const BAND = ["#141414", "#ffc928", "#141414"] as const;
 
 // The Community home page (design.md §14.29).
 export function CommunityHome({

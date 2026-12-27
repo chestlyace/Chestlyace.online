@@ -54,7 +54,7 @@
 
 /* ---- The badge in the hand (§13.80) ---- */
 .held-badge {
-  background: rgb(4 32 15 / 0.86);
+  background: rgb(10 10 10 / 0.86);
 }
 
 .held-badge::backdrop {
@@ -127,6 +127,83 @@
   }
 }
 
+/* ---- Grey until in focus (§13.79, §13.82, §13.83, §13.86) ---- */
+.hero-photo > picture > img,
+.film-picture {
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* The photo's own colour inside a bracket, once it has stopped growing. */
+.focus-colour {
+  overflow: hidden;
+  transition: opacity 300ms;
+}
+
+.focus-colour[data-leaving] {
+  opacity: 0;
+}
+
+.film-frame:is(:focus-visible, :active, [data-circled], [data-lit])
+  .film-picture {
+  filter: none;
+}
+
+@media (hover: hover) {
+  .film-frame:hover .film-picture {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .focus-colour {
+    animation: colour-in 400ms 470ms both;
+  }
+
+  .film-picture {
+    transition: filter 450ms;
+  }
+
+  .event-photo {
+    background-color: #555;
+    background-blend-mode: luminosity;
+  }
+
+  .event-photo .event-picture {
+    filter: grayscale(1) contrast(1.05);
+  }
+
+  /* From the focus point, as the brackets lock. */
+  .event-colour {
+    animation: event-colour 1150ms 1200ms cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+
+  /* Nothing would bring the colour back. */
+  @media (scripting: none) {
+    .event-photo {
+      background-blend-mode: normal;
+    }
+
+    .event-photo .event-picture {
+      filter: none;
+    }
+  }
+}
+
+@keyframes colour-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes event-colour {
+  from {
+    clip-path: circle(0 at var(--focus));
+  }
+  to {
+    clip-path: circle(150% at var(--focus));
+  }
+}
+
 /* ---- Marquee (§13.86) ---- */
 .marquee-track {
   display: flex;
@@ -147,13 +224,13 @@
 
 /* ---- The wall's frames (§13.86) ---- */
 .film-frame {
-  --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='15'%3E%3Crect x='4' y='4' width='8' height='7' rx='2' fill='%23cfe0d3'/%3E%3C/svg%3E");
+  --holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='15'%3E%3Crect x='4' y='4' width='8' height='7' rx='2' fill='%23e4e4e7'/%3E%3C/svg%3E");
   position: relative;
   padding: 15px 1.5px;
   background:
     var(--holes) left top / 16px 15px repeat-x,
     var(--holes) left bottom / 16px 15px repeat-x,
-    #0f1a14;
+    #161616;
 }
 
 .film-frame::after {
@@ -235,7 +312,7 @@
   .event-words {
     gap: 6px;
     padding-bottom: 14px;
-    text-shadow: 0 1px 12px rgb(4 32 15 / 0.9);
+    text-shadow: 0 1px 12px rgb(10 10 10 / 0.9);
   }
 
   .event-words :is(.pill, .bg-sun) {
@@ -264,7 +341,7 @@
 }
 
 .event-strip {
-  --film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 96'%3E%3Cpath fill='%230a120d' d='M0 0h56v96H0z'/%3E%3Cpath fill='%23cfe0d3' d='M4 6h5v8H4zM4 22h5v8H4zM4 38h5v8H4zM4 54h5v8H4zM4 70h5v8H4zM4 86h5v8H4zM47 6h5v8h-5zM47 22h5v8h-5zM47 38h5v8h-5zM47 54h5v8h-5zM47 70h5v8h-5zM47 86h5v8h-5z'/%3E%3Crect x='13' y='4' width='30' height='88' rx='2' fill='%231d3a28'/%3E%3C/svg%3E");
+  --film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 96'%3E%3Cpath fill='%230a0a0a' d='M0 0h56v96H0z'/%3E%3Cpath fill='%23e4e4e7' d='M4 6h5v8H4zM4 22h5v8H4zM4 38h5v8H4zM4 54h5v8H4zM4 70h5v8H4zM4 86h5v8H4zM47 6h5v8h-5zM47 22h5v8h-5zM47 38h5v8h-5zM47 54h5v8h-5zM47 70h5v8h-5zM47 86h5v8h-5z'/%3E%3Crect x='13' y='4' width='30' height='88' rx='2' fill='%23262626'/%3E%3C/svg%3E");
   width: 56px;
   flex: none;
   background: var(--film) 0 0 / 100% auto;
@@ -447,13 +524,13 @@
   pointer-events: none;
   color: #fff;
   background: conic-gradient(
-    #0c1510 0 14.28%,
-    #050a07 0 28.57%,
-    #0e1913 0 42.85%,
-    #060c09 0 57.14%,
-    #0d1711 0 71.42%,
-    #040906 0 85.71%,
-    #0a130e 0
+    #121212 0 14.28%,
+    #070707 0 28.57%,
+    #161616 0 42.85%,
+    #0a0a0a 0 57.14%,
+    #141414 0 71.42%,
+    #060606 0 85.71%,
+    #0f0f0f 0
   );
 }
 

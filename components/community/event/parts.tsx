@@ -18,8 +18,8 @@ export const ICON = {
   className: "size-[22px] shrink-0",
 } as const;
 
-/** The dark green pattern of the screens without a photo. */
-export const PATTERN = ["#0b4a2a", "#ffc928", "#04200f"] as const;
+/** The black pattern of the screens without a photo. */
+export const PATTERN = ["#171717", "#ffc928", "#141414"] as const;
 
 /**
  * Bebas at `across`% of the page's width, `high`% of its height at most, up to `most`

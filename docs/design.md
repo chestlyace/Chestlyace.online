@@ -3652,20 +3652,30 @@ pattern are our own code. **Approved in:** the Phase 14a PR (issue #201).
 site with **one look in both themes** (owner, 2026-12-26): it ignores the theme
 choice, has no theme toggle, and never changes the shared `theme` cookie.
 
+**Black and yellow** (D99; owner, 2026-12-27). Its first greens became black, its yellows
+stayed, and its photos start in grey: they turn to colour where the camera focuses
+(§13.79, §13.82, §13.83, §13.86). Grey is always `grayscale(1) contrast(1.05)` in CSS, and
+the colour copy uses the file already on the page. Pictures on badges, people, video posters
+and the admin's editor are always in colour. The nine badge colour sets (§13.77) keep their
+greens: they belong to the events.
+
 **Colours**, set as tokens on `data-site="community"` for light and dark alike:
 
 | Token | Value | Use |
 |---|---|---|
-| `night` | `#04200F` | Page background, event background, `theme-color` |
-| `green` | `#0B4A2A` | Bands, pattern ground, current site in the menu |
-| `leaf` | `#1C7A45` | Labels on white |
+| `night` | `#0A0A0A` | Page background, event background, `theme-color` |
+| `coal` | `#171717` | Bands, pattern ground, current site in the menu |
+| `ash` | `#6E6E73` | Labels on white |
 | `sun` | `#FFC928` | Titles on dark, primary buttons, focus ring, brackets |
 | `pale` | `#FFF3BF` | Menu hover, card colour |
 | `red` | `#D8412B` | Handwriting, 24px and larger only (4.46:1 on white) |
-| `ink` | `#0A1F13` | Text on white, `sun` and `pale` |
+| `ink` | `#141414` | Text on white, `sun` and `pale` |
 
-Checked: `ink` on `sun` 11.2:1, `sun` on `night` 11.2:1, `sun` on `green` 6.7:1,
-white on `green` 10.4:1, `leaf` on white 5.4:1.
+`coal` was called `green` and `ash` was called `leaf` before D99. Second text is `#D2D2D7` on
+dark and `#48484C` on white and `sun`.
+
+Checked: `sun` on `night` 12.9:1 and on `coal` 11.6:1, `ink` on `sun` 12:1, white on `coal`
+17.9:1, `ash` on white 5.1:1, `#48484C` on `sun` 5.9:1.
 
 **Type.** Display: **Bebas Neue** (already loaded), uppercase, leading 0.82–0.92.
 Handwriting: **Caveat Brush**. Text: **Figtree** (400–800). The two new ones come
@@ -3772,6 +3782,10 @@ stir them. A vertical swipe still scrolls the page (`touch-action: pan-y`).
 - The brackets lock onto the **points the owner tapped** in the admin (§14.32). They are
   fixed positions, not face detection. A new one every 950ms, four on screen, the oldest
   fading over 300ms. Each locks in 800ms: from 1.8× and white to 1× and `sun`.
+- **Colour in focus** (D99). The photo is grey, with its own colour only inside each
+  bracket: a box the size of the bracket holding the same file, lined up with the photo. It
+  fades in over 400ms, 470ms after the lock starts, when the bracket has stopped growing. It
+  never scales, and it leaves with its bracket.
 - **Size:** 0.067 × the height at which the whole photo is drawn, 30px at least: about 50px
   on a phone (owner, 2026-12-27).
 - A point is skipped when it is behind a badge or within 12% of a bracket around it, under
@@ -3781,7 +3795,7 @@ stir them. A vertical swipe still scrolls the page (`touch-action: pan-y`).
 - When no other point is free, the oldest bracket fades and its point can lock again, so
   they never freeze.
 - It stops off-screen, in a hidden tab and while a badge is held. Reduced motion: four
-  still brackets. Decorative (`aria-hidden`).
+  still brackets, in colour at once. Decorative (`aria-hidden`).
 
 ### 13.80 Badge in hand
 
@@ -3840,6 +3854,11 @@ picture on top (left half from 760px) and the quote in Bebas with its source und
 - **Focus point.** The picture covers its area and the point stays in view on every
   screen. The brackets lock onto it once, with thirds lines fading in and out (1.9s) on
   photo screens.
+- **Grey, then colour** (D99), on photo and quote screens. The picture and its blurred copy
+  arrive in grey. Once it is loaded and seen, a copy in colour opens over it from the focus
+  point, as the brackets lock: a circle growing for 1150ms, `cubic-bezier(.45, 0, .3, 1)`,
+  1200ms after the picture is ready. It stays in colour, also on the way back, and moves
+  with the picture. The copy is the same file and is decorative.
 - **Brackets that frame the subject** (owner, 2026-12-27), on photo and quote screens. Each
   picture says how much of its height they frame, 0.1 to 0.6, or 0.26 when it was never
   set. Their size is that share × the height at which the whole picture is drawn, at least
@@ -3855,7 +3874,8 @@ picture on top (left half from 760px) and the quote in Bebas with its source und
 - **The first screen** carries the event: the heading defaults to the event's title and
   the line to its date and place, in larger `sun` type, with the album button.
 
-**Reduced motion.** No drift, thirds or lock; the picture opens on its point.
+**Reduced motion.** No drift, thirds or lock; the picture opens on its point, in colour.
+Without JavaScript it is in colour too.
 
 **Accessibility.** Real `<img>` with the alt text from the admin; ← and → pan.
 
@@ -3868,8 +3888,9 @@ a mono line `~/community/<slug> $ ls` (decorative), the title, the album button 
 picture as a frame on film, three across on phones and five from 760px. Frames are cropped
 3:2 around the focus point and carry **their number only** (owner, 2026-12-26). The
 current one is circled in pencil. A tap jumps to that picture. Pictures (480px) load when
-the sheet opens. Escape or the button closes it and focus returns to the button. No
-pictures, no button.
+the sheet opens. They are grey (D99), and in colour for the current one, on hover and
+focus, and for every picture whose screen has been up. Escape or the button closes it and
+focus returns to the button. No pictures, no button.
 
 ### 13.84 Story screens
 
@@ -3920,7 +3941,11 @@ picture's height) or **wide** (90%).
   never a thin strip (owner, 2026-12-27). Only full rows, at most 48 tiles, no picture
   twice, events mixed. **Under 8 ticked pictures the whole section is hidden.**
 - A few frames carry the pencil circle, the others on hover and focus. A tap opens the
-  event; the name is "Open <title>". Tiles load at 240 or 480px when near the screen.
+  event; the name is "Open <title>".
+- Frames are grey (D99). The circled ones are in colour, the others on hover, on keyboard
+  focus and while pressed (450ms). Without a mouse, the row crossing the middle of the
+  screen is in colour while the page scrolls.
+- Tiles load at 240 or 480px when near the screen.
 
 **Marquee.** The city names from the settings in Bebas, solid and outlined in turn, on
 `sun` (38s a loop, decorative). No names, no marquee. Reduced motion: still.
@@ -3930,7 +3955,7 @@ characters, handwriting) beside "Hang the next one here", a line, the message as
 be sent, and two buttons: "Invite me by email" and "WhatsApp". Both open the visitor's own
 app with the message filled in. **Nothing is sent to or stored by the site.** The
 addresses come from the profile; a missing one hides its button. The placeholder is
-`#5F6B64` (the mockup's grey was 3.6:1).
+`#6E6E73` (the mockup's grey was 3.6:1).
 
 ### 13.87 Focus-point control (admin)
 
@@ -5399,7 +5424,7 @@ as §14.30–14.32.
    the title and the intro share one line, and the intro narrows (330px down to 180px).
    With a mouse the photo and its brackets follow it, by up to 1.2% of its width each way;
    not on touch or with reduced motion (owner, 2026-12-27). With no photo uploaded, the
-   woven pattern on `green`.
+   woven pattern on `coal`.
 2. A band of pattern and the **marquee** (§13.86).
 3. The **wall** (§13.86).
 4. The **invitation** (§13.86).

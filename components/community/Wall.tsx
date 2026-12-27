@@ -5,6 +5,7 @@ import { eventPath } from "@/lib/community/paths";
 import { wallRows, type WallTile } from "@/lib/community/wall";
 import { cn } from "@/lib/cn";
 import { format } from "@/lib/i18n/format";
+import { WallFrames } from "./WallFrames";
 import { WallPicture } from "./WallPicture";
 
 /** The frames somebody already circled. */
@@ -40,7 +41,7 @@ export function Wall({
   const [phone, tablet, desktop] = wallRows(tiles.length);
   const sizes = `(min-width: 1200px) ${100 / desktop.across}vw, (min-width: 760px) ${100 / tablet.across}vw, ${100 / phone.across}vw`;
   return (
-    <section aria-labelledby="wall" className="overflow-hidden bg-green pt-11">
+    <section aria-labelledby="wall" className="overflow-hidden bg-coal pt-11">
       <header className="mx-auto max-w-[1240px] px-[18px] pb-6 min-[760px]:px-10 min-[760px]:pt-5 min-[760px]:pb-9">
         <h2
           id="wall"
@@ -50,10 +51,9 @@ export function Wall({
         </h2>
         <p className="mt-3 max-w-[40ch] text-[17px] font-medium">{text}</p>
       </header>
-      <ul
-        role="list"
+      <WallFrames
         className={cn(
-          "grid gap-y-3 bg-[#060d09] py-3",
+          "grid gap-y-3 bg-[#0a0a0a] py-3",
           COLUMNS.phone[phone.across],
           COLUMNS.tablet[tablet.across],
           COLUMNS.desktop[desktop.across],
@@ -93,7 +93,7 @@ export function Wall({
             </li>
           );
         })}
-      </ul>
+      </WallFrames>
     </section>
   );
 }

@@ -253,6 +253,7 @@ export function EventScreens({
           id={sheetId}
           page={page}
           current={place}
+          seen={seen}
           words={words}
           onChoose={choose}
         />
@@ -332,7 +333,7 @@ export function EventScreens({
           className="event-screen"
           style={weave(...PATTERN, 64)}
         >
-          <div className="flex min-h-[100cqh] flex-col items-start justify-center gap-3 bg-linear-to-b from-green/70 to-night/94 to-80% py-20 pr-[26px] pl-[18px] min-[760px]:pl-10">
+          <div className="flex min-h-[100cqh] flex-col items-start justify-center gap-3 bg-linear-to-b from-coal/70 to-night/94 to-80% py-20 pr-[26px] pl-[18px] min-[760px]:pl-10">
             {next && (
               <>
                 <p className="text-[17px] font-medium">{words.next}</p>
@@ -380,7 +381,7 @@ export function EventScreens({
           ref={strap}
           className="absolute inset-0"
           style={{
-            ...weave("#04200f", "#ffc928", "#04200f", 10),
+            ...weave("#141414", "#ffc928", "#141414", 10),
             transform: "translateY(-100%)",
           }}
         />

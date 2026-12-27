@@ -51,10 +51,10 @@ export function VideoScreen({
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-b from-green/60 to-night/96 to-70%"
+        className="absolute inset-0 bg-linear-to-b from-coal/60 to-night/96 to-70%"
       />
       <div className="relative mr-[26px] ml-[18px] flex flex-1 items-center justify-center">
-        <div className="relative aspect-video w-[min(100%,calc(54cqh*16/9),1100px)] overflow-hidden rounded-[14px] bg-[#060d09]">
+        <div className="relative aspect-video w-[min(100%,calc(54cqh*16/9),1100px)] overflow-hidden rounded-[14px] bg-[#0a0a0a]">
           {playing ? (
             <iframe
               ref={player}
@@ -114,7 +114,7 @@ export function TitleScreen({
   return (
     <div className="flex min-h-[100cqh]" style={weave(...PATTERN, 64)}>
       <FilmStrip />
-      <div className="event-words flex-1 justify-end bg-linear-to-b from-green/55 via-night/95 via-[52%] to-night to-70% pt-[90px]">
+      <div className="event-words flex-1 justify-end bg-linear-to-b from-coal/55 via-night/95 via-[52%] to-night to-70% pt-[90px]">
         {screen.note && <Tag>{screen.note}</Tag>}
         {screen.opening && <OpeningWords opening={screen.opening} />}
         <AlbumLink album={album} className="mt-2" />

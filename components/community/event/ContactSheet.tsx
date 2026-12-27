@@ -10,12 +10,15 @@ export function ContactSheet({
   id,
   page,
   current,
+  seen,
   words,
   onChoose,
 }: {
   id: string;
   page: EventPage;
   current: number;
+  /** The screens that have been up: their pictures are in colour. */
+  seen: ReadonlySet<number>;
   words: EventWords;
   onChoose: (index: number) => void;
 }) {
@@ -28,12 +31,12 @@ export function ContactSheet({
       role="region"
       aria-label={words.sheetTitle}
       tabIndex={-1}
-      className="absolute inset-0 z-10 overflow-y-auto overscroll-contain bg-[#060d09] outline-none"
+      className="absolute inset-0 z-10 overflow-y-auto overscroll-contain bg-[#0a0a0a] outline-none"
     >
       <div className="mx-auto grid max-w-[1240px] justify-items-start gap-3.5 pt-[84px] pr-6 pb-10 pl-3.5">
         <p
           aria-hidden="true"
-          className="max-w-full font-[ui-monospace,Menlo,Consolas,monospace] text-base break-all text-[#a9c7b4]"
+          className="max-w-full font-[ui-monospace,Menlo,Consolas,monospace] text-base break-all text-[#d2d2d7]"
         >
           ~/community/{page.slug} $ <b className="text-white">ls</b>
         </p>
@@ -49,6 +52,7 @@ export function ContactSheet({
                 aria-label={label}
                 aria-current={index === current ? "true" : undefined}
                 data-circled={index === current || undefined}
+                data-lit={seen.has(index) || undefined}
                 onClick={() => onChoose(index)}
                 className="film-frame block w-full"
               >
@@ -56,7 +60,7 @@ export function ContactSheet({
                 <img
                   src={src}
                   alt=""
-                  className="aspect-3/2 w-full bg-[#16261c] object-cover"
+                  className="film-picture aspect-3/2 w-full bg-[#262626] object-cover"
                   style={{ objectPosition: position }}
                 />
                 <span className="absolute bottom-[19px] left-2 rounded-[5px] bg-night/80 px-1.5 py-1 text-[13px] leading-none font-bold text-sun">

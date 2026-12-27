@@ -12,7 +12,7 @@ import { Slot, Strap } from "./EventBadge";
 // Community's not-found and error pages (design.md §13.67, §14.29): one blank badge on its
 // strap with a word written on it, what happened, and the ways on.
 
-const BLANK = { strap: "#ffc928", diamonds: "#04200f", centres: "#ffc928" };
+const BLANK = { strap: "#ffc928", diamonds: "#141414", centres: "#ffc928" };
 
 function BadgePage({
   written,

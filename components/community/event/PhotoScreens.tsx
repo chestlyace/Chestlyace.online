@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { focusInBox, focusPosition, framePixels } from "@/lib/community/focus";
 import { PHOTO_SHARE, screenImage } from "@/lib/community/frames";
 import type { EventScreen, EventPage } from "@/lib/community/screens";
@@ -54,6 +54,8 @@ function Picture({
   const pan = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
+  /** The file the browser chose, for its copy in colour. */
+  const [chosen, setChosen] = useState("");
   const ratio = picture.width / picture.height;
   const beside = half && view !== null && view.width >= 760;
   const area = view && {
@@ -68,6 +70,7 @@ function Picture({
   const { onLoaded, onPannable } = state;
   const done = () => {
     setLoaded(true);
+    setChosen(image.current?.currentSrc ?? "");
     onLoaded();
   };
   useEffect(() => {
@@ -139,7 +142,7 @@ function Picture({
       )}
     >
       <div
-        className="relative h-full min-w-full shrink-0 overflow-hidden bg-green bg-cover"
+        className="event-photo relative h-full min-w-full shrink-0 overflow-hidden bg-coal bg-cover"
         style={{
           aspectRatio: ratio,
           backgroundImage: blur ? `url("${blur}")` : undefined,
@@ -169,6 +172,22 @@ function Picture({
               style={{ objectPosition: position }}
             />
           </noscript>
+        )}
+        {seen && chosen && !still && at && (
+          // eslint-disable-next-line @next/next/no-img-element -- the file under it
+          <img
+            src={chosen}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="event-colour absolute inset-0 size-full object-cover"
+            style={
+              {
+                objectPosition: position,
+                "--focus": `${at.x * 100}% ${at.y * 100}%`,
+              } as CSSProperties
+            }
+          />
         )}
         {seen && loaded && !still && at && area && (
           <FocusBrackets
