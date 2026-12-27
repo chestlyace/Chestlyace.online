@@ -68,8 +68,10 @@ pnpm install --frozen-lockfile
 log "Migrating the database"
 node --env-file=.env.production.local node_modules/drizzle-kit/bin.cjs migrate
 
+# On a 2 GB machine Node stops itself at about 950 MB, and the build's type check needs
+# more. The swap file (docs/hosting.md §3) covers what the memory cannot.
 log "Building"
-pnpm build
+NODE_OPTIONS=--max-old-space-size=2048 pnpm build
 
 log "Switching to $(basename "$RELEASE")"
 point_current_at "$RELEASE"
