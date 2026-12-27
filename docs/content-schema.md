@@ -587,6 +587,8 @@ community_events
 
 screens[]   { url, width, height, alt, altFr?,
               focusX, focusY,                 -- 0 to 1, default 0.5
+              focusSize?,                     -- 0.1 to 0.6 of the picture's height, how much
+                                              --   the brackets frame; absent = 0.26
               tag?, tagFr?,                   -- ≤ 40, 'Day 1'
               heading?, headingFr?,           -- ≤ 80
               line?, lineFr?,                 -- ≤ 240

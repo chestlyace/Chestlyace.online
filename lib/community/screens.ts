@@ -20,7 +20,8 @@ import type { Video } from "./video";
 /** The event's own name and facts, on whichever screen opens it. */
 export type Opening = { title: string; facts: string };
 
-type Picture = PublicPicture & Pick<PublicScreen, "focusX" | "focusY">;
+type Picture = PublicPicture &
+  Pick<PublicScreen, "focusX" | "focusY" | "focusSize">;
 
 export type EventScreen = {
   /** For a screen without a heading of its own. */
@@ -114,11 +115,11 @@ export function eventPage(
 
   pictures.forEach((screen, index) => {
     const { tag, heading, line, quote, quoteSource: source } = screen;
-    const { url, width, height, alt, focusX, focusY } = screen;
+    const { url, width, height, alt, focusX, focusY, focusSize } = screen;
     const shared = {
       label: format(say.photo, { n: index + 1, total }),
       opening: index === 0 ? opening : null,
-      picture: { url, width, height, alt, focusX, focusY },
+      picture: { url, width, height, alt, focusX, focusY, focusSize },
       tag,
     };
     screens.push(

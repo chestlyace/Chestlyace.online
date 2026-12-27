@@ -25,6 +25,7 @@ import {
   listCommunitySocials,
   listPublishedCommunityEvents,
 } from "./data";
+import { toPublicEvent, type CommunityEventRow } from "./public";
 import { getCommunityPreview } from "./preview";
 
 const SECRET = "a-long-enough-secret-for-testing-0123456789";
@@ -154,6 +155,8 @@ describe("saving an event", () => {
       { startDate: "2027-13-45" },
       { screens: many(31) },
       { screens: [pic("a", { focusX: 1.1 })] },
+      { screens: [pic("a", { focusSize: 0.09 })] },
+      { screens: [pic("a", { focusSize: 0.61 })] },
       { screens: [pic("a", { wall: "huge" })] },
       { screens: [pic("a", { secret: 1 })] },
       { screens: [pic("a", { url: "javascript:alert(1)" })] },
@@ -182,6 +185,21 @@ describe("saving an event", () => {
       { focusX: 0.5, focusY: 0.5 },
       { focusX: 0, focusY: 1, wall: "close" },
     ]);
+  });
+
+  it("keeps how much to frame, and stores nothing when it was never set", async () => {
+    const row = await add({
+      ...draft,
+      screens: [pic("a"), pic("b", { focusSize: 0.4 })],
+    });
+    const screens = row.screens as object[];
+    expect(screens[0]).not.toHaveProperty("focusSize");
+    expect(screens[1]).toMatchObject({ focusSize: 0.4 });
+    expect(
+      toPublicEvent(row as CommunityEventRow, "en", null).screens.map(
+        (s) => s.focusSize,
+      ),
+    ).toEqual([null, 0.4]);
   });
 
   it("says when an address is taken, and reorders and deletes", async () => {

@@ -24,6 +24,7 @@ export type PublicPicture = {
 export type PublicScreen = PublicPicture & {
   focusX: number;
   focusY: number;
+  focusSize: number | null;
   tag: string | null;
   heading: string | null;
   line: string | null;
@@ -137,6 +138,7 @@ export function toPublicEvent(
       ...picture(screen),
       focusX: screen.focusX,
       focusY: screen.focusY,
+      focusSize: screen.focusSize ?? null,
       tag: screen.tag ?? null,
       heading: screen.heading ?? null,
       line: screen.line ?? null,

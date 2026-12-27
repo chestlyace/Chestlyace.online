@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { getMessages } from "@/content/messages";
 import { openRadius, shutterHole } from "./blades";
-import { focusInBox, focusPosition } from "./focus";
+import { displaySize } from "@/components/community/event/parts";
+import { focusInBox, focusPosition, framePixels } from "./focus";
 import { isSlow, screenImage } from "./frames";
 import type { PublicCommunityEvent, PublicScreen } from "./public";
 import { eventPage, initials, nextEvent } from "./screens";
@@ -13,6 +14,7 @@ const picture = (over: Partial<PublicScreen> = {}): PublicScreen => ({
   alt: "People around a table",
   focusX: 0.9,
   focusY: 0.5,
+  focusSize: null,
   tag: null,
   heading: null,
   line: null,
@@ -180,6 +182,38 @@ describe("a picture on a screen (design.md §13.82)", () => {
     // In the middle of a tall box, away from the edges.
     expect(focusInBox(picture({ focusX: 0.5 }), 0.5).x).toBeCloseTo(0.5);
     expect(focusPosition(picture({ focusX: 0.5 }), 0.5)).toBe("50% 50%");
+  });
+
+  it("sizes the brackets for the picture, 56px to what is seen", () => {
+    const phone = { width: 390, height: 600 };
+    expect(framePixels(0.4, 600, phone)).toBe(240);
+    expect(framePixels(null, 600, phone)).toBe(156);
+    expect(framePixels(undefined, 600, phone)).toBe(156);
+    expect(framePixels(0.1, 300, phone)).toBe(56);
+    expect(framePixels(0.6, 900, phone)).toBe(312);
+    expect(framePixels(0.4, 2160, { width: 1440, height: 700 })).toBe(630);
+  });
+
+  it("gives photo and quote screens their picture's size", () => {
+    const { screens } = page({
+      screens: [
+        picture({ focusSize: 0.4 }),
+        picture({ focusSize: 0.2, quote: "Hello" }),
+      ],
+    });
+    expect(screens).toMatchObject([
+      { kind: "photo", picture: { focusSize: 0.4 } },
+      { kind: "quote", picture: { focusSize: 0.2 } },
+    ]);
+  });
+
+  it("sets a heading smaller from 33 letters, or for a long word", () => {
+    const size = { across: 10, high: 20, most: 100 };
+    const pixels = (text: string) =>
+      Number(/(\d+)px\)\)$/.exec(displaySize(text, size))?.[1]);
+    expect(pixels("word ".repeat(6) + "ab")).toBe(100);
+    expect(pixels("word ".repeat(6) + "abc")).toBe(75);
+    expect(pixels("a".repeat(30))).toBeLessThan(75);
   });
 
   it("asks for nothing over 1100 on a slow connection", () => {

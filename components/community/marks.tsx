@@ -45,7 +45,8 @@ export function FocusBrackets({
   /** 0 to 1 across and down the box they are placed in. */
   x: number;
   y: number;
-  size?: number;
+  /** In pixels, or a share of the box's height: "26%". */
+  size?: number | `${number}%`;
   /** On its way out (`.focus-lock`). */
   leaving?: boolean;
   className?: string;
@@ -55,12 +56,22 @@ export function FocusBrackets({
       aria-hidden="true"
       data-leaving={leaving || undefined}
       className={cn("pointer-events-none absolute", className)}
-      style={{
-        left: `calc(${x * 100}% - ${size / 2}px)`,
-        top: `calc(${y * 100}% - ${size / 2}px)`,
-        width: size,
-        height: size,
-      }}
+      style={
+        typeof size === "number"
+          ? {
+              left: `calc(${x * 100}% - ${size / 2}px)`,
+              top: `calc(${y * 100}% - ${size / 2}px)`,
+              width: size,
+              height: size,
+            }
+          : {
+              left: `${x * 100}%`,
+              top: `${y * 100}%`,
+              height: size,
+              aspectRatio: 1,
+              translate: "-50% -50%",
+            }
+      }
     >
       <span
         className="absolute -inset-px text-[#04200f]/60"

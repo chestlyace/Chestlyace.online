@@ -9,6 +9,7 @@ const screen = (more: Partial<PublicScreen> = {}): PublicScreen => ({
   alt: "",
   focusX: 0.5,
   focusY: 0,
+  focusSize: null,
   tag: null,
   heading: null,
   line: null,

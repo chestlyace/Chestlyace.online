@@ -31,7 +31,7 @@ export function displaySize(
 ): string {
   const longest = Math.max(...text.split(/\s+/).map((word) => word.length));
   const scale = Math.min(
-    text.length <= 24 ? 1 : text.length <= 48 ? 0.75 : 0.55,
+    text.length <= 32 ? 1 : text.length <= 48 ? 0.75 : 0.55,
     // A capital of Bebas is about 0.4em wide; 88% of the width is for the words.
     88 / (longest * 0.42 * across),
   );

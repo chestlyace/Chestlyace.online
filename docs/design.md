@@ -3838,7 +3838,14 @@ optional tag (`sun` chip, "Day 1"), an optional heading (Bebas,
 picture on top (left half from 760px) and the quote in Bebas with its source under it.
 
 - **Focus point.** The picture covers its area and the point stays in view on every
-  screen. The brackets lock onto it once, with thirds lines fading in and out (1.9s).
+  screen. The brackets lock onto it once, with thirds lines fading in and out (1.9s) on
+  photo screens.
+- **Brackets that frame the subject** (owner, 2026-12-27), on photo and quote screens. Each
+  picture says how much of its height they frame, 0.1 to 0.6, or 0.26 when it was never
+  set. Their size is that share × the height at which the whole picture is drawn, at least
+  56px, at most 80% of the picture's visible width and 90% of its visible height.
+- **Long headings** are set smaller from 33 letters (owner, 2026-12-27), or sooner when
+  their longest word needs it to fit.
 - **Phones.** The picture keeps its full height and can be panned sideways. It drifts to
   the focus point over 2.4s and stops at the first touch. The first two pictures that can
   be panned show a "Look around" hint for 2.6s.
@@ -3935,6 +3942,12 @@ place it, or drag it. **Keyboard:** the picture is focusable, arrow keys move th
 ("62% across, 40% down"). On a phone a tap opens the picture at full width first, with
 **Done** and **Reset**, so a thumb can be exact. Two small previews show the phone and
 laptop crops.
+
+**How much to frame** (owner, 2026-12-27), for the pictures of an event: a slider under the
+picture, from 10% to 60% of its height (26% until it is set). The brackets resize while it
+moves. It is 44px high for a thumb, the arrow keys move it by 1%, and its value is announced
+("40% of the picture's height"). On a phone it is in the full-width view, and **Reset**
+returns both the point and the size.
 
 The opening photo (§14.32) uses the same control with **several points**: tap adds one,
 tapping one selects it, Delete removes it, 40 at most.

@@ -1,13 +1,20 @@
 "use client";
 
 import { Plus, ScanFace, Trash2 } from "lucide-react";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import { FocusBrackets } from "@/components/community/marks";
 import { Button } from "@/components/shared/Button";
 import type { FocusedPicture } from "@/lib/admin/communityForm";
 import { COMMUNITY_LIMITS } from "@/lib/admin/schemas";
 import { resizedUrl } from "@/lib/cloudinary";
 import {
+  FOCUS_SIZE,
   clampShare,
   focusPosition,
   movedByKey,
@@ -53,12 +60,50 @@ function Uncropped({ picture }: { picture: FocusedPicture }) {
   );
 }
 
+/** The brackets as a share of the picture's height, where that can be set. */
+const bracketShare = (size: number | undefined) =>
+  `${(size ?? FOCUS_SIZE.usual) * 100}%` as const;
+
+/** "How much to frame": the brackets follow while it moves. */
+function FrameSlider({
+  value = FOCUS_SIZE.usual,
+  onSize,
+  name,
+}: {
+  value?: number;
+  onSize: (size: number) => void;
+  name: string;
+}) {
+  const id = useId();
+  const percent = Math.round(value * 100);
+  return (
+    <div className="w-full max-w-md">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
+        How much to frame<span className="sr-only"> in {name}</span>
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={FOCUS_SIZE.min * 100}
+        max={FOCUS_SIZE.max * 100}
+        step={1}
+        value={percent}
+        aria-valuetext={`${percent}% of the picture's height`}
+        onChange={(event) => onSize(Number(event.target.value) / 100)}
+        className="block h-11 w-full cursor-pointer accent-primary"
+      />
+    </div>
+  );
+}
+
 function OnePoint({
   picture,
+  size,
   onPoint,
   label,
 }: {
   picture: FocusedPicture;
+  size?: `${number}%`;
   onPoint: (point: Point) => void;
   label: string;
 }) {
@@ -94,7 +139,7 @@ function OnePoint({
       className="relative w-fit max-w-full cursor-crosshair touch-none overflow-hidden rounded-sm bg-surface"
     >
       <Uncropped picture={picture} />
-      <FocusBrackets {...point} />
+      <FocusBrackets {...point} size={size} />
     </div>
   );
 }
@@ -124,11 +169,16 @@ function Crops({ picture }: { picture: FocusedPicture }) {
 export function FocusControl({
   picture,
   onPoint,
+  onSize,
+  onReset = () => onPoint(CENTRE),
   name,
   crops = true,
 }: {
-  picture: FocusedPicture;
+  picture: FocusedPicture & { focusSize?: number };
   onPoint: (point: Point) => void;
+  /** Where the brackets' size can be set too. */
+  onSize?: (size: number) => void;
+  onReset?: () => void;
   /** Whose focus point: "picture 3". */
   name: string;
   crops?: boolean;
@@ -136,10 +186,20 @@ export function FocusControl({
   const touch = useTouchLayout();
   const [open, setOpen] = useState(false);
   const label = `Focus point of ${name}`;
+  const size = onSize && bracketShare(picture.focusSize);
+  const slider = onSize && (
+    <FrameSlider value={picture.focusSize} onSize={onSize} name={name} />
+  );
   if (!touch)
     return (
       <div className="grid gap-3">
-        <OnePoint picture={picture} onPoint={onPoint} label={label} />
+        <OnePoint
+          picture={picture}
+          size={size}
+          onPoint={onPoint}
+          label={label}
+        />
+        {slider}
         <p className="text-sm text-muted">
           Tap where the camera should focus, or use the arrow keys. That spot
           stays in view on every screen.
@@ -158,7 +218,11 @@ export function FocusControl({
         <span className="block [&_img]:max-h-56">
           <Uncropped picture={picture} />
         </span>
-        <FocusBrackets x={picture.focusX} y={picture.focusY} size={36} />
+        <FocusBrackets
+          x={picture.focusX}
+          y={picture.focusY}
+          size={size ?? 36}
+        />
         <span className="absolute right-2 bottom-2 inline-flex h-8 items-center gap-1.5 rounded-full bg-black/70 px-3 text-sm font-medium text-white">
           <ScanFace className="size-4" aria-hidden="true" />
           Focus
@@ -171,15 +235,17 @@ export function FocusControl({
         >
           <div className="grid gap-4">
             <div className="-mx-6 flex justify-center">
-              <OnePoint picture={picture} onPoint={onPoint} label={label} />
+              <OnePoint
+                picture={picture}
+                size={size}
+                onPoint={onPoint}
+                label={label}
+              />
             </div>
+            {slider}
             {crops && <Crops picture={picture} />}
             <div className="flex justify-end gap-3">
-              <Button
-                variant="ghost"
-                magnetic={false}
-                onClick={() => onPoint(CENTRE)}
-              >
+              <Button variant="ghost" magnetic={false} onClick={onReset}>
                 Reset
               </Button>
               <Button magnetic={false} onClick={() => setOpen(false)}>
