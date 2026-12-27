@@ -50,3 +50,24 @@ export function movedByKey(
     y: clampShare(point.y + by[key][1]),
   };
 }
+
+/**
+ * Where the focus point is in a box its picture covers, 0 to 1 each way, when the picture
+ * is placed by `focusPosition`. Ratios are width over height.
+ */
+export function focusInBox(
+  picture: { width: number; height: number; focusX: number; focusY: number },
+  boxRatio: number,
+): Point {
+  const [x, y] = focusPosition(picture, boxRatio)
+    .split(" ")
+    .map((part) => parseFloat(part) / 100);
+  const ratio = picture.width / picture.height;
+  // How many boxes long the picture is, each way.
+  const wide = Math.max(1, ratio / boxRatio);
+  const high = Math.max(1, boxRatio / ratio);
+  return {
+    x: picture.focusX * wide - x * (wide - 1),
+    y: picture.focusY * high - y * (high - 1),
+  };
+}

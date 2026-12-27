@@ -167,6 +167,8 @@ describe("messages", () => {
   const SAME = new Set([
     "community.inside.photos",
     "community.inside.photo",
+    "community.event.back",
+    "community.event.frameBare",
     "community.invite.whatsapp",
     "language.names.en",
     "language.names.fr",

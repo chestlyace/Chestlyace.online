@@ -3812,7 +3812,7 @@ is lifted. If the page is not ready it stays closed, with the brand loader (§13
 400ms, and it always opens within 800ms of the page arriving.
 
 It plays only when stepping in from a badge. A direct visit, Next badge, Back and reduced
-motion change page plainly.
+motion change page plainly. A page that has not come after 10s opens it anyway.
 
 ### 13.82 Photo screen and focus point
 
@@ -3876,7 +3876,8 @@ Reduced motion: every word lit.
 and an 84px play button, then "The video" (or the event's title when it opens the event)
 and the optional line. **Nothing loads from YouTube or Vimeo before the tap.** Then the
 player opens in place from `youtube-nocookie.com`, or `player.vimeo.com` with `dnt=1`,
-and takes focus. The button is named "Play the video, from YouTube".
+and takes focus. The button is named "Play the video, from YouTube". On a phone on its
+side (up to 480px high) the words stand beside the frame.
 
 **Person.** One screen each, last. A light flickers on over a badge that sways to rest
 (0.9s and 1.8s), holding their picture, or their initials on the pattern. Beside it: the

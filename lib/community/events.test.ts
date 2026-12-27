@@ -40,6 +40,10 @@ vi.mock("next/headers", () => ({
         : undefined,
   }),
 }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({}),
+}));
 vi.mock("next/cache", () => ({
   revalidateTag: (...args: unknown[]) => revalidate(...args),
   unstable_cache: (
@@ -281,7 +285,8 @@ describe("a person I met", () => {
   });
 
   it("is on no page until the owner says they agreed", async () => {
-    const { default: Home } = await import("@/app/sites/community/[lang]/page");
+    const { default: Home } =
+      await import("@/app/sites/community/[lang]/(home)/page");
     const { default: Event } =
       await import("@/app/sites/community/[lang]/events/[slug]/page");
     /** The home and the event's page in both languages, with all they send. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EventBadge } from "@/components/community/EventBadge";
@@ -21,7 +22,10 @@ import {
 } from "@/lib/admin/communityForm";
 import type { AdminRow } from "@/lib/admin/config";
 import { BADGE_SETS } from "@/lib/community/badge";
+import { eventPath } from "@/lib/community/paths";
 import { storyScreens } from "@/lib/community/story";
+import { localizedPath } from "@/lib/i18n";
+import { siteUrl } from "@/lib/sites";
 import { cn } from "@/lib/cn";
 import { SaveBar } from "../SaveBar";
 import { Switch } from "../Switch";
@@ -500,6 +504,23 @@ export function EventEditor({
             onCancel={cancel}
             note={note}
             blocked={uploads.total > 0}
+            idle={
+              row?.isPublished === true && (
+                <a
+                  href={siteUrl(
+                    "community",
+                    localizedPath(eventPath(String(row.slug)), lang),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-inline inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-medium"
+                >
+                  See it on the site
+                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )
+            }
           >
             <Button
               variant="secondary"

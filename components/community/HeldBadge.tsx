@@ -17,10 +17,12 @@ import { atRest } from "@/lib/community/pendulum";
 import { CARD_RATIO } from "@/lib/community/rack";
 import { eventPath } from "@/lib/community/paths";
 import type { RackBadge } from "@/lib/community/rackBadge";
+import { localizeHref } from "@/lib/i18n";
 import { NEW_TAB } from "@/lib/i18n/ui";
 import { cn } from "@/lib/cn";
 import { EventBadge, Slot, Strap } from "./EventBadge";
 import { weave } from "./marks";
+import { useShutter } from "./Shutter";
 import { startSwinging, type Swinging } from "./swinging";
 
 // A badge picked up from the rack (design.md §13.80): it flies to the middle, turns over
@@ -78,6 +80,7 @@ export function HeldBadge({
   onStepIn: () => void;
 }) {
   const lang = useLang();
+  const enter = useShutter();
   const dialog = useRef<HTMLDialogElement>(null);
   const flight = useRef<HTMLDivElement>(null);
   const hang = useRef<HTMLDivElement>(null);
@@ -229,7 +232,13 @@ export function HeldBadge({
         </button>
         <Link
           href={eventPath(entry.slug)}
-          onClick={onStepIn}
+          onClick={(event) => {
+            // A new tab leaves this page as it is.
+            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+            onStepIn();
+            if (enter(localizeHref(eventPath(entry.slug), lang)))
+              event.preventDefault();
+          }}
           className="pill bg-sun text-ink"
         >
           {words[entry.opens]}

@@ -608,14 +608,25 @@ Use the [contact form]({contact}) on my main site.
       subject: "An invitation: {event}",
       whatsapp: "WhatsApp",
     },
-    /** The plain event page, until step 14b.4 brings its screens. */
+    /** The event's page (design.md §14.30). */
     event: {
-      back: "All badges",
+      back: "Badges",
+      sheet: "Contact sheet. Photo {n} of {total}",
+      sheetTitle: "Contact sheet",
+      photo: "Photo {n} of {total}",
+      /** A frame of the contact sheet, with what the picture shows. */
+      frame: "Photo {n}: {text}",
+      frameBare: "Photo {n}",
+      lookAround: "Look around",
       video: "The video",
-      watch: "Watch on {service}",
-      story: "The story",
-      people: "People I met here",
+      play: "Play the video, from {service}",
+      story: "The story, {n} of {total}",
+      met: "Someone I met here",
       sayHello: "Say hello",
+      end: "The end",
+      next: "Next badge",
+      go: "Go there",
+      backToBadges: "Back to the badges",
     },
   },
 

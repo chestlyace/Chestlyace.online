@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PlainEvent } from "@/components/community/PlainEvent";
+import { EventScreens } from "@/components/community/event/EventScreens";
 import { getMessages } from "@/content/messages";
 import { getCachedCommunityEvents } from "@/lib/community/cache";
 import { fullDate } from "@/lib/community/dates";
 import { eventPath } from "@/lib/community/paths";
+import { eventPage, nextEvent } from "@/lib/community/screens";
 import { isLang } from "@/lib/i18n";
 import { PERSON_NAME, pageMetadata } from "@/lib/seo";
 
@@ -16,7 +17,7 @@ async function find({ params }: Props) {
   if (!isLang(lang)) return null;
   const events = await getCachedCommunityEvents(lang);
   const event = events.find((one) => one.slug === slug);
-  return event ? { lang, event } : null;
+  return event ? { lang, event, next: nextEvent(events, slug) } : null;
 }
 
 export async function generateStaticParams() {
@@ -40,5 +41,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Page(props: Props) {
   const found = await find(props);
   if (!found) notFound();
-  return <PlainEvent event={found.event} lang={found.lang} />;
+  const { event, lang, next } = found;
+  const words = getMessages(lang).community;
+  return (
+    <div className="fixed inset-0">
+      <EventScreens
+        // The next badge is a new event from its first screen.
+        key={event.slug}
+        page={eventPage(event, lang, words, next)}
+        words={words.event}
+      />
+    </div>
+  );
 }

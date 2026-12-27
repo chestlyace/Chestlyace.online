@@ -86,18 +86,30 @@ export function pointInView(
     : null;
 }
 
+function cutImage(
+  picture: Focused & { url: string },
+  ratio: number,
+  share: number,
+  width: number,
+): { src: string; position: string } {
+  const cut = cropUrl(picture.url, cropBox(picture, ratio, { share }), width);
+  return cut
+    ? { src: cut, position: "50% 50%" }
+    : {
+        src: resizedUrl(picture.url, width),
+        position: focusPosition(picture, ratio),
+      };
+}
+
+/** A frame of the contact sheet: 3:2, around the focus point (design.md §13.83). */
+export const frameImage = (picture: Focused & { url: string }, width: number) =>
+  cutImage(picture, 3 / 2, 1, width);
+
 /** A square of the wall: 35% of the picture's height, or 90%. */
 export function tileImage(
   picture: Focused & { url: string },
   size: "close" | "wide",
   width: number,
 ): { src: string; position: string } {
-  const box = cropBox(picture, 1, { share: size === "close" ? 0.35 : 0.9 });
-  const cut = cropUrl(picture.url, box, width);
-  return cut
-    ? { src: cut, position: "50% 50%" }
-    : {
-        src: resizedUrl(picture.url, width),
-        position: focusPosition(picture, 1),
-      };
+  return cutImage(picture, 1, size === "close" ? 0.35 : 0.9, width);
 }
