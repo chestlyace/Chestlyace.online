@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { focusInBox, focusPosition } from "@/lib/community/focus";
+import { focusInBox, focusPosition, framePixels } from "@/lib/community/focus";
 import { PHOTO_SHARE, screenImage } from "@/lib/community/frames";
 import type { EventScreen, EventPage } from "@/lib/community/screens";
 import { placeholderUrl } from "@/lib/cloudinary";
@@ -40,7 +40,6 @@ function Picture({
   picture,
   share,
   half = false,
-  brackets,
   state,
   className,
 }: {
@@ -48,7 +47,6 @@ function Picture({
   /** Its share of the page's height, and whether it takes the left half from 760px. */
   share: number;
   half?: boolean;
-  brackets: boolean;
   state: PictureState;
   className: string;
 }) {
@@ -141,7 +139,7 @@ function Picture({
       )}
     >
       <div
-        className="relative h-full min-w-full shrink-0 bg-green bg-cover"
+        className="relative h-full min-w-full shrink-0 overflow-hidden bg-green bg-cover"
         style={{
           aspectRatio: ratio,
           backgroundImage: blur ? `url("${blur}")` : undefined,
@@ -172,11 +170,11 @@ function Picture({
             />
           </noscript>
         )}
-        {brackets && seen && loaded && !still && at && view && (
+        {seen && loaded && !still && at && area && (
           <FocusBrackets
             x={at.x}
             y={at.y}
-            size={Math.round(Math.min(96, Math.max(56, view.width * 0.08)))}
+            size={framePixels(picture.focusSize, wide / ratio, area)}
             className="event-lock"
           />
         )}
@@ -200,7 +198,6 @@ export function PhotoScreen({
       <Picture
         picture={screen.picture}
         share={PHOTO_SHARE}
-        brackets
         state={state}
         className="absolute inset-x-0 top-0 bottom-[17%]"
       />
@@ -253,7 +250,6 @@ export function QuoteScreen({
         picture={screen.picture}
         share={0.44}
         half
-        brackets={false}
         state={state}
         className="h-[44cqh] shrink-0 min-[760px]:sticky min-[760px]:top-0 min-[760px]:h-[100cqh] min-[760px]:w-1/2"
       />

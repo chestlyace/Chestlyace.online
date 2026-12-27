@@ -1,3 +1,4 @@
+import { FOCUS_SIZE } from "@/lib/community/focus";
 import { z } from "zod";
 import { parseVideoUrl } from "@/lib/community/video";
 import {
@@ -778,6 +779,7 @@ const share = z
   .min(0, "The focus point is a number from 0 to 1.")
   .max(1, "The focus point is a number from 0 to 1.");
 
+const FRAME = "How much to frame is a number from 0.1 to 0.6.";
 const focus = { focusX: share.default(0.5), focusY: share.default(0.5) };
 
 const pictureSize = {
@@ -797,6 +799,11 @@ const communityPicture = z
 const communityScreen = communityPicture
   .extend({
     ...focus,
+    focusSize: z
+      .number({ error: FRAME })
+      .min(FOCUS_SIZE.min, FRAME)
+      .max(FOCUS_SIZE.max, FRAME)
+      .optional(),
     tag: itemText("tag", 40),
     tagFr: itemText("French tag", 40),
     heading: itemText("heading", 80),

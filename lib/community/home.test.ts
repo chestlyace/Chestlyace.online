@@ -27,6 +27,7 @@ const screen = (over: Partial<PublicScreen> = {}): PublicScreen => ({
   alt: "",
   focusX: 0.5,
   focusY: 0.5,
+  focusSize: null,
   tag: null,
   heading: null,
   line: null,

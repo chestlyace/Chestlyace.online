@@ -25,7 +25,7 @@ before the phase starts.
 | 11 | Languages (English and French) | 11a design done (PR #110); 11b.1 done (PR #112); 11b.2 done (PR #114); 11b.3 done (PR #116); 11b.4 done (PR #118); 11b.5 done (PR #120); 11b.6 done (PR #124) | Decided 2026-10-10 (D89) |
 | 12 | Loading states and not-found pages | 12a design done (PR #122); 12b.1 done (PR #126); 12b.2 done (PR #128); 12b.3 done (PR #130); 12b.4 done (PR #132) | Decided 2026-10-11 (D91) |
 | 13 | MCP server | 13a design done (PR #122); 13b.1 done (PR #134); 13b.2 done (PR #136); 13b.3 done (PR #138); 13b.4 done (PR #140); 13b.5 done (PR #166); 13b.6 done (PR #167); the draft-sharing tools followed as S.4 (D93, PR #169) | Decided 2026-10-11 (D92) |
-| 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 done (PR #216); 14c.1 in review; 14c.2 not started | Decided 2026-12-26 (D98) |
+| 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 done (PR #216); 14c.1 done (PR #221); 14c.2 in review | Decided 2026-12-26 (D98) |
 
 The main site ships first (Phases 1–8). The blog and creatives site follow on
 the same foundation.
@@ -440,8 +440,8 @@ one issue and one pull request per step, each started after the one before it is
 
 | Step | Covers | Status |
 |---|---|---|
-| 14c.1 The home page | Badges that swing in, the title and intro on one line, the camera's looser rule and larger brackets, a sharp badge in the hand, a fuller wall, the photo that follows the mouse | In review (issue #220) |
-| 14c.2 The photo screens | Brackets sized for each picture, a slider for that size in the admin and in the agent tools, larger long headings | Not started |
+| 14c.1 The home page | Badges that swing in, the title and intro on one line, the camera's looser rule and larger brackets, a sharp badge in the hand, a fuller wall, the photo that follows the mouse | Done (PR #221) |
+| 14c.2 The photo screens | Brackets sized for each picture, a slider for that size in the admin and in the agent tools, larger long headings | In review (issue #222) |
 
 **Every step:** no real event, name or photo in the code, seeds, tests or docs. The owner
 adds them in the admin.

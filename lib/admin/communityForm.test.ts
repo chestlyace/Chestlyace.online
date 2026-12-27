@@ -56,6 +56,7 @@ const row: AdminRow = {
       ...size("one"),
       focusX: 0.2,
       focusY: 0.7,
+      focusSize: 0.4,
       alt: "A room",
       altFr: "Une salle",
       quote: "Hello",

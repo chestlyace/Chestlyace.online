@@ -2,6 +2,24 @@
 
 export type Point = { x: number; y: number };
 
+/** How much of a picture's height the brackets frame; `usual` when it was never set. */
+export const FOCUS_SIZE = { min: 0.1, max: 0.6, usual: 0.26 } as const;
+
+/** The brackets' size in pixels, for a picture drawn `height` high in the area it is seen in. */
+export const framePixels = (
+  focusSize: number | null | undefined,
+  height: number,
+  seen: { width: number; height: number },
+): number =>
+  Math.round(
+    Math.min(
+      seen.width * 0.8,
+      // A tall picture on a wide screen is drawn much higher than the screen.
+      seen.height * 0.9,
+      Math.max(56, (focusSize ?? FOCUS_SIZE.usual) * height),
+    ),
+  );
+
 export const clampShare = (value: number) =>
   Math.min(1, Math.max(0, Math.round(value * 1000) / 1000));
 

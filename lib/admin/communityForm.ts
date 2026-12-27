@@ -32,10 +32,11 @@ export type ScreenText = (typeof SCREEN_TEXTS)[number];
 type French<T extends string> = `${T}Fr`;
 
 /** `key` names a row of a list while it is edited; it is never sent. */
-export type ScreenForm = FocusedPicture & { key: string } & Record<
-    "alt" | ScreenText,
-    string
-  > &
+export type ScreenForm = FocusedPicture & {
+  key: string;
+  /** Absent until it is set. */
+  focusSize?: number;
+} & Record<"alt" | ScreenText, string> &
   Record<French<"alt" | ScreenText>, string> & {
     isQuote: boolean;
     wall: "" | "close" | "wide";
@@ -136,6 +137,9 @@ export function newScreen(size: Size, from: object = {}): ScreenForm {
     ...size,
     focusX: share(given.focusX),
     focusY: share(given.focusY),
+    ...(typeof given.focusSize === "number"
+      ? { focusSize: given.focusSize }
+      : {}),
     ...(texts as Record<"alt" | ScreenText, string> &
       Record<French<"alt" | ScreenText>, string>),
     isQuote: texts.quote !== "",
@@ -240,6 +244,7 @@ const screenBody = (screen: ScreenForm): Body => ({
   height: screen.height,
   focusX: screen.focusX,
   focusY: screen.focusY,
+  ...(screen.focusSize === undefined ? {} : { focusSize: screen.focusSize }),
   alt: screen.alt.trim(),
   ...written(screen, [
     "altFr",

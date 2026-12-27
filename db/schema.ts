@@ -639,6 +639,8 @@ export type FocusPoint = { focusX: number; focusY: number };
 
 export type CommunityScreen = CommunityPicture &
   FocusPoint & {
+    /** How much of the picture's height the brackets frame, 0.1 to 0.6; absent: 0.26. */
+    focusSize?: number;
     tag?: string;
     tagFr?: string;
     heading?: string;

@@ -173,7 +173,15 @@ function Photo({
     />
   );
   // Whatever is wrong with the file itself has no field of its own.
-  const other = ["url", "width", "height", "focusX", "focusY", "wall"]
+  const other = [
+    "url",
+    "width",
+    "height",
+    "focusX",
+    "focusY",
+    "focusSize",
+    "wall",
+  ]
     .map((field) => errors[at(field)])
     .find(Boolean);
 
@@ -238,6 +246,15 @@ function Photo({
           picture={screen}
           name={name}
           onPoint={({ x, y }) => onChange({ ...screen, focusX: x, focusY: y })}
+          onSize={(focusSize) => onChange({ ...screen, focusSize })}
+          onReset={() =>
+            onChange({
+              ...screen,
+              focusX: 0.5,
+              focusY: 0.5,
+              focusSize: undefined,
+            })
+          }
         />
         {text("alt", "Description", 200, {
           helper:
