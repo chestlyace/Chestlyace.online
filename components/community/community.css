@@ -17,6 +17,11 @@
   outline-offset: 3px;
 }
 
+/* A title that takes the focus on arrival is not something to press. */
+[data-site="community"] h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 /* Nothing on this site is smaller than 13px, and the mono label font isn't loaded. */
 [data-site="community"] .type-label {
   font-family: inherit;
@@ -449,4 +454,42 @@
 .shutter:popover-open {
   display: grid;
   place-items: center;
+}
+
+/* ---- Not found and error (§14.29) ---- */
+/* The badge beside the words: on a wide screen, and on a phone on its side. */
+@media (min-width: 760px), (min-width: 560px) and (max-height: 480px) {
+  .badge-page {
+    grid-template-columns: auto 1fr;
+    gap: clamp(32px, 6vw, 80px);
+    min-height: min(720px, 100svh);
+    padding-inline: 8vw;
+  }
+
+  .badge-words {
+    padding-top: 96px;
+  }
+}
+
+/* The blank badge swings in, once. */
+@media (prefers-reduced-motion: no-preference) {
+  .badge-arrives {
+    transform-origin: 50% 0;
+    animation: badge-arrives 1400ms ease-out;
+  }
+}
+
+@keyframes badge-arrives {
+  from {
+    rotate: 9deg;
+  }
+  30% {
+    rotate: -5deg;
+  }
+  60% {
+    rotate: 2deg;
+  }
+  82% {
+    rotate: -0.8deg;
+  }
 }

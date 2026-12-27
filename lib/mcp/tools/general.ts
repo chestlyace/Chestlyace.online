@@ -32,6 +32,7 @@ const whoami = defineTool({
           main: siteUrl("main", "/"),
           blog: siteUrl("blog", "/"),
           creatives: siteUrl("creatives", "/"),
+          community: siteUrl("community", "/"),
           admin: siteUrl("admin", "/"),
         },
       },
@@ -43,7 +44,7 @@ const listResources = defineTool({
   name: "list_resources",
   title: "List what can be edited",
   description:
-    "Every kind of content the admin edits (projects, skills, experience, services, FAQ, socials, certifications, volunteering, design pieces, photo events, creative services and FAQ, profile, the settings): what it is, whether it has a published switch, which fields have a French version, and its fields as a JSON Schema. Tools for each are named `<name>_list`, `<name>_get`, `<name>_create`, `<name>_update`, `<name>_delete`, `<name>_reorder`.",
+    "Every kind of content the admin edits (projects, skills, experience, services, FAQ, socials, certifications, volunteering, design pieces, photo events, creative services and FAQ, Community events, profile, the settings): what it is, whether it has a published switch, which fields have a French version, and its fields as a JSON Schema. Tools for each are named `<name>_list`, `<name>_get`, `<name>_create`, `<name>_update`, `<name>_delete`, `<name>_reorder`.",
   scope: "read",
   write: false,
   input: {},

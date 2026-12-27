@@ -1,5 +1,5 @@
 import type { TranslateBody } from "@/lib/translate/client";
-import type { Translated } from "@/lib/translate/request";
+import type { ListName, Translated } from "@/lib/translate/request";
 import {
   TRANSLATABLE,
   TRANSLATION_LIMITS,
@@ -23,8 +23,8 @@ export type Line = {
   french: Text;
   at:
     | { field: string }
-    | { picture: string; part: "alt" | "caption" }
-    | { credit: number };
+    /** A part of an item of one of the entry's lists: a picture's description. */
+    | { list: ListName; item: string; part: string };
 };
 
 // A picture is known by its address: pictures move and go while the model writes.
@@ -71,7 +71,7 @@ export const pictureLines = (
       key: pictureKey(picture.url, "alt"),
       english: picture.alt,
       french: picture.altFr ?? "",
-      at: { picture: picture.url, part: "alt" },
+      at: { list: "images", item: picture.url, part: "alt" },
     },
     ...(captions
       ? [
@@ -79,7 +79,7 @@ export const pictureLines = (
             key: pictureKey(picture.url, "caption"),
             english: picture.caption ?? "",
             french: picture.captionFr ?? "",
-            at: { picture: picture.url, part: "caption" as const },
+            at: { list: "images" as const, item: picture.url, part: "caption" },
           },
         ]
       : []),
@@ -90,7 +90,7 @@ export const creditLines = (credits: readonly Credit[]): Line[] =>
     key: creditKey(index),
     english: credit.role,
     french: credit.roleFr ?? "",
-    at: { credit: index },
+    at: { list: "credits", item: String(index), part: "role" },
   }));
 
 /** What Translate from English fills: the lines with English and no French. */
@@ -143,9 +143,10 @@ export function pressOf(
   const kinds = kindsOf(resource);
   const fields: Record<string, Text> = {};
   const context: Record<string, Text> = {};
-  const pictures: string[] = [];
-  const images: { alt?: string; caption?: string }[] = [];
-  const credits: { role: string }[] = [];
+  // Only the items something is asked of are sent; the answer keeps their order.
+  const lists: Partial<
+    Record<ListName, { item: string; parts: Record<string, string> }[]>
+  > = {};
   const from: ((answer: Translated) => [string, Text | undefined])[] = [];
 
   for (const { key, english, french, at } of lines) {
@@ -157,19 +158,17 @@ export function pressOf(
         from.push((answer) => [key, answer.fr[field]]);
       } else if (has(french) && fits(french, kinds[field]))
         context[field] = french;
-    } else if (!asked || typeof english !== "string") continue;
-    else if ("picture" in at) {
-      const { picture, part } = at;
-      if (!pictures.includes(picture)) {
-        pictures.push(picture);
-        images.push({});
-      }
-      const index = pictures.indexOf(picture);
-      images[index][part] = english;
-      from.push((answer) => [key, answer.images?.[index]?.[part]]);
-    } else {
-      const index = credits.push({ role: english }) - 1;
-      from.push((answer) => [key, answer.credits?.[index]?.role]);
+    } else if (asked && typeof english === "string") {
+      const { list, item, part } = at;
+      const items = (lists[list] ??= []);
+      let index = items.findIndex((sent) => sent.item === item);
+      if (index < 0) index = items.push({ item, parts: {} }) - 1;
+      items[index].parts[part] = english;
+      from.push((answer) => {
+        const found: Record<string, string | undefined> | undefined =
+          answer[list]?.[index];
+        return [key, found?.[part]];
+      });
     }
   }
 
@@ -179,8 +178,12 @@ export function pressOf(
       ...(id ? { id } : {}),
       fields,
       ...(Object.keys(context).length > 0 ? { context } : {}),
-      ...(images.length > 0 ? { images } : {}),
-      ...(credits.length > 0 ? { credits } : {}),
+      ...Object.fromEntries(
+        Object.entries(lists).map(([list, items]) => [
+          list,
+          items.map(({ parts }) => parts),
+        ]),
+      ),
     },
     read: (answer) => {
       const filled: Filled = {};
@@ -207,7 +210,11 @@ export function landing(
   const kept: Filled = {};
   for (const line of now) {
     if (!Object.hasOwn(filled, line.key)) continue;
-    if ("credit" in line.at && before.get(line.key)?.english !== line.english)
+    if (
+      "list" in line.at &&
+      line.at.list === "credits" &&
+      before.get(line.key)?.english !== line.english
+    )
       continue;
     kept[line.key] = filled[line.key];
   }

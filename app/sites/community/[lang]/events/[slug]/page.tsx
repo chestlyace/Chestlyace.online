@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventScreens } from "@/components/community/event/EventScreens";
+import { JsonLd } from "@/components/shared/JsonLd";
 import { getMessages } from "@/content/messages";
 import { getCachedCommunityEvents } from "@/lib/community/cache";
-import { fullDate } from "@/lib/community/dates";
+import {
+  SHARE,
+  eventDescription,
+  eventJsonLd,
+  eventTitle,
+  shareImage,
+} from "@/lib/community/meta";
 import { eventPath } from "@/lib/community/paths";
 import { eventPage, nextEvent } from "@/lib/community/screens";
 import { isLang } from "@/lib/i18n";
-import { PERSON_NAME, pageMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = PageProps<"/sites/community/[lang]/events/[slug]">;
 
@@ -30,10 +37,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { lang, event } = found;
   return pageMetadata("community", {
     path: eventPath(event.slug),
-    title: `${event.title} — ${getMessages(lang).chrome.siteNames.community} — ${PERSON_NAME}`,
-    description: [event.role, fullDate(event, lang), event.place]
-      .filter(Boolean)
-      .join(" · "),
+    title: eventTitle(event, lang),
+    description: eventDescription(event, lang),
+    image: shareImage(event),
+    imageSize: SHARE,
     lang,
   });
 }
@@ -45,6 +52,7 @@ export default async function Page(props: Props) {
   const words = getMessages(lang).community;
   return (
     <div className="fixed inset-0">
+      <JsonLd data={eventJsonLd(event, lang)} />
       <EventScreens
         // The next badge is a new event from its first screen.
         key={event.slug}

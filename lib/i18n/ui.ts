@@ -532,11 +532,29 @@ export const NOT_FOUND: Record<Lang, NotFoundText> = {
   },
 };
 
-/** Community's not-found page (design.md §14.29). */
-export const COMMUNITY_NOT_FOUND: Record<
+/** Community's not-found and error pages (design.md §14.29). */
+export const COMMUNITY_PAGES: Record<
   Lang,
-  { title: string; back: string }
+  {
+    notFound: string;
+    back: string;
+    creatives: string;
+    dev: string;
+    errorLine: string;
+  }
 > = {
-  en: { title: "This badge isn’t on the rack", back: "All badges" },
-  fr: { title: "Ce badge n’est pas accroché", back: "Tous les badges" },
+  en: {
+    notFound: "This badge isn’t on the rack",
+    back: "All badges",
+    creatives: "Creatives",
+    dev: "Dev",
+    errorLine: "Nothing you did.",
+  },
+  fr: {
+    notFound: "Ce badge n’est pas accroché",
+    back: "Tous les badges",
+    creatives: "Créations",
+    dev: "Dev",
+    errorLine: "Vous n’y êtes pour rien.",
+  },
 };

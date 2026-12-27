@@ -108,7 +108,7 @@ the agent can act on (field → message, like the admin's 422).
 | `<r>_delete` | Deletes (needs `confirm`) | delete |
 | `<r>_reorder` | Sets the order from a list of ids (resources with an order) | write |
 
-**Community events** (step 14b.5, D98): `community_events_list`, `_get`, `_create`,
+**Community events** (D98): `community_events_list`, `_get`, `_create`,
 `_update`, `_delete`, `_reorder`, with the scopes above, plus
 `community_settings_get/update`. What is particular to them:
 

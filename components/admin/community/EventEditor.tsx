@@ -20,6 +20,7 @@ import {
   type EventText,
   type Part,
 } from "@/lib/admin/communityForm";
+import { eventLines, fillEvent } from "@/lib/admin/communityDraft";
 import type { AdminRow } from "@/lib/admin/config";
 import { BADGE_SETS } from "@/lib/community/badge";
 import { eventPath } from "@/lib/community/paths";
@@ -29,6 +30,7 @@ import { siteUrl } from "@/lib/sites";
 import { cn } from "@/lib/cn";
 import { SaveBar } from "../SaveBar";
 import { Switch } from "../Switch";
+import { useFrenchDraft } from "../useFrenchDraft";
 import { CreativesPicker } from "./CreativesPicker";
 import { EventFrench } from "./EventFrench";
 import { FocusControl } from "./FocusControl";
@@ -102,7 +104,7 @@ export function EventEditor({
     savedRecently,
     formRef,
     cancel,
-    save,
+    save: saveForm,
   } = useCommunityEditor<CommunityForm>({
     start,
     toBody: communityBody,
@@ -114,6 +116,20 @@ export function EventEditor({
     uploading: uploads.total,
     back: HREF,
   });
+
+  // Translate with AI: drafts the French, unsaved (design.md §13.75).
+  const draft = useFrenchDraft({
+    resource: "community-events",
+    id: row?.id,
+    lines: eventLines(form),
+    onFill: (filled) => setForm((current) => fillEvent(current, filled)),
+  });
+  const save = async (message: string) => {
+    const settled = draft.saving();
+    const saved = await saveForm(message);
+    if (saved) settled();
+    return saved;
+  };
 
   const set = (change: Partial<CommunityForm>) =>
     setForm((current) => ({ ...current, ...change }));
@@ -201,7 +217,7 @@ export function EventEditor({
           onSave={onSave}
           error={formError}
         >
-          <LanguageTabs lang={lang} onLang={setLang} />
+          <LanguageTabs lang={lang} onLang={setLang} translate={draft.button} />
 
           {/* Hidden, not removed: uploads that are running go on. */}
           <div hidden={lang === "fr"}>
@@ -482,7 +498,12 @@ export function EventEditor({
           </div>
 
           {lang === "fr" && (
-            <EventFrench form={form} onForm={setForm} errors={errors} />
+            <EventFrench
+              draft={draft}
+              form={form}
+              onForm={setForm}
+              errors={errors}
+            />
           )}
 
           <Section title="On the site" error={errors.isPublished}>

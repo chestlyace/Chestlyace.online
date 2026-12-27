@@ -1,5 +1,6 @@
 import type { AnyTool } from "../tool";
 import { blogTools } from "./blog";
+import { communityTools } from "./community";
 import { creativesTools } from "./creatives";
 import { draftTools } from "./drafts";
 import { portfolioTools } from "./portfolio";
@@ -16,5 +17,6 @@ export function allTools(): AnyTool[] {
     ...draftTools,
     ...portfolioTools,
     ...creativesTools,
+    ...communityTools,
   ];
 }

@@ -1,4 +1,4 @@
-import type { Translated } from "./request";
+import { LIST_NAMES, type Lists, type Translated } from "./request";
 
 // The browser's side of the Translate button (design.md §13.75): one call to
 // POST /api/admin/translate, its answer read into what the button shows, and the
@@ -11,9 +11,7 @@ export type TranslateBody = {
   fields: Record<string, string | string[]>;
   /** French already written, for consistent terms. */
   context?: Record<string, string | string[]>;
-  images?: { alt?: string; caption?: string }[];
-  credits?: { role?: string }[];
-};
+} & Partial<Lists>;
 
 /** Why a press filled nothing. */
 export type TranslateProblem =
@@ -37,15 +35,14 @@ const PROBLEMS: readonly string[] = [
 export function readOutcome(status: number, body: unknown): TranslateOutcome {
   const data = (body && typeof body === "object" ? body : {}) as {
     fr?: unknown;
-    images?: Translated["images"];
-    credits?: Translated["credits"];
     error?: unknown;
     limit?: unknown;
-  };
+  } & Record<string, unknown>;
   if (status === 200 && data.fr && typeof data.fr === "object") {
     const answer: Translated = { fr: data.fr as Translated["fr"] };
-    if (Array.isArray(data.images)) answer.images = data.images;
-    if (Array.isArray(data.credits)) answer.credits = data.credits;
+    for (const list of LIST_NAMES)
+      if (Array.isArray(data[list]))
+        Object.assign(answer, { [list]: data[list] });
     return { ok: true, answer };
   }
   const problem =
@@ -81,14 +78,14 @@ export async function requestTranslation(
   }
 }
 
-/** How many fields an answer filled (a list counts once; so does each picture's line). */
+/** How many fields an answer filled (a list of words counts once; each line of a picture or a person, too). */
 export function filledCount(answer: Translated): number {
-  const pictures = (answer.images ?? []).reduce(
-    (sum, picture) => sum + (picture.alt ? 1 : 0) + (picture.caption ? 1 : 0),
-    0,
+  const lines = LIST_NAMES.flatMap((list) =>
+    (answer[list] ?? []).flatMap((item: Record<string, string | undefined>) =>
+      Object.values(item).filter(Boolean),
+    ),
   );
-  const credits = (answer.credits ?? []).filter((credit) => credit.role).length;
-  return Object.keys(answer.fr).length + pictures + credits;
+  return Object.keys(answer.fr).length + lines.length;
 }
 
 const fieldsWord = (count: number) =>

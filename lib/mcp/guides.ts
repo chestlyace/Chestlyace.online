@@ -22,13 +22,14 @@ The sites are in English (default) and French (under /fr). Everything an agent w
 English version; most text also has an optional French version.
 
 - **Content resources** (projects, skills, experience, services, FAQ, design pieces, photo
-  events, creative services and FAQ, profile, the two settings): every translatable text
+  events, creative services and FAQ, Community events, profile, the settings): every translatable text
   field has a French counterpart in \`translations.fr\`, an object that holds only the fields
   you translated: \`{ "fr": { "title": "…", "description": "…" } }\`. A blank or missing French
   field shows the English one on the French site. \`list_resources\` says which fields are
   translatable for each resource.
 - **Images inside a list** (a piece's or event's pictures, an event's credits) use sibling
-  keys: \`alt\` and \`altFr\`, \`caption\` and \`captionFr\`, \`role\` and \`roleFr\`.
+  keys: \`alt\` and \`altFr\`, \`caption\` and \`captionFr\`, \`role\` and \`roleFr\`. So do a
+  Community event's screens (\`headingFr\`, \`lineFr\`…) and people (\`whoFr\`, \`howFr\`).
 - **Blog posts**: \`translations.fr\` holds \`title\`, \`description\`, \`content\` (the whole post in
   markdown, same block syntax), \`coverAlt\`, \`series\` and \`published\`. The French version is
   live only when \`content\` is set **and** \`published\` is true (and the post itself is
@@ -58,7 +59,8 @@ ${lines.join("\n")}
 
 Use \`project\` for a project's pictures, \`logo\` for a company or school logo, \`profile\` for the
 owner's photo, \`badge\` for a certification's badge, \`icon\` for a skill's icon, \`blog\` for a blog
-post's cover and pictures, \`creatives\` for design pieces and photographs, \`resume\` for the résumé.
+post's cover and pictures, \`creatives\` for design pieces and photographs, \`community\` for
+Community events (or the address of a picture a Creatives event already uses), \`resume\` for the résumé.
 `;
 }
 

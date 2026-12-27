@@ -53,10 +53,17 @@ export const Slot = () => (
 
 /** The last badge of the rack, for whoever comes next (design.md §13.77). */
 export function BlankBadge({ text, next }: { text: string; next: string }) {
+  // "événement" is wider than any word of the English.
+  const longest = Math.max(...text.split(/\s+/).map((word) => word.length));
   return (
     <span className="@container relative flex aspect-[1/1.46] w-full flex-col justify-between overflow-hidden rounded-[12px] bg-sun pb-[7px] text-ink shadow-float-lifted">
       <Slot />
-      <span className="px-[8%] pt-[26px] font-hand text-[max(24px,27cqw)] leading-[0.95]">
+      <span
+        className={cn(
+          "px-[8%] pt-[26px] font-hand leading-[0.95]",
+          longest > 7 ? "text-[21cqw]" : "text-[max(24px,27cqw)]",
+        )}
+      >
         {text}
       </span>
       <span className="px-[8%] text-[max(13px,8cqw)] font-bold">{next}</span>

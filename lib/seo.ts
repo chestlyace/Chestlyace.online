@@ -49,6 +49,7 @@ const SITE_COPY: Record<
   community: {
     title: `${PERSON_NAME} — Community`,
     description: getMessages(DEFAULT_LANG).communityDefaults.seoDescription,
+    image: { path: "/og/community.png", width: 1200, height: 630 },
   },
   blog: {
     title: `${PERSON_NAME} — Blog`,
@@ -71,7 +72,7 @@ function siteCopy(site: PublicSiteKey, lang: Lang) {
     return {
       title: `${PERSON_NAME} — ${getMessages(lang).chrome.siteNames.community}`,
       description: getMessages(lang).communityDefaults.seoDescription,
-      image: undefined,
+      image: { path: "/og/communaute.png", width: 1200, height: 630 },
     };
   const { title, description } = getMessages(lang).seo.main;
   const values = { name: PERSON_NAME, legalName: PERSON_LEGAL_NAME };
@@ -162,11 +163,27 @@ export function siteMetadata(
     },
     // The main image is portrait, so the small card is the one that shows it whole.
     twitter: {
-      card: image ? "summary" : "summary_large_image",
+      card:
+        image && image.height > image.width ? "summary" : "summary_large_image",
       title,
       description,
       images: image ? [image.path] : undefined,
     },
+  };
+}
+
+/** A home page whose description is the owner's own (Community, design.md §14.32). */
+export function homeMetadata(
+  site: PublicSiteKey,
+  lang: Lang,
+  description: string,
+): Metadata {
+  const { openGraph, twitter } = siteMetadata(site, lang);
+  return {
+    description,
+    alternates: homeAlternates(site, lang),
+    openGraph: { ...openGraph, description },
+    twitter: { ...twitter, description },
   };
 }
 
@@ -178,6 +195,8 @@ export function pageMetadata(
     title: string;
     description: string;
     image?: string | null;
+    /** The size of `image`, when it was cut to one. */
+    imageSize?: { width: number; height: number };
     /**
      * The page's Share card (design.md §13.72, D95): its `og.png` address, with its
      * alt text. It takes the place of `image` in link previews.
@@ -198,6 +217,7 @@ export function pageMetadata(
 ): Metadata {
   const lang = page.lang ?? DEFAULT_LANG;
   const path = localizedPath(page.path, lang);
+  const own = siteCopy(site, lang).image;
   const images:
     | { url: string; width?: number; height?: number; alt?: string }[]
     | undefined = page.card
@@ -210,9 +230,9 @@ export function pageMetadata(
         },
       ]
     : page.image
-      ? [{ url: imagePath(page.image) }]
-      : SITE_COPY[site].image
-        ? [{ url: SITE_COPY[site].image.path }]
+      ? [{ url: imagePath(page.image), ...page.imageSize }]
+      : own
+        ? [{ url: own.path }]
         : undefined;
   return {
     title: page.title,
@@ -241,7 +261,10 @@ export function pageMetadata(
       images,
     },
     twitter: {
-      card: page.card || page.image ? "summary_large_image" : "summary",
+      card:
+        page.card || page.image || (own && own.width > own.height)
+          ? "summary_large_image"
+          : "summary",
       title: page.title,
       description: page.description,
       images: images?.map((image) => image.url),

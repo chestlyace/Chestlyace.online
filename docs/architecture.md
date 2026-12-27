@@ -244,10 +244,10 @@ Full schema and endpoints: `content-schema.md`.
   public type, which has no field to leak.
 - Pages are static until something changes. Drafts are rendered only by the admin's
   preview route, uncached, behind the session, with the same components.
-- **Opening the site.** `COMMUNITY_PUBLIC` in `lib/sites.ts` (as `FRENCH_PUBLIC`) is `false`
-  until step 14b.5. Until then the host answers, so the owner can try it, but it is
-  `noindex`, its `robots.txt` disallows all, `SITE_INDEXING` does not open it, and no menu
-  lists it.
+- **Opening the site.** `COMMUNITY_PUBLIC` in `lib/sites.ts` (as `FRENCH_PUBLIC`) is `true`
+  since step 14b.5: every menu and footer lists the site, and `SITE_INDEXING` decides its
+  indexing as for the other sites. Set to `false`, the host still answers, but it is
+  `noindex`, its `robots.txt` disallows all and no menu lists it.
 
 ### blog — database and block editor (D83)
 

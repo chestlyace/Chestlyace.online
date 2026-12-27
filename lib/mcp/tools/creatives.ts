@@ -25,7 +25,7 @@ export const CREATIVES_TOOL_RESOURCES = [
 type Translated = { translations?: { fr?: Record<string, unknown> } };
 
 /** French text sent in an update joins what is there, so a field left out is kept. */
-function withFrench(
+export function withFrench(
   current: Translated,
   data: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -35,7 +35,7 @@ function withFrench(
   return { ...data, translations: { fr: { ...before, ...sent.fr } } };
 }
 
-const data = (screen: string) =>
+export const settingsData = (screen: string) =>
   z
     .record(z.string(), z.unknown())
     .describe(
@@ -65,7 +65,7 @@ const creativesSettingsUpdate = defineTool({
     "Changes the creatives site's wording you send in `data`; the rest stays. It shows on the site at once.",
   scope: "write",
   write: true,
-  input: { data: data("creatives_settings") },
+  input: { data: settingsData("creatives_settings") },
   async run({ data }, { db }) {
     const current = await getCreativesSettings(db);
     const result = await updateCreativesSettings(db, withFrench(current, data));
@@ -98,7 +98,7 @@ const newsletterSettingsUpdate = defineTool({
     "Changes the newsletter wording you send in `data`; the rest stays. Turning the signup box on (`enabled: true`) needs the publish scope.",
   scope: "write",
   write: true,
-  input: { data: data("newsletter") },
+  input: { data: settingsData("newsletter") },
   async run({ data }, { db, caller }) {
     const current = await getNewsletter(db);
     if (
@@ -117,7 +117,7 @@ const newsletterSettingsUpdate = defineTool({
 });
 
 export const creativesTools: AnyTool[] = [
-  ...CREATIVES_TOOL_RESOURCES.flatMap(resourceTools),
+  ...CREATIVES_TOOL_RESOURCES.flatMap((api) => resourceTools(api)),
   creativesSettingsGet,
   creativesSettingsUpdate,
   newsletterSettingsGet,

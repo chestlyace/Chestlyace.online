@@ -34,11 +34,11 @@ export const PUBLIC_SITE_KEYS = SITE_KEYS.filter(
 );
 
 /**
- * Whether Community is open to everyone (docs/architecture.md, D98): `false` until step
- * 14b.5. Until then its host answers, so the owner can try it, but search engines are
- * turned away and no other site lists it.
+ * Whether Community is open to everyone (docs/architecture.md, D98). While it is `false`
+ * its host still answers, so the owner can try it, but search engines are turned away and
+ * no other site lists it.
  */
-export const COMMUNITY_PUBLIC: boolean = false;
+export const COMMUNITY_PUBLIC: boolean = true;
 
 /** What the other sites' menus and footers list. */
 export const LISTED_SITE_KEYS = PUBLIC_SITE_KEYS.filter(

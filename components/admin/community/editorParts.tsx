@@ -21,6 +21,7 @@ import { AdminField } from "../fields";
 import { useConfirm } from "../ConfirmDialog";
 import { useToast } from "../Toast";
 import { useUnsavedChanges } from "../UnsavedGuard";
+import type { FieldDraft } from "../useFrenchDraft";
 
 // What the two Community forms share (design.md §14.31–14.32): saving, the problems and
 // where they show, the language switch, a section, a field.
@@ -245,15 +246,18 @@ export function EditorFrame({
 export function LanguageTabs({
   lang,
   onLang,
+  translate,
 }: {
   lang: "en" | "fr";
   onLang: (lang: "en" | "fr") => void;
+  /** Translate from English, on the French side (design.md §13.75). */
+  translate: ReactNode;
 }) {
-  return (
+  const tabs = (
     <div
       role="tablist"
       aria-label="Language"
-      className="mb-8 inline-flex rounded-full border border-border bg-tile p-1"
+      className="inline-flex self-start rounded-full border border-border bg-tile p-1"
     >
       {(
         [
@@ -277,6 +281,12 @@ export function LanguageTabs({
           {name}
         </button>
       ))}
+    </div>
+  );
+  return (
+    <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      {tabs}
+      {lang === "fr" && translate}
     </div>
   );
 }
@@ -327,10 +337,12 @@ export function Field({
   value,
   errors,
   onChange,
+  draft,
   ...def
 }: FieldDef & {
   value: Value;
   errors: Problems;
+  draft?: FieldDraft;
   onChange: (value: never) => void;
 }) {
   return (
@@ -338,6 +350,7 @@ export function Field({
       field={def as FieldDef}
       value={value}
       error={errors[def.name]}
+      draft={draft}
       onChange={onChange as (value: Value) => void}
       onBlur={() => undefined}
     />

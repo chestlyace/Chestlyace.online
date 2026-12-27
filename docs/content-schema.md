@@ -279,11 +279,13 @@ POST /api/admin/translate
   id?: number,                                  // the entry, for the log; absent before its first save
   fields: { <field>: string | string[] },       // the English to translate
   context?: { <field>: string | string[] },     // French already written, for consistent terms
-  images?: [{ alt?: string, caption?: string }],   // design-pieces, photo-events
-                                                   // community-events: screens and people, from 14b.5
-  credits?: [{ role?: string }]                    // photo-events
+  images?: [{ alt?: string, caption?: string }],   // design-pieces, photo-events;
+                                                   // community-settings: the opening photo
+  credits?: [{ role?: string }],                   // photo-events
+  screens?: [{ alt?, tag?, heading?, line?, quote?, quoteSource? }],   // community-events
+  people?: [{ who?, how?, alt? }]                  // community-events; never a name or `agreed`
 }
-→ 200 { fr: { <field>: string | string[] }, images?: […], credits?: […] }
+→ 200 { fr: { <field>: string | string[] }, images?: […], credits?: […], screens?: […], people?: […] }
 ```
 
 A field that is not translatable for the resource, or a body with nothing to

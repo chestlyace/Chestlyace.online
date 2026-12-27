@@ -185,6 +185,8 @@ export const en = {
       title: "Volunteering",
       // PLACEHOLDER — the intro under the Volunteering heading (design.md §14.7).
       intro: "Time given to communities and causes outside of paid work.",
+      /** The link to the Community site (design.md §14.7). */
+      community: "See the events I showed up for",
     },
     contact: {
       label: "Contact",

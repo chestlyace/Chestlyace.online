@@ -1,6 +1,9 @@
+import { ArrowUpRight } from "lucide-react";
 import { getMessages } from "@/content/messages";
-import type { Lang } from "@/lib/i18n";
+import { localizedPath, type Lang } from "@/lib/i18n";
+import { siteUrl } from "@/lib/sites";
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { TextLink } from "@/components/shared/TextLink";
 import type { HomepageData } from "@/lib/db";
 import type { Band } from "@/lib/sections";
 import { Section } from "./Section";
@@ -28,6 +31,18 @@ export function VolunteeringSection({
         title={m.volunteering.title}
         intro={m.volunteering.intro}
       />
+      <p className="mt-4 text-lead">
+        <TextLink
+          href={siteUrl("community", localizedPath("/", lang))}
+          variant="inline"
+        >
+          {m.volunteering.community}
+          <ArrowUpRight
+            className="ml-0.5 inline size-[0.85em] align-baseline"
+            aria-hidden="true"
+          />
+        </TextLink>
+      </p>
       <div className="mt-16 md:mt-24">
         <ExperienceWheel
           entries={entries}

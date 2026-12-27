@@ -1,5 +1,6 @@
 import { revalidateTag } from "next/cache";
 import { BLOG_TAG } from "@/lib/blog/cache";
+import { COMMUNITY_TAG } from "@/lib/community/cache";
 import { CREATIVES_TAG } from "@/lib/creatives/cache";
 import { PORTFOLIO_TAG } from "@/lib/portfolio";
 
@@ -11,4 +12,6 @@ export const publishedProfile = () =>
 export const publishedPortfolio = publishedProfile;
 export const publishedCreatives = () =>
   revalidateTag(CREATIVES_TAG, { expire: 0 });
+export const publishedCommunity = () =>
+  revalidateTag(COMMUNITY_TAG, { expire: 0 });
 export const publishedBlog = () => revalidateTag(BLOG_TAG, { expire: 0 });
