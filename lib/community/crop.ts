@@ -54,17 +54,25 @@ export const TALL_SCREEN = "(max-aspect-ratio: 3/4)";
 export const heroBox = (picture: Focused, shape: HeroShape): Box =>
   cropBox(picture, HERO_SHAPES[shape].ratio, { bottom: true });
 
-export function heroSrcSet(
+/** The photo cut to a shape, in each width; none when it isn't on Cloudinary. */
+export function heroImages(
   picture: Focused & { url: string },
   shape: HeroShape,
-): string {
+): { url: string; width: number }[] {
   const box = heroBox(picture, shape);
-  const cut = cropUrl(picture.url, box, box.width);
-  if (!cut) return picture.url;
-  return HERO_SHAPES[shape].widths
-    .map((width) => `${cropUrl(picture.url, box, width)} ${width}w`)
-    .join(", ");
+  return HERO_SHAPES[shape].widths.flatMap((width) => {
+    const url = cropUrl(picture.url, box, width);
+    return url ? [{ url, width }] : [];
+  });
 }
+
+export const heroSrcSet = (
+  picture: Focused & { url: string },
+  shape: HeroShape,
+): string =>
+  heroImages(picture, shape)
+    .map(({ url, width }) => `${url} ${width}w`)
+    .join(", ") || picture.url;
 
 /**
  * Where a point of the whole photo is on the screen, in pixels, when `box` of it covers a

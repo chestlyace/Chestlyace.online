@@ -242,6 +242,10 @@ Full schema and endpoints: `content-schema.md`.
 - **Every public read goes through `toPublicEvent()`, inside the cached function**, so a
   person who has not agreed is not in the cache, the page or its data. Components take the
   public type, which has no field to leak.
+- **Pictures are ready before they are asked for** (issue #176). After an event, here or on
+  Creatives, or this site's opening photo is saved, the server asks Cloudinary for every
+  size its pages use, once the answer is sent (`lib/warm`). Widths live in
+  `lib/community/imageWidths.ts` and `lib/creatives/eventImageWidths.ts`.
 - Pages are static until something changes. Drafts are rendered only by the admin's
   preview route, uncached, behind the session, with the same components.
 - **Opening the site.** `COMMUNITY_PUBLIC` in `lib/sites.ts` (as `FRENCH_PUBLIC`) is `true`

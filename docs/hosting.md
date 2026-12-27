@@ -481,6 +481,7 @@ sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 | See Caddy's logs | `sudo journalctl -u caddy -f` |
 | Change a setting | edit `/srv/chestlyace/shared/env` (`sudo -u deploy nano …`), then deploy (§6) |
 | Open the database | `sudo -u postgres psql chestlyace` |
+| Get every event picture ready (once, for events saved before issue #176 was merged) | `cd /srv/chestlyace/current && sudo -H -u deploy pnpm images:warm` |
 | See the nightly dumps | `sudo ls -lh /var/backups/chestlyace` |
 | Dump right now | `sudo systemctl start chestlyace-backup` |
 

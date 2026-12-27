@@ -1,5 +1,6 @@
 import { Link } from "@/components/shared/Link";
 import { tileImage } from "@/lib/community/crop";
+import { WALL_WIDTH } from "@/lib/community/imageWidths";
 import { eventPath } from "@/lib/community/paths";
 import { wallRows, type WallTile } from "@/lib/community/wall";
 import { cn } from "@/lib/cn";
@@ -57,7 +58,11 @@ export function Wall({
         )}
       >
         {tiles.map((tile, index) => {
-          const { src, position } = tileImage(tile.picture, tile.size, 240);
+          const { src, position } = tileImage(
+            tile.picture,
+            tile.size,
+            WALL_WIDTH,
+          );
           return (
             <li
               key={tile.picture.url}

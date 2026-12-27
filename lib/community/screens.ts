@@ -2,6 +2,7 @@ import type { Messages } from "@/content/messages";
 import type { Lang } from "@/lib/i18n";
 import { format } from "@/lib/i18n/format";
 import { frameImage } from "./crop";
+import { FRAME_WIDTH } from "./imageWidths";
 import { fullDate } from "./dates";
 import type {
   PublicCommunityEvent,
@@ -172,7 +173,7 @@ export function eventPage(
     frames: pictures.map((screen, index) => {
       const text = screen.heading ?? screen.quote ?? screen.alt;
       return {
-        ...frameImage(screen, 480),
+        ...frameImage(screen, FRAME_WIDTH),
         label: format(text ? say.frame : say.frameBare, { n: index + 1, text }),
       };
     }),

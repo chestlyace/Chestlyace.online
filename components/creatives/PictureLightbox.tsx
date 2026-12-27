@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useRef, type PointerEvent } from "react";
 import { responsiveImage } from "@/lib/cloudinary";
+import { PICTURE_LIGHTBOX_WIDTHS } from "@/lib/creatives/eventImageWidths";
 import type { PublicEvent } from "@/lib/creatives/data";
 import { prefersReducedMotionNow } from "@/lib/media";
 import { LightboxImage } from "./LightboxImage";
@@ -11,7 +12,6 @@ import { format } from "@/lib/i18n/format";
 
 type Picture = PublicEvent["images"][number];
 
-const WIDTHS = [800, 1200, 1600, 2400];
 const SIZES = "100vw";
 const EASE = "cubic-bezier(0.77, 0, 0.175, 1)";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -41,7 +41,7 @@ export function PictureLightbox({
   const flown = useRef(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const picture = pictures[index];
-  const sources = responsiveImage(picture.url, WIDTHS);
+  const sources = responsiveImage(picture.url, PICTURE_LIGHTBOX_WIDTHS);
 
   useEffect(() => {
     const element = dialog.current;
@@ -164,7 +164,7 @@ export function PictureLightbox({
     pictures[(index - 1 + pictures.length) % pictures.length].url;
   useEffect(() => {
     for (const url of [nextUrl, previousUrl]) {
-      const { src, srcSet } = responsiveImage(url, WIDTHS);
+      const { src, srcSet } = responsiveImage(url, PICTURE_LIGHTBOX_WIDTHS);
       const image = new Image();
       image.sizes = SIZES;
       if (srcSet) image.srcset = srcSet;

@@ -25,7 +25,7 @@ before the phase starts.
 | 11 | Languages (English and French) | 11a design done (PR #110); 11b.1 done (PR #112); 11b.2 done (PR #114); 11b.3 done (PR #116); 11b.4 done (PR #118); 11b.5 done (PR #120); 11b.6 done (PR #124) | Decided 2026-10-10 (D89) |
 | 12 | Loading states and not-found pages | 12a design done (PR #122); 12b.1 done (PR #126); 12b.2 done (PR #128); 12b.3 done (PR #130); 12b.4 done (PR #132) | Decided 2026-10-11 (D91) |
 | 13 | MCP server | 13a design done (PR #122); 13b.1 done (PR #134); 13b.2 done (PR #136); 13b.3 done (PR #138); 13b.4 done (PR #140); 13b.5 done (PR #166); 13b.6 done (PR #167); the draft-sharing tools followed as S.4 (D93, PR #169) | Decided 2026-10-11 (D92) |
-| 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 in review (issue #215) | Decided 2026-12-26 (D98) |
+| 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 done (PR #216) | Decided 2026-12-26 (D98) |
 
 The main site ships first (Phases 1–8). The blog and creatives site follow on
 the same foundation.
@@ -429,10 +429,11 @@ owner has merged the one before** (`instructions.md` §1, §5):
 | 14b.3 The site and its home | The host, layout, header, footer, fonts and tokens; the rack, the badge in hand, camera focus, marquee, wall and invitation; the Caddy file. "Step inside" opens a plain event page until 14b.4. Then the owner adds the domain record (`hosting.md` §7a) | Done (PR #208) |
 | 14b.4 The event page | The shutter, photo, quote, video, story and person screens, the contact sheet, the end screen; the admin's preview uses them, and the editor links to a published event ("See it on the site") | Done (PR #212) |
 | **T.3** | Translate in every other editor ("AI translation" below), as its own issue and pull request | Done (PR #214) |
-| 14b.5 The rest | Translate from English in the Community editors, the French read through, titles, share pictures, structured data, sitemap and hreflang, loading, not-found and error pages, the agent tools, the link from Volunteering, `COMMUNITY_PUBLIC` on (menus and search engines), `launch.md` §8c checked | In review (issue #215) |
+| 14b.5 The rest | Translate from English in the Community editors, the French read through, titles, share pictures, structured data, sitemap and hreflang, loading, not-found and error pages, the agent tools, the link from Volunteering, `COMMUNITY_PUBLIC` on (menus and search engines), `launch.md` §8c checked | Done (PR #216) |
 
 After it: issue #176 (event images ready in every size), whose code never reached `main`,
-as a small pull request that covers Community's pictures too (owner, 2026-12-26).
+as a small pull request that covers Community's pictures too (owner, 2026-12-26). In
+review.
 
 **Every step:** no real event, name or photo in the code, seeds, tests or docs. The owner
 adds them in the admin.
