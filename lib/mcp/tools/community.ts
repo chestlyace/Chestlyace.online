@@ -3,6 +3,7 @@ import {
   updateCommunitySettings,
   type Row,
 } from "@/lib/admin/api";
+import { warmAfterSave } from "@/lib/warm/afterSave";
 import { publishedCommunity } from "../revalidate";
 import { defineTool, refuse, type AnyTool } from "../tool";
 import { settingsData, withFrench } from "./creatives";
@@ -48,6 +49,7 @@ const settingsUpdate = defineTool({
     const result = await updateCommunitySettings(db, withFrench(current, data));
     if (!result.ok) refuse(result, "Community settings");
     publishedCommunity();
+    warmAfterSave("community-settings", result.row);
     return { summary: "Changed the Community settings", data: result.row };
   },
 });

@@ -1,8 +1,8 @@
 import { responsiveImage } from "@/lib/cloudinary";
+import { SCREEN_WIDTHS } from "./imageWidths";
 
 // How much of a picture an event's screen downloads (design.md §13.82). Pure.
 
-const WIDTHS = [480, 1100, 2000] as const;
 /** The part of a photo screen its picture fills. */
 export const PHOTO_SHARE = 0.83;
 
@@ -31,7 +31,7 @@ export function screenImage(
 ) {
   const { src, srcSet } = responsiveImage(
     picture.url,
-    small ? WIDTHS.slice(0, 2) : WIDTHS,
+    small ? SCREEN_WIDTHS.slice(0, 2) : SCREEN_WIDTHS,
   );
   // It covers its area, so a wide picture is wider than the screen.
   const covers = (across: number, high: number) =>

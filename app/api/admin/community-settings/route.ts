@@ -7,6 +7,7 @@ import {
   readBody,
 } from "@/lib/admin/route";
 import { getDb } from "@/lib/db";
+import { warmAfterSave } from "@/lib/warm/afterSave";
 
 // GET /api/admin/community-settings: the Community home's photo and wording, as stored.
 // PATCH: change the fields in the body (a row is created if there is none). One row, so
@@ -26,5 +27,6 @@ export async function PATCH(request: Request) {
   );
   if (!result.ok) return failure(result);
   publishedCommunity();
+  warmAfterSave("community-settings", result.row);
   return json({ item: { id: 1, ...result.row } });
 }

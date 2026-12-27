@@ -16,6 +16,7 @@ import {
 } from "@/lib/admin/resources";
 import { isCommunityResource, isCreativesResource } from "@/lib/admin/api";
 import { artAfterSave } from "@/lib/covers/auto";
+import { warmAfterSave } from "@/lib/warm/afterSave";
 import { toolName } from "../catalog";
 import {
   publishedCommunity,
@@ -61,8 +62,10 @@ const refresh = (api: string) =>
       ? publishedCreatives()
       : publishedPortfolio();
 
-// A project saved as published with no image gets its art right after (D95).
-const artFor = (api: string, row: Row) => {
+// What is made right after a save: a published project's missing art (D95), and an
+// event's pictures in every size.
+const afterSave = (api: string, row: Row) => {
+  warmAfterSave(api, row);
   if (api === "projects") artAfterSave("project", row);
 };
 
@@ -180,7 +183,7 @@ export function resourceTools(
         });
         if (!result.ok) refuse(result, noun);
         refresh(api);
-        artFor(api, result.row);
+        afterSave(api, result.row);
         return {
           summary: `Added ${noun} ${labelOf(result.row)}`,
           data: result.row,
@@ -210,7 +213,7 @@ export function resourceTools(
         );
         if (!result.ok) refuse(result, noun);
         refresh(api);
-        artFor(api, result.row);
+        afterSave(api, result.row);
         return {
           summary: `Changed ${noun} ${labelOf(result.row)}`,
           data: result.row,
@@ -236,7 +239,7 @@ export function resourceTools(
           });
           if (!result.ok) refuse(result, noun);
           refresh(api);
-          artFor(api, result.row);
+          afterSave(api, result.row);
           return {
             summary: `${published ? "Published" : "Hid"} ${noun} ${labelOf(current)}`,
             data: result.row,

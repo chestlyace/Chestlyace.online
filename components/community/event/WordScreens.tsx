@@ -7,6 +7,7 @@ import { badgeColours } from "@/lib/community/badgeLook";
 import type { EventPage, EventScreen } from "@/lib/community/screens";
 import { playerUrl } from "@/lib/community/video";
 import { resizedUrl } from "@/lib/cloudinary";
+import { PERSON_WIDTH, POSTER_WIDTH } from "@/lib/community/imageWidths";
 import { NEW_TAB } from "@/lib/i18n/ui";
 import { cn } from "@/lib/cn";
 import { Slot, Strap } from "../EventBadge";
@@ -68,7 +69,7 @@ export function VideoScreen({
               {poster && near && (
                 // eslint-disable-next-line @next/next/no-img-element -- Cloudinary, already sized
                 <img
-                  src={resizedUrl(poster.url, 1100)}
+                  src={resizedUrl(poster.url, POSTER_WIDTH)}
                   alt=""
                   className="absolute inset-0 size-full object-cover opacity-80"
                 />
@@ -227,7 +228,11 @@ export function PersonScreen({
               {person.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element -- Cloudinary, already sized
                 <img
-                  src={near ? resizedUrl(person.photo.url, 480) : undefined}
+                  src={
+                    near
+                      ? resizedUrl(person.photo.url, PERSON_WIDTH)
+                      : undefined
+                  }
                   alt={person.photo.alt}
                   className="size-full object-cover"
                 />

@@ -5,6 +5,7 @@ import {
 } from "@/lib/community/badgeLook";
 import { focusPosition } from "@/lib/community/focus";
 import { resizedUrl } from "@/lib/cloudinary";
+import { BADGE_WIDTH } from "@/lib/community/imageWidths";
 import { cn } from "@/lib/cn";
 import { weave } from "./marks";
 
@@ -120,7 +121,7 @@ export function EventBadge({
           {picture ? (
             // eslint-disable-next-line @next/next/no-img-element -- Cloudinary, already sized
             <img
-              src={resizedUrl(picture.url, mini ? 160 : 480)}
+              src={resizedUrl(picture.url, mini ? 160 : BADGE_WIDTH)}
               alt=""
               draggable={false}
               loading="lazy"
