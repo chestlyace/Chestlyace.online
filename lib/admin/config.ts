@@ -1073,14 +1073,18 @@ export function adminConfig(id: string): AdminConfig | undefined {
 export const FR_PREFIX = "fr:";
 export const frName = (name: string) => `${FR_PREFIX}${name}`;
 export const isFrName = (name: string) => name.startsWith(FR_PREFIX);
+export const plainName = (name: string) =>
+  isFrName(name) ? name.slice(FR_PREFIX.length) : name;
 
 // The resource's name in the API and in lib/i18n/translatable.ts.
-const API_NAME: Partial<Record<AdminConfig["id"], string>> = {
+const API_NAMES: Partial<Record<AdminConfig["id"], string>> = {
   experience: "journey",
   faq: "faqs",
   design: "design-pieces",
   photography: "photo-events",
 };
+export const apiName = (config: AdminConfig) =>
+  API_NAMES[config.id] ?? config.id;
 
 // The editors that have the French switch. The creatives' pieces and events have their
 // own editors (components/admin/creatives) with French fields of their own; they are
@@ -1105,7 +1109,7 @@ const WITH_FRENCH = new Set<string>([
 /** The translatable fields of an editor, in the editor's order ([] for one without French). */
 export function translatableNames(config: AdminConfig): string[] {
   if (!WITH_FRENCH.has(config.id)) return [];
-  const api = API_NAME[config.id] ?? config.id;
+  const api = apiName(config);
   if (!isTranslatable(api)) return [];
   const allowed = TRANSLATABLE[api] as Record<string, string>;
   // An editor of its own (no field groups here) translates every listed field.
@@ -1119,7 +1123,7 @@ export function translatableNames(config: AdminConfig): string[] {
 /** The editor's French fields: each translatable field, renamed `fr:<name>`, optional. */
 export function frenchFields(config: AdminConfig, english: Values): FieldDef[] {
   const names = new Set(translatableNames(config));
-  const api = API_NAME[config.id] ?? config.id;
+  const api = apiName(config);
   const kinds = TRANSLATABLE[api as keyof typeof TRANSLATABLE] as Record<
     string,
     keyof typeof TRANSLATION_LIMITS

@@ -325,7 +325,7 @@ BEDROCK_REGION=<the region, e.g. us-east-1>
 - [ ] Deploy (§6): GitHub → Actions → **Deploy** → Run workflow. A restart is not
       enough: each deploy copies the environment file into its release (§4).
 - [ ] Check it: in the admin, open a blog post, switch to **Français** and press
-      **Translate from English** (the other editors get the button in step T.3).
+      **Translate from English** (the other editors have the same button).
 - [ ] Optional: AWS Budgets → a monthly budget with an email alert, as a second guard
       after `TRANSLATION_DAILY_LIMIT`.
 
