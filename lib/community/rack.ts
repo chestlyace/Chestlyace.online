@@ -2,6 +2,8 @@
 // for any number of them. The opening grows taller before a badge gets too small to read.
 // Pure.
 
+import { bracketSize } from "./camera";
+
 export const CARD_RATIO = 1.46;
 export const MIN_CARD = 96;
 /** The strap ends this far above the screen, so a swing never shows its end. */
@@ -119,11 +121,18 @@ function phone(
   const cardHeight = card * CARD_RATIO;
   const grown = Math.max(height, PHONE_TOP + cardHeight * tall + title);
   const room = grown - title - PHONE_TOP - cardHeight;
+  const gaps = Math.max(1, rows - 1);
+  // Close enough to read as one rack, and off the title by a row of faces with their
+  // brackets, unless that would put the rows on top of each other.
+  const faces = bracketSize(grown) + 20 + 0.04 * cardHeight;
+  const between = Math.min(
+    room / gaps,
+    1.25 * cardHeight,
+    Math.max(1.02 * cardHeight, (room - faces) / gaps),
+  );
   const columns = count === 1 ? [0.5] : count === 2 ? [0.3, 0.7] : PHONE_X;
   const spots = Array.from({ length: count }, (_, index) => {
     const row = Math.floor(index / 3);
-    // Spread over the free height, but close enough to read as one rack.
-    const between = Math.min(room / Math.max(1, rows - 1), cardHeight * 1.25);
     const drop = row * between + PHONE_DROP[index % 9] * cardHeight;
     return {
       x: columns[index % 3] * width,

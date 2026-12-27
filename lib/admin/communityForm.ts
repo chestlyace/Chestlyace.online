@@ -9,6 +9,7 @@ import { COMMUNITY_TEXT_FIELDS } from "@/lib/community/copy";
 import type { Point } from "@/lib/community/focus";
 import { eventProblems, type EventToCheck } from "@/lib/community/rules";
 import type { Lang } from "@/lib/i18n";
+import type { WallFace } from "@/db/schema";
 import { slugify } from "./order";
 
 // The Community editors' forms (design.md §14.31–14.32), apart from React: a database row
@@ -36,10 +37,15 @@ export type ScreenForm = FocusedPicture & {
   key: string;
   /** Absent until it is set. */
   focusSize?: number;
+  /** Set by the agent tools; kept, not shown. */
+  viewX?: number;
+  viewY?: number;
 } & Record<"alt" | ScreenText, string> &
   Record<French<"alt" | ScreenText>, string> & {
     isQuote: boolean;
-    wall: "" | "close" | "wide";
+    wall: "" | "close" | "wide" | "faces";
+    /** Sent only while the wall shows faces. */
+    wallFaces: WallFace[];
   };
 
 export type PersonForm = { key: string; id?: string } & Record<
@@ -125,6 +131,20 @@ const focusedOf = (value: unknown): FocusedPicture | null => {
 const blankTexts = <T extends string>(names: readonly T[]) =>
   Object.fromEntries(names.map((name) => [name, ""])) as Record<T, string>;
 
+const optional = <T extends string>(from: object, names: readonly T[]) =>
+  Object.fromEntries(
+    names.flatMap((name) => {
+      const value = (from as Body)[name];
+      return typeof value === "number" ? [[name, value]] : [];
+    }),
+  ) as Partial<Record<T, number>>;
+const PLACES = ["focusSize", "viewX", "viewY"] as const;
+
+const wallOf = (value: unknown, faces: WallFace[]): ScreenForm["wall"] => {
+  if (faces.length > 0) return "faces";
+  return value === "close" || value === "wide" ? value : "";
+};
+
 export function newScreen(size: Size, from: object = {}): ScreenForm {
   const given = from as Record<string, unknown>;
   const texts = {} as Record<string, string>;
@@ -132,18 +152,20 @@ export function newScreen(size: Size, from: object = {}): ScreenForm {
     texts[name] = text(given[name]);
     texts[`${name}Fr`] = text(given[`${name}Fr`]);
   }
+  const wallFaces = (list(given.wallFaces) as WallFace[]).map(
+    ({ x, y, size }) => ({ x, y, size }),
+  );
   return {
     key: newKey(),
     ...size,
     focusX: share(given.focusX),
     focusY: share(given.focusY),
-    ...(typeof given.focusSize === "number"
-      ? { focusSize: given.focusSize }
-      : {}),
+    ...optional(given, PLACES),
     ...(texts as Record<"alt" | ScreenText, string> &
       Record<French<"alt" | ScreenText>, string>),
     isQuote: texts.quote !== "",
-    wall: given.wall === "close" || given.wall === "wide" ? given.wall : "",
+    wall: wallOf(given.wall, wallFaces),
+    wallFaces,
   };
 }
 
@@ -238,20 +260,25 @@ const written = (from: object, names: readonly string[]) =>
 const andFrench = (names: readonly string[]) =>
   names.flatMap((name) => [name, `${name}Fr`]);
 
+const wallBody = ({ wall, wallFaces }: ScreenForm): Body => {
+  if (wall !== "faces") return wall ? { wall } : {};
+  return wallFaces.length > 0 ? { wallFaces } : {};
+};
+
 const screenBody = (screen: ScreenForm): Body => ({
   url: screen.url,
   width: screen.width,
   height: screen.height,
   focusX: screen.focusX,
   focusY: screen.focusY,
-  ...(screen.focusSize === undefined ? {} : { focusSize: screen.focusSize }),
+  ...optional(screen, PLACES),
   alt: screen.alt.trim(),
   ...written(screen, [
     "altFr",
     ...andFrench(["tag", "heading", "line"]),
     ...(screen.isQuote ? andFrench(["quote", "quoteSource"]) : []),
   ]),
-  ...(screen.wall ? { wall: screen.wall } : {}),
+  ...wallBody(screen),
 });
 
 const personBody = (person: PersonForm): Body => ({

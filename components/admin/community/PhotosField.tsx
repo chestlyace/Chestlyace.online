@@ -9,7 +9,7 @@ import { COMMUNITY_LIMITS } from "@/lib/admin/schemas";
 import { cn } from "@/lib/cn";
 import { AddButton, moved, replaced } from "../blog/formParts";
 import { Dropzone } from "../BulkUpload";
-import { FocusControl } from "./FocusControl";
+import { FocusControl, WallFaces } from "./FocusControl";
 import { Field, type Problems } from "./editorParts";
 import { useCommunityUploads } from "./uploads";
 
@@ -133,6 +133,7 @@ const WALL = [
   ["", "Off"],
   ["close", "Close"],
   ["wide", "Wide"],
+  ["faces", "Faces"],
 ] as const;
 
 function Photo({
@@ -180,7 +181,10 @@ function Photo({
     "focusX",
     "focusY",
     "focusSize",
+    "viewX",
+    "viewY",
     "wall",
+    "wallFaces",
   ]
     .map((field) => errors[at(field)])
     .find(Boolean);
@@ -253,6 +257,8 @@ function Photo({
               focusX: 0.5,
               focusY: 0.5,
               focusSize: undefined,
+              viewX: undefined,
+              viewY: undefined,
             })
           }
         />
@@ -308,8 +314,18 @@ function Photo({
           </div>
           <p className="mt-1.5 text-sm text-muted">
             The faces on the home page: close for one or two people, wide for a
-            group.
+            group, or tap up to three faces.
           </p>
+          {screen.wall === "faces" && (
+            <div className="mt-3">
+              <WallFaces
+                picture={screen}
+                faces={screen.wallFaces}
+                onFaces={(wallFaces) => onChange({ ...screen, wallFaces })}
+                name={name}
+              />
+            </div>
+          )}
         </fieldset>
       </div>
     </Reorder.Item>

@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { focusInBox, focusPosition, framePixels } from "@/lib/community/focus";
+import {
+  byView,
+  focusInBox,
+  focusPosition,
+  framePixels,
+} from "@/lib/community/focus";
 import { PHOTO_SHARE, screenImage } from "@/lib/community/frames";
 import type { EventScreen, EventPage } from "@/lib/community/screens";
 import { placeholderUrl } from "@/lib/cloudinary";
@@ -35,7 +40,7 @@ export type PictureState = {
 const DRIFT = 2400;
 const PANS = 80;
 
-/** A picture that covers its area, with its focus point in view, to pan sideways. */
+/** A picture that covers its area, placed on its people, to pan sideways. */
 function Picture({
   picture,
   share,
@@ -82,7 +87,11 @@ function Picture({
   // It drifts to its people once, then it is the visitor's to pan.
   const drifted = useRef(false);
   const span = area?.width ?? 0;
-  const target = at ? at.x * wide - span / 2 : 0;
+  // Its view, where it is placed by another spot than the brackets'.
+  const viewed = byView(picture);
+  const target = boxRatio
+    ? focusInBox(viewed, boxRatio).x * wide - span / 2
+    : 0;
   const most = wide - span;
   useEffect(() => {
     const box = pan.current;
@@ -129,8 +138,8 @@ function Picture({
   const blur = near ? placeholderUrl(picture.url) : null;
   const sized = screenImage(picture, { small, share, half });
   const position = boxRatio
-    ? focusPosition(picture, boxRatio)
-    : `${picture.focusX * 100}% ${picture.focusY * 100}%`;
+    ? focusPosition(viewed, boxRatio)
+    : `${viewed.focusX * 100}% ${viewed.focusY * 100}%`;
   return (
     <div
       ref={pan}
@@ -189,7 +198,7 @@ function Picture({
             }
           />
         )}
-        {seen && loaded && !still && at && area && (
+        {seen && loaded && at && area && (
           <FocusBrackets
             x={at.x}
             y={at.y}

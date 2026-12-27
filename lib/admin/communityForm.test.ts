@@ -89,6 +89,32 @@ describe("the event form", () => {
     expect(communityEventSchema.parse(body)).toMatchObject(stored);
   });
 
+  it("keeps the wall's faces and where a picture is placed", () => {
+    const wallFaces = [
+      { x: 0.2, y: 0.4, size: 0.45 },
+      { x: 0.8, y: 0.4, size: 0.3 },
+    ];
+    const screen = { ...size("one"), focusX: 0.6, focusY: 0.6, alt: "" };
+    const placed = { ...screen, viewX: 0, viewY: 0.42, wallFaces };
+    const stored = communityFormFromRow({ ...row, screens: [placed] });
+    expect(communityBody(stored).screens).toEqual([placed]);
+    expect(
+      communityEventSchema.parse(communityBody(stored)).screens,
+    ).toMatchObject([placed]);
+
+    // Turned off, the faces stay in the form and are not sent.
+    stored.screens[0].wall = "";
+    expect(stored.screens[0].wallFaces).toEqual(wallFaces);
+    expect(communityBody(stored).screens).toEqual([
+      { ...screen, viewX: 0, viewY: 0.42 },
+    ]);
+    // No face tapped yet is nothing on the wall.
+    stored.screens[0] = { ...stored.screens[0], wall: "faces", wallFaces: [] };
+    expect(communityBody(stored).screens).toEqual([
+      { ...screen, viewX: 0, viewY: 0.42 },
+    ]);
+  });
+
   it("saves a draft with only a name and a date", () => {
     expect(communityProblems(form())).toEqual({});
     expect(emptyCommunityEvent().isPublished).toBe(false);

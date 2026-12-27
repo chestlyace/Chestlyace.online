@@ -3788,10 +3788,13 @@ stir them. A vertical swipe still scrolls the page (`touch-action: pan-y`).
   never scales, and it leaves with its bracket.
 - **Size:** 0.067 × the height at which the whole photo is drawn, 30px at least: about 50px
   on a phone (owner, 2026-12-27).
-- A point is skipped when it is behind a badge or within 12% of a bracket around it, under
-  the title or within 30px above it, under the header, at the screen's edge, or closer than
-  1.2 brackets to one already locked. A strap hides nothing. With no points there are no
+- A point is skipped when any part of its bracket would touch a badge, the title, the header
+  (the top 76px) or the photo's left or right edge, or when it is closer than 1.2 brackets to
+  one already locked (owner, 2026-12-27). A strap hides nothing. With no points there are no
   brackets.
+- On a phone the rows of badges close up, down to 1.02 × a badge's height, so that a row
+  of faces stays free between the last badges and the title. The badges keep their size, and
+  a roomy phone looks the same.
 - When no other point is free, the oldest bracket fades and its point can lock again, so
   they never freeze.
 - It stops off-screen, in a hidden tab and while a badge is held. Reduced motion: four
@@ -3862,7 +3865,10 @@ picture on top (left half from 760px) and the quote in Bebas with its source und
 - **Brackets that frame the subject** (owner, 2026-12-27), on photo and quote screens. Each
   picture says how much of its height they frame, 0.1 to 0.6, or 0.26 when it was never
   set. Their size is that share × the height at which the whole picture is drawn, at least
-  56px, at most 80% of the picture's visible width and 90% of its visible height.
+  56px, at most 94% of the picture's visible width and 90% of its visible height.
+- **Showing one spot, framing another** (owner, 2026-12-27). A picture can have a view of
+  its own, across and down. It then places the picture and its sideways drift, while the
+  brackets and the colour still start from the focus point.
 - **Long headings** are set smaller from 33 letters (owner, 2026-12-27), or sooner when
   their longest word needs it to fit.
 - **Phones.** The picture keeps its full height and can be panned sideways. It drifts to
@@ -3874,7 +3880,8 @@ picture on top (left half from 760px) and the quote in Bebas with its source und
 - **The first screen** carries the event: the heading defaults to the event's title and
   the line to its date and place, in larger `sun` type, with the album button.
 
-**Reduced motion.** No drift, thirds or lock; the picture opens on its point, in colour.
+**Reduced motion.** No drift, thirds or lock; the picture opens on its point, in colour,
+with still brackets in `sun`.
 Without JavaScript it is in colour too.
 
 **Accessibility.** Real `<img>` with the alt text from the admin; ← and → pan.
@@ -3933,13 +3940,16 @@ dashed "Draft: hidden until they say yes" mark. Reduced motion: light on, badge 
 ### 13.86 Wall and invitation
 
 **Wall.** Film strips of square frames from the published events, under "The people in the
-room". It shows **only pictures the owner ticked "Show on the wall"** (off by default,
-D98). Each gives one tile, cropped around its focus point: **close** (35% of the
-picture's height) or **wide** (90%).
+room". It shows **only pictures the owner chose under "Show on the wall"** (off by default,
+D98). A picture gives **up to three faces**, each a square around its own spot with its own
+size, 10% to 100% of the picture's height (owner, 2026-12-27). Or it gives one tile around
+its focus point: **close** (35% of the picture's height) or **wide** (90%).
 
-- 4, 8 (from 760px) or 12 (from 1200px) across; 12 only from 36 pictures, so the wall is
+- 4, 8 (from 760px) or 12 (from 1200px) across; 12 only from 36 tiles, so the wall is
   never a thin strip (owner, 2026-12-27). Only full rows, at most 48 tiles, no picture
-  twice, events mixed. **Under 8 ticked pictures the whole section is hidden.**
+  from two events. **Under 8 tiles the whole section is hidden.**
+- **Order.** An event gives the first face of every picture, then the second ones, then the
+  third. Each event is spread evenly over the wall, so they stay mixed to the last row.
 - A few frames carry the pencil circle, the others on hover and focus. A tap opens the
   event; the name is "Open <title>".
 - Frames are grey (D99). The circled ones are in colour, the others on hover, on keyboard
@@ -3976,6 +3986,11 @@ returns both the point and the size.
 
 The opening photo (§14.32) uses the same control with **several points**: tap adds one,
 tapping one selects it, Delete removes it, 40 at most.
+
+**Faces for the wall** (owner, 2026-12-27) use it too, three at most, numbered. The chosen
+one has its own "How much to frame" slider, from 10% to 100% of the picture's height (35%
+until it is set). The brackets show the square the wall will cut, and each face has a square
+preview.
 
 Styled as the rest of the admin (D72), light and dark.
 
@@ -5514,7 +5529,7 @@ beside it from `lg`, above it on a phone:
 | When | First day and last day (optional). **"I don't know the exact day"** swaps them for "Date to show" ("2019 or 2020") |
 | Where | Place, optional |
 | **What do you have from this one?** | Four toggles: Photos, Video, Story, People I met. Each opens its section. Turning one off hides the section and keeps what was typed until you save; if it held something the save bar says so ("Saving removes 12 photos") |
-| Photos | The uploader of §13.22 (several at once, from the phone's gallery), up to 30. Each: the focus point (§13.87), description (alt), tag, heading, line, or "Show as a quote" (quote and source), and **Show on the wall** (off, then Close or Wide). Reorder by dragging or with up and down buttons. Three open, the rest behind "Show all" |
+| Photos | The uploader of §13.22 (several at once, from the phone's gallery), up to 30. Each: the focus point (§13.87), description (alt), tag, heading, line, or "Show as a quote" (quote and source), and **Show on the wall** (Off, Close, Wide, or Faces: up to three tapped on the photo, §13.87). Reorder by dragging or with up and down buttons. Three open, the rest behind "Show all" |
 | Video | A YouTube or Vimeo link, a line, a poster. Any other address is refused |
 | Story | 3,000 characters, with "4 screens so far" from the page's own function |
 | People I met | Up to 12. Name, who they are to you, how you met, a picture with its description, a link, and **"They said yes to being shown"**, off, with a "Draft" mark until it is on |

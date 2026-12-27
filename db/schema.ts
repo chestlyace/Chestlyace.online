@@ -637,10 +637,16 @@ export type CommunityPicture = {
 /** Where to look in a picture: 0 to 1 from its left and top. */
 export type FocusPoint = { focusX: number; focusY: number };
 
+/** A square of a picture: its middle, 0 to 1, and its share of the height, 0.1 to 1. */
+export type WallFace = { x: number; y: number; size: number };
+
 export type CommunityScreen = CommunityPicture &
   FocusPoint & {
     /** How much of the picture's height the brackets frame, 0.1 to 0.6; absent: 0.26. */
     focusSize?: number;
+    /** Where the picture is placed, 0 to 1, when that isn't its focus point. */
+    viewX?: number;
+    viewY?: number;
     tag?: string;
     tagFr?: string;
     heading?: string;
@@ -654,6 +660,8 @@ export type CommunityScreen = CommunityPicture &
     quoteSourceFr?: string;
     /** On the home page's wall, cropped close or wide; absent: not there. */
     wall?: "close" | "wide";
+    /** The faces it gives the wall instead, up to 3. */
+    wallFaces?: WallFace[];
   };
 
 export type CommunityPerson = {

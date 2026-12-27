@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getMessages } from "@/content/messages";
 import { openRadius, shutterHole } from "./blades";
 import { displaySize } from "@/components/community/event/parts";
-import { focusInBox, focusPosition, framePixels } from "./focus";
+import { byView, focusInBox, focusPosition, framePixels } from "./focus";
 import { isSlow, screenImage } from "./frames";
 import type { PublicCommunityEvent, PublicScreen } from "./public";
 import { eventPage, initials, nextEvent } from "./screens";
@@ -15,12 +15,15 @@ const picture = (over: Partial<PublicScreen> = {}): PublicScreen => ({
   focusX: 0.9,
   focusY: 0.5,
   focusSize: null,
+  viewX: null,
+  viewY: null,
   tag: null,
   heading: null,
   line: null,
   quote: null,
   quoteSource: null,
   wall: null,
+  wallFaces: [],
   ...over,
 });
 
@@ -190,7 +193,7 @@ describe("a picture on a screen (design.md §13.82)", () => {
     expect(framePixels(null, 600, phone)).toBe(156);
     expect(framePixels(undefined, 600, phone)).toBe(156);
     expect(framePixels(0.1, 300, phone)).toBe(56);
-    expect(framePixels(0.6, 900, phone)).toBe(312);
+    expect(framePixels(0.6, 900, phone)).toBe(367);
     expect(framePixels(0.4, 2160, { width: 1440, height: 700 })).toBe(630);
   });
 
@@ -234,6 +237,35 @@ describe("a picture on a screen (design.md §13.82)", () => {
     expect(screenImage(picture(), { small: false, share: 0.83 }).sizes).toBe(
       "max(100vw, 125vh)",
     );
+  });
+});
+
+describe("a picture placed by another spot than its brackets' (design.md §13.82)", () => {
+  const tall = { width: 1000, height: 1000, focusX: 0.5, focusY: 0.8 };
+
+  it("shows the view, and keeps the brackets on the focus point", () => {
+    const seen = { ...picture(tall), viewX: 0.5, viewY: 0.5 };
+    // Half of the height shows, from 25% to 75%.
+    expect(focusPosition(byView(seen), 2)).toBe("50% 50%");
+    expect(focusInBox({ ...seen, focusY: 0.7 }, 2)).toEqual({
+      x: 0.5,
+      y: expect.closeTo(0.9),
+    });
+  });
+
+  it("is its focus point when there is no view, each way", () => {
+    expect(byView(picture(tall))).toMatchObject({ focusX: 0.5, focusY: 0.8 });
+    expect(byView({ ...picture(tall), viewX: 0 })).toMatchObject({
+      focusX: 0,
+      focusY: 0.8,
+    });
+  });
+
+  it("goes to the page", () => {
+    const { screens } = page({
+      screens: [picture({ viewX: 0.2, viewY: 0.3 })],
+    });
+    expect(screens[0]).toMatchObject({ picture: { viewX: 0.2, viewY: 0.3 } });
   });
 });
 

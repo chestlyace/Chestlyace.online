@@ -13,13 +13,15 @@ export type Lock = Point & { key: number; leaving?: boolean };
 
 export const AT_ONCE = 4;
 /** Above this is the header. */
-const HEADER = 90;
+const HEADER = 76;
 
 /** A bracket, for a photo drawn `drawn` pixels high from its top to its bottom. */
 export const bracketSize = (drawn: number): number =>
   Math.round(Math.max(30, drawn * 0.067));
 
-/** The points nothing hides: not a badge, the title, the header or the screen's edge. */
+/**
+ * The points whose whole bracket shows: no badge, title, header or screen edge touches it.
+ */
 export function freePoints(
   points: readonly Point[],
   size: number,
@@ -36,20 +38,19 @@ export function freePoints(
     right: number;
   },
 ): Point[] {
-  const edge = size * 0.7;
-  const near = size * 0.12;
+  const half = size / 2;
   return points.filter(
     ({ x, y }) =>
-      x >= left + edge &&
-      x <= right - edge &&
-      y >= HEADER &&
-      y <= title - 30 &&
+      x - half >= left &&
+      x + half <= right &&
+      y - half >= HEADER &&
+      y + half <= title &&
       !cards.some(
         (card) =>
-          x > card.left - near &&
-          x < card.right + near &&
-          y > card.top - near &&
-          y < card.bottom + near,
+          x + half > card.left &&
+          x - half < card.right &&
+          y + half > card.top &&
+          y - half < card.bottom,
       ),
   );
 }

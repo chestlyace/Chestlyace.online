@@ -9,7 +9,7 @@ import { WallFrames } from "./WallFrames";
 import { WallPicture } from "./WallPicture";
 
 /** The frames somebody already circled. */
-const CIRCLED = new Set([1, 4, 11, 18, 26, 36]);
+const CIRCLED = new Set([4, 10, 14, 21, 28, 38]);
 
 const COLUMNS = {
   phone: { 4: "grid-cols-4" } as Record<number, string>,
@@ -61,11 +61,11 @@ export function Wall({
       >
         {tiles.map((tile, index) => {
           const [small, large] = WALL_WIDTHS.map((width) =>
-            tileImage(tile.picture, tile.size, width),
+            tileImage(tile.picture, tile.crop, width),
           );
           return (
             <li
-              key={tile.picture.url}
+              key={tile.key}
               className={cn(
                 index < phone.shown ? "block" : "hidden",
                 index < tablet.shown

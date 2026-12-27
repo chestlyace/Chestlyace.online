@@ -80,6 +80,17 @@ describe("a Community event's pictures", () => {
       expect(urls).toContain(one.split(" ")[0]);
   });
 
+  it("include both sizes of each of the wall's faces", () => {
+    const wallFaces = [
+      { x: 0.2, y: 0.4, size: 0.4 },
+      { x: 0.8, y: 0.4, size: 0.4 },
+    ];
+    const urls = communityEventUrls(
+      event({ screens: [picture("a"), picture("b", { wallFaces })] }),
+    );
+    expect(of(urls, "b")).toHaveLength(5 + 4);
+  });
+
   it("include a badge picture of its own and a video's still", () => {
     const urls = communityEventUrls(
       event({
