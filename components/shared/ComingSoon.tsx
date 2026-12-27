@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { getMessages } from "@/content/messages";
 import { DEFAULT_LANG, localizedPath, type Lang } from "@/lib/i18n";
-import { siteUrl, type PublicSiteKey } from "@/lib/sites";
+import { siteUrl, type SharedChromeSite } from "@/lib/sites";
 import { Button } from "./Button";
 import { Container } from "./Container";
 import { Reveal } from "./Reveal";
@@ -14,7 +14,7 @@ export function ComingSoon({
   site,
   lang = DEFAULT_LANG,
 }: {
-  site: Exclude<PublicSiteKey, "main">;
+  site: Exclude<SharedChromeSite, "main">;
   lang?: Lang;
 }) {
   const m = getMessages(lang).comingSoon;

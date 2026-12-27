@@ -3,6 +3,8 @@ import {
   decideRoute,
   isSharedDraftPath,
   overridesAllowed,
+  COMMUNITY_PUBLIC,
+  LISTED_SITE_KEYS,
   PUBLIC_SITE_KEYS,
   siteFromHost,
   type RoutingInput,
@@ -559,5 +561,38 @@ describe("the private host us.chestlyace.me (#195)", () => {
 
   it("is never listed as a public site", () => {
     expect(PUBLIC_SITE_KEYS).not.toContain("us");
+  });
+});
+
+describe("community.chestlyace.me (D98)", () => {
+  const at = (pathname: string, host = "community.chestlyace.me") =>
+    decideRoute({
+      host,
+      pathname,
+      siteParam: null,
+      siteCookie: undefined,
+      allowOverride: false,
+    });
+
+  it("answers on its own host, in both languages", () => {
+    expect(siteFromHost("community.localhost:3000")).toBe("community");
+    expect(at("/")).toMatchObject({ pathname: "/sites/community/en" });
+    expect(at("/fr/events/example")).toMatchObject({
+      pathname: "/sites/community/fr/events/example",
+    });
+    expect(at("/robots.txt")).toMatchObject({
+      pathname: "/sites/community/robots.txt",
+    });
+    expect(at("/api/admin/community-events")).toEqual({ kind: "not-found" });
+  });
+
+  it("is in no other site's menu until it opens", () => {
+    expect(PUBLIC_SITE_KEYS).toEqual([
+      "main",
+      "creatives",
+      "community",
+      "blog",
+    ]);
+    expect(LISTED_SITE_KEYS.includes("community")).toBe(COMMUNITY_PUBLIC);
   });
 });

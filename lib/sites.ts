@@ -6,6 +6,11 @@ export const SITES = {
     host: "creatives.chestlyace.me",
     devHost: "creatives.localhost:3000",
   },
+  // The tech events the owner showed up for (D98).
+  community: {
+    host: "community.chestlyace.me",
+    devHost: "community.localhost:3000",
+  },
   blog: { host: "blog.chestlyace.me", devHost: "blog.localhost:3000" },
   // The owner's panel (D71): a host of its own, never listed in the public
   // Sites menu or footer.
@@ -22,15 +27,31 @@ export type SiteKey = keyof typeof SITES;
 
 export const SITE_KEYS = Object.keys(SITES) as SiteKey[];
 
-// The sites visitors can go to: what the Sites menu and the footer list.
+// The sites visitors can go to.
 export type PublicSiteKey = Exclude<SiteKey, "admin" | "us">;
 export const PUBLIC_SITE_KEYS = SITE_KEYS.filter(
   (key): key is PublicSiteKey => key !== "admin" && key !== "us",
 );
 
+/**
+ * Whether Community is open to everyone (docs/architecture.md, D98): `false` until step
+ * 14b.5. Until then its host answers, so the owner can try it, but search engines are
+ * turned away and no other site lists it.
+ */
+export const COMMUNITY_PUBLIC: boolean = false;
+
+/** What the other sites' menus and footers list. */
+export const LISTED_SITE_KEYS = PUBLIC_SITE_KEYS.filter(
+  (key) => key !== "community" || COMMUNITY_PUBLIC,
+);
+
+/** The sites with the shared header and footer; Community has its own. */
+export type SharedChromeSite = Exclude<PublicSiteKey, "community">;
+
 export const SITE_LABELS: Record<SiteKey, string> = {
   main: "Dev",
   creatives: "Creatives",
+  community: "Community",
   blog: "Blog",
   admin: "Admin",
   us: "Us",
@@ -61,6 +82,7 @@ export function siteFromHost(host: string | null | undefined): SiteKey {
 const URL_OVERRIDES: Record<SiteKey, string | undefined> = {
   main: process.env.NEXT_PUBLIC_MAIN_URL,
   creatives: process.env.NEXT_PUBLIC_CREATIVES_URL,
+  community: process.env.NEXT_PUBLIC_COMMUNITY_URL,
   blog: process.env.NEXT_PUBLIC_BLOG_URL,
   admin: process.env.NEXT_PUBLIC_ADMIN_URL,
   us: undefined,

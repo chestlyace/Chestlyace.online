@@ -1,0 +1,103 @@
+import { cropUrl, resizedUrl } from "@/lib/cloudinary";
+import { focusPosition, type Point } from "./focus";
+
+// Cutting pictures on the server that keeps them (design.md §13.86, §14.29), so a phone
+// never downloads the parts it does not show. Pure.
+
+export type Box = { x: number; y: number; width: number; height: number };
+type Size = { width: number; height: number };
+type Focused = Size & { focusX: number; focusY: number };
+
+const clamp = (value: number, most: number) =>
+  Math.min(Math.max(0, most), Math.max(0, value));
+
+/**
+ * The largest box of a shape (width over height) inside a picture, `share` of its height
+ * at most, as near its focus point as the edges allow. In whole pixels.
+ */
+export function cropBox(
+  picture: Focused,
+  ratio: number,
+  { share = 1, bottom = false }: { share?: number; bottom?: boolean } = {},
+): Box {
+  const height = Math.floor(
+    Math.min(picture.height * share, picture.width / ratio),
+  );
+  const width = Math.min(picture.width, Math.floor(height * ratio));
+  return {
+    width,
+    height,
+    x: Math.round(
+      clamp(picture.focusX * picture.width - width / 2, picture.width - width),
+    ),
+    y: Math.round(
+      bottom
+        ? picture.height - height
+        : clamp(
+            picture.focusY * picture.height - height / 2,
+            picture.height - height,
+          ),
+    ),
+  };
+}
+
+/** The opening photo's two shapes: a phone's and a laptop's. */
+export const HERO_SHAPES = {
+  tall: { ratio: 9 / 16, widths: [480, 720, 1080] },
+  wide: { ratio: 16 / 9, widths: [1100, 1600, 2400] },
+} as const;
+export type HeroShape = keyof typeof HERO_SHAPES;
+/** Which one: the media query of the `<picture>` and of the brackets. */
+export const TALL_SCREEN = "(max-aspect-ratio: 3/4)";
+
+/** The part of the photo a shape shows, resting on the photo's bottom edge. */
+export const heroBox = (picture: Focused, shape: HeroShape): Box =>
+  cropBox(picture, HERO_SHAPES[shape].ratio, { bottom: true });
+
+export function heroSrcSet(
+  picture: Focused & { url: string },
+  shape: HeroShape,
+): string {
+  const box = heroBox(picture, shape);
+  const cut = cropUrl(picture.url, box, box.width);
+  if (!cut) return picture.url;
+  return HERO_SHAPES[shape].widths
+    .map((width) => `${cropUrl(picture.url, box, width)} ${width}w`)
+    .join(", ");
+}
+
+/**
+ * Where a point of the whole photo is on the screen, in pixels, when `box` of it covers a
+ * view from its bottom edge up. Null when it is outside.
+ */
+export function pointInView(
+  point: Point,
+  picture: Size,
+  box: Box,
+  view: Size,
+): Point | null {
+  const scale = Math.max(view.width / box.width, view.height / box.height);
+  const x =
+    (point.x * picture.width - box.x - box.width / 2) * scale + view.width / 2;
+  const y =
+    view.height - (box.y + box.height - point.y * picture.height) * scale;
+  return x >= 0 && y >= 0 && x <= view.width && y <= view.height
+    ? { x, y }
+    : null;
+}
+
+/** A square of the wall: 35% of the picture's height, or 90%. */
+export function tileImage(
+  picture: Focused & { url: string },
+  size: "close" | "wide",
+  width: number,
+): { src: string; position: string } {
+  const box = cropBox(picture, 1, { share: size === "close" ? 0.35 : 0.9 });
+  const cut = cropUrl(picture.url, box, width);
+  return cut
+    ? { src: cut, position: "50% 50%" }
+    : {
+        src: resizedUrl(picture.url, width),
+        position: focusPosition(picture, 1),
+      };
+}

@@ -3692,8 +3692,8 @@ hand, in the admin's list and as the editor's live preview.
 
 **Anatomy.** Strap (18px, woven) → metal clip → card (ratio 1 : 1.46, radius 12px, a
 slot at the top). The card's top half is the **picture**; its lower half has the badge
-name (Bebas; one step smaller over 16 characters, two over 22, so 28 fit with a
-two-line date) and the date (bold, 13px or more).
+name (Bebas; one step smaller over 16 characters or a word over 9, two over 22 or a
+word over 11, so 28 fit with a two-line date) and the date (bold, 13px or more).
 
 - **Picture**, the first that exists: the badge image; the first screen's picture,
   held on its focus point; the woven pattern. On the pattern the optional **badge note**
@@ -3795,7 +3795,9 @@ on that page.
 **Accessibility.** A modal dialog named by the event; focus moves in, is trapped, and
 returns to the badge. Escape or a tap outside puts it back. The hidden face is `inert`
 and the back's text is what a screen reader gets. On short landscape screens (under
-480px) the back drops When and Where, which the event page repeats.
+480px) the badge stands to the left with the buttons beside it, and its back drops When
+and Where, which the event page repeats. Long words on the back shrink to fit, never
+under 13px.
 
 **Reduced motion.** Opens already showing its back.
 

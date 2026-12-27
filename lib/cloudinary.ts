@@ -282,3 +282,20 @@ export function placeholderUrl(url: string): string | null {
     return null;
   }
 }
+
+/**
+ * A part of a Cloudinary image, in pixels of the stored picture, at most `width` wide.
+ * Null for anything else: the page then crops it itself.
+ */
+export function cropUrl(
+  url: string,
+  box: { x: number; y: number; width: number; height: number },
+  width: number,
+): string | null {
+  const resized = resizedUrl(url, width);
+  if (resized === url) return null;
+  return resized.replace(
+    "/image/upload/",
+    `/image/upload/c_crop,g_north_west,h_${box.height},w_${box.width},x_${box.x},y_${box.y}/`,
+  );
+}

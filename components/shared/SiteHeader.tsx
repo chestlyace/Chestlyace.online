@@ -1,6 +1,6 @@
 import { getMessages } from "@/content/messages";
 import { localizedPath, type Lang } from "@/lib/i18n";
-import { PUBLIC_SITE_KEYS, siteUrl, type PublicSiteKey } from "@/lib/sites";
+import { LISTED_SITE_KEYS, siteUrl, type SharedChromeSite } from "@/lib/sites";
 import { languageLabels } from "@/lib/i18n/labels";
 import { BLOG_NAV } from "@/lib/blog/nav";
 import { CREATIVES_NAV } from "@/lib/creatives/nav";
@@ -12,11 +12,11 @@ export function SiteHeader({
   site,
   lang,
 }: {
-  site: PublicSiteKey;
+  site: SharedChromeSite;
   lang: Lang;
 }) {
   const m = getMessages(lang).chrome;
-  const sites: HeaderSite[] = PUBLIC_SITE_KEYS.map((key) => ({
+  const sites: HeaderSite[] = LISTED_SITE_KEYS.map((key) => ({
     key,
     label: m.siteNames[key],
     description: m.siteDescriptions[key],
