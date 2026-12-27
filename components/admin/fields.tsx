@@ -11,6 +11,8 @@ import { cardTemplateOf } from "@/lib/covers/templates";
 import { CardTemplateField } from "./CardTemplateField";
 import { CoverGenerator } from "./CoverGenerator";
 import { Switch } from "./Switch";
+import { FillingLines } from "./TranslateButton";
+import type { FieldDraft } from "./useFrenchDraft";
 import { Dropzone, useUploads } from "./BulkUpload";
 import { UploadField } from "./UploadField";
 
@@ -28,7 +30,11 @@ type Props = {
   values?: Values;
   /** The entry being edited, if it is saved. */
   itemId?: number;
+  /** A French field's Translate again, "AI draft" mark and state (design.md §13.75). */
+  draft?: FieldDraft;
 };
+
+const FADE = "motion-safe:animate-[hero-fade-in_200ms_ease-out]";
 
 // "(optional)" after the label marks the optional fields; the rest need a value.
 const COUNTER_FROM = 0.8;
@@ -70,12 +76,15 @@ const imageWithScheme = (value: string) =>
 export function AdminField({
   field,
   value,
-  error,
+  error: problem,
   onChange,
   onBlur,
   values = {},
   itemId,
+  draft,
 }: Props) {
+  const error = problem ?? draft?.error;
+  const filling = draft?.filling ?? false;
   const uid = useId();
   const id = `field-${field.name}-${uid.replace(/:/g, "")}`;
   const describedBy =
@@ -202,6 +211,7 @@ export function AdminField({
         describedBy={describedBy}
         onChange={onChange}
         onBlur={() => onBlur()}
+        draft={draft}
       />
     );
   }
@@ -215,14 +225,18 @@ export function AdminField({
       optional={field.optional}
       helper={field.helper}
       error={error}
+      mark={draft?.mark}
+      action={draft?.action}
     >
       {field.type === "long" ? (
-        <>
+        <div className="relative">
           <textarea
             id={id}
             name={field.name}
             value={text}
-            placeholder={field.placeholder}
+            placeholder={filling ? undefined : field.placeholder}
+            readOnly={filling}
+            aria-busy={filling || undefined}
             onChange={(event) => onChange(event.target.value)}
             onBlur={() => onBlur()}
             aria-invalid={invalid}
@@ -231,10 +245,12 @@ export function AdminField({
             className={cn(
               fieldControl,
               "min-h-40 max-h-[30rem] resize-y px-4 py-3",
+              draft?.fresh && FADE,
             )}
           />
+          {filling && !text && <FillingLines count={2} className="top-4" />}
           <Counter length={text.length} max={field.max} id={`${id}-count`} />
-        </>
+        </div>
       ) : field.type === "select" ? (
         <select
           id={id}
@@ -344,17 +360,21 @@ export function AdminField({
           )}
         </>
       ) : (
-        <>
+        <div className="relative">
           <input
             id={id}
             name={field.name}
             type="text"
+            readOnly={filling}
+            aria-busy={filling || undefined}
             inputMode={field.type === "url" ? "url" : undefined}
             autoComplete="off"
             spellCheck={field.type === "text" ? undefined : false}
             placeholder={
               field.type === "text"
-                ? field.placeholder
+                ? filling
+                  ? undefined
+                  : field.placeholder
                 : field.type === "url"
                   ? "https://…"
                   : undefined
@@ -372,12 +392,13 @@ export function AdminField({
             }}
             aria-invalid={invalid}
             aria-describedby={describedBy}
-            className={cn(fieldControl, "h-12 px-4")}
+            className={cn(fieldControl, "h-12 px-4", draft?.fresh && FADE)}
           />
+          {filling && !text && <FillingLines count={1} className="top-4" />}
           {field.type === "text" && (
             <Counter length={text.length} max={field.max} id={`${id}-count`} />
           )}
-        </>
+        </div>
       )}
     </FormField>
   );
@@ -394,6 +415,7 @@ function TagList({
   describedBy,
   onChange,
   onBlur,
+  draft,
 }: {
   id: string;
   field: Extract<FieldDef, { type: "tags" }>;
@@ -402,8 +424,10 @@ function TagList({
   describedBy?: string;
   onChange: (value: string[]) => void;
   onBlur: () => void;
+  draft?: FieldDraft;
 }) {
-  const [draft, setDraft] = useState("");
+  const filling = draft?.filling ?? false;
+  const [typed, setTyped] = useState("");
   const [notice, setNotice] = useState("");
   const chips = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -422,14 +446,15 @@ function TagList({
     }
     setNotice("");
     onChange([...value, item]);
-    setDraft("");
+    setTyped("");
   };
 
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (filling) return;
     if (event.key === "Enter" || event.key === ",") {
       event.preventDefault();
-      add(draft);
-    } else if (event.key === "Backspace" && draft === "" && value.length > 0) {
+      add(typed);
+    } else if (event.key === "Backspace" && typed === "" && value.length > 0) {
       onChange(value.slice(0, -1));
     }
   };
@@ -450,11 +475,14 @@ function TagList({
       optional={field.optional}
       helper={notice ? undefined : field.helper}
       error={error}
+      mark={draft?.mark}
+      action={draft?.action}
     >
       <div
         className={cn(
           fieldControl,
-          "flex min-h-12 flex-wrap items-center gap-2 px-3 py-2",
+          "relative flex min-h-12 flex-wrap items-center gap-2 px-3 py-2",
+          draft?.fresh && FADE,
         )}
         aria-invalid={error ? true : undefined}
       >
@@ -466,6 +494,7 @@ function TagList({
             {item}
             <button
               type="button"
+              disabled={filling}
               ref={(node) => {
                 chips.current[index] = node;
               }}
@@ -490,18 +519,25 @@ function TagList({
         <input
           id={id}
           type="text"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
           onKeyDown={onKey}
           onBlur={() => {
-            add(draft);
+            add(typed);
             onBlur();
           }}
           autoComplete="off"
+          readOnly={filling}
+          aria-busy={filling || undefined}
           aria-describedby={describedBy}
-          placeholder={value.length === 0 ? `Add a ${field.itemLabel}…` : ""}
+          placeholder={
+            value.length === 0 && !filling ? `Add a ${field.itemLabel}…` : ""
+          }
           className="min-w-32 flex-1 bg-transparent py-1 text-[1.0625rem] text-foreground outline-none placeholder:text-muted"
         />
+        {filling && value.length === 0 && (
+          <FillingLines count={1} className="top-4" />
+        )}
       </div>
       {notice && (
         <p role="status" className="mt-1.5 text-sm text-muted">

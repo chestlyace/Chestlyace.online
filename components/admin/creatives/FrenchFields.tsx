@@ -3,9 +3,12 @@
 import { FormField, fieldControl } from "@/components/shared/FormField";
 import type { FieldDef } from "@/lib/admin/config";
 import type { Credit, FrenchValues, Picture } from "@/lib/admin/creativesForm";
+import { creditKey, pictureKey } from "@/lib/admin/frenchDraft";
 import { TRANSLATION_LIMITS } from "@/lib/i18n/translatable";
 import { cn } from "@/lib/cn";
 import { AdminField } from "../fields";
+import { FillingLines } from "../TranslateButton";
+import type { FrenchDraft } from "../useFrenchDraft";
 
 // The French side of a design piece's or an event's editor (docs/i18n.md §5, §10): each
 // translatable text field beside its English, the cover's description, each picture's
@@ -14,6 +17,12 @@ import { AdminField } from "../fields";
 
 const hint = (value: unknown) =>
   typeof value === "string" ? value.replace(/\s+/g, " ").slice(0, 120) : "";
+
+// The model's French can be longer than a field takes; typing can't.
+const tooLong = (value: unknown, max: number) =>
+  typeof value === "string" && value.trim().length > max
+    ? `Keep it under ${max} characters.`
+    : undefined;
 
 export function FrenchFields({
   defs,
@@ -27,6 +36,7 @@ export function FrenchFields({
   errors,
   onImages,
   onCredits,
+  draft,
 }: {
   /** The editor's English field definitions: the ones with a French version are shown. */
   defs: FieldDef[];
@@ -41,34 +51,67 @@ export function FrenchFields({
   errors: Record<string, string | undefined>;
   onImages: (images: Picture[]) => void;
   onCredits?: (credits: Credit[]) => void;
+  draft: FrenchDraft;
 }) {
-  const textareaLike = (
+  const line = (
+    key: string,
     id: string,
     label: string,
     value: string,
     placeholder: string,
     set: (value: string) => void,
     max: number,
-  ) => (
-    <FormField
-      id={id}
-      label={label}
-      optional
-      helper="Empty: the English is shown."
-    >
-      <input
+  ) => {
+    const own = draft.field(key, label);
+    const filling = own?.filling ?? false;
+    const error = own?.error ?? tooLong(value, max);
+    return (
+      <FormField
+        key={id}
         id={id}
-        name={id}
-        lang="fr"
-        value={value}
-        maxLength={max}
-        placeholder={placeholder}
-        autoComplete="off"
-        onChange={(event) => set(event.target.value)}
-        className={cn(fieldControl, "h-12 px-4")}
-      />
-    </FormField>
-  );
+        label={label}
+        optional
+        helper="Empty: the English is shown."
+        error={error}
+        mark={own?.mark}
+        action={own?.action}
+      >
+        <div className="relative">
+          <input
+            id={id}
+            name={id}
+            lang="fr"
+            value={value}
+            maxLength={max}
+            placeholder={filling ? undefined : placeholder}
+            readOnly={filling}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${id}-error` : `${id}-help`}
+            aria-busy={filling || undefined}
+            autoComplete="off"
+            onChange={(event) => {
+              set(event.target.value);
+              draft.edited(key);
+            }}
+            className={cn(
+              fieldControl,
+              "h-12 px-4",
+              own?.fresh && "motion-safe:animate-[hero-fade-in_200ms_ease-out]",
+            )}
+          />
+          {filling && !value && <FillingLines count={1} className="top-4" />}
+        </div>
+      </FormField>
+    );
+  };
+
+  // French over its limit is a problem of the pictures or the credits.
+  const listError = (text?: string) =>
+    text && (
+      <p role="alert" className="text-sm text-danger">
+        {text}
+      </p>
+    );
 
   return (
     <section
@@ -102,14 +145,19 @@ export function FrenchFields({
               } as FieldDef
             }
             value={value ?? (def.type === "tags" ? [] : "")}
-            error={errors[`fr:${def.name}`]}
-            onChange={(next) => onField(def.name, next as string | string[])}
+            error={errors[`fr:${def.name}`] ?? tooLong(value, limit)}
+            draft={draft.field(def.name, def.label)}
+            onChange={(next) => {
+              onField(def.name, next as string | string[]);
+              draft.edited(def.name);
+            }}
             onBlur={() => undefined}
           />
         );
       })}
 
-      {textareaLike(
+      {line(
+        "coverAlt",
         "fr:coverAlt",
         "Cover description (French)",
         (french.coverAlt as string) ?? "",
@@ -119,8 +167,9 @@ export function FrenchFields({
       )}
 
       {images.length > 0 && (
-        <div className="grid gap-4">
+        <div data-section="images" tabIndex={-1} className="grid gap-4">
           <h2 className="text-h3">Pictures</h2>
+          {listError(errors.images)}
           {images.map((picture, index) => (
             <div
               key={picture.url}
@@ -132,7 +181,8 @@ export function FrenchFields({
                 alt=""
                 className="h-16 w-24 rounded-sm object-cover"
               />
-              {textareaLike(
+              {line(
+                pictureKey(picture.url, "alt"),
                 `fr:image-${index}-alt`,
                 `Picture ${index + 1} description (French)`,
                 picture.altFr ?? "",
@@ -146,7 +196,8 @@ export function FrenchFields({
                 200,
               )}
               {captions &&
-                textareaLike(
+                line(
+                  pictureKey(picture.url, "caption"),
                   `fr:image-${index}-caption`,
                   `Picture ${index + 1} caption (French)`,
                   picture.captionFr ?? "",
@@ -165,10 +216,12 @@ export function FrenchFields({
       )}
 
       {credits && credits.length > 0 && onCredits && (
-        <div className="grid gap-4">
+        <div data-section="credits" tabIndex={-1} className="grid gap-4">
           <h2 className="text-h3">Credits</h2>
+          {listError(errors.credits)}
           {credits.map((credit, index) =>
-            textareaLike(
+            line(
+              creditKey(index),
               `fr:credit-${index}-role`,
               `${credit.name || `Credit ${index + 1}`}: role (French)`,
               credit.roleFr ?? "",
@@ -179,7 +232,7 @@ export function FrenchFields({
                     i === index ? { ...c, roleFr: value } : c,
                   ),
                 ),
-              60,
+              200,
             ),
           )}
         </div>

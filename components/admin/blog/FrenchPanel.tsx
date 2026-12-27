@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/shared/Button";
 import { FormField, fieldControl } from "@/components/shared/FormField";
-import { SkeletonBlock } from "@/components/shared/Skeleton";
 import type { FrenchPost } from "@/lib/admin/blogForm";
 import {
   canTranslateAgain,
@@ -14,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { AdminField } from "../fields";
 import {
   AiDraftMark,
+  FillingLines,
   TranslateAgain,
   TranslateButton,
   canTranslate,
@@ -22,37 +22,6 @@ import {
 } from "../TranslateButton";
 
 type Errors = Record<string, string | undefined>;
-
-const LINE_WIDTHS = ["66%", "58%", "40%"];
-
-// The skeleton lines (design.md §13.65) of a field the model is writing, where its
-// text will be. A field is filled with `tile`, the skeleton's own colour, so the
-// lines take `border` to be seen on it.
-function FillingLines({
-  count,
-  className,
-}: {
-  count: number;
-  className?: string;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute inset-x-4 grid max-w-md gap-3",
-        className,
-      )}
-    >
-      {LINE_WIDTHS.slice(0, count).map((width) => (
-        <SkeletonBlock
-          key={width}
-          className="h-4"
-          style={{ width, background: "var(--border)" }}
-        />
-      ))}
-    </div>
-  );
-}
 
 // The French version of a post (docs/i18n.md §5): its title, description, cover
 // description and series, the text as markdown, and the switch that puts it live. The

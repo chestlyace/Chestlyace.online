@@ -22,6 +22,12 @@ import {
   type EventForm,
   type PieceForm,
 } from "@/lib/admin/creativesForm";
+import {
+  creditLines,
+  fieldLines,
+  fillCreative,
+  pictureLines,
+} from "@/lib/admin/frenchDraft";
 import { slugify } from "@/lib/admin/order";
 import { CREATIVES_RESOURCES } from "@/lib/admin/resources";
 import { AdminField } from "../fields";
@@ -29,6 +35,7 @@ import { SaveBar } from "../SaveBar";
 import { useConfirm } from "../ConfirmDialog";
 import { useToast } from "../Toast";
 import { useUnsavedChanges } from "../UnsavedGuard";
+import { useFrenchDraft } from "../useFrenchDraft";
 import { CoverField, PictureList } from "./CreativeImages";
 import { CreditsField } from "./CreditsField";
 import { FrenchFields } from "./FrenchFields";
@@ -245,6 +252,24 @@ export function CreativeEditor({
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // Translate with AI (design.md §13.75): drafts the French, unsaved.
+  const translatable = design ? "design-pieces" : "photo-events";
+  const draft = useFrenchDraft({
+    resource: translatable,
+    id: itemId,
+    lines: [
+      ...fieldLines(
+        translatable,
+        Object.keys(TRANSLATABLE[translatable]),
+        (name) => (name === "coverAlt" ? form.coverAlt : form.fields[name]),
+        (name) => form.french[name],
+      ),
+      ...pictureLines(form.images, !design),
+      ...creditLines(form.credits ?? []),
+    ],
+    onFill: (filled) => setForm((now) => fillCreative(now, filled)),
+  });
+
   const dirty = !same(form, saved);
   useUnsavedChanges(dirty);
 
@@ -265,6 +290,12 @@ export function CreativeEditor({
   const clearError = (key: string) =>
     setErrors(({ [key]: _gone, ...rest }) => (void _gone, rest));
 
+  /** The French field that is too long, when the French is on screen. */
+  const frenchProblem = () =>
+    formRef.current?.querySelector<HTMLElement>(
+      '#creative-french [aria-invalid="true"]',
+    );
+
   const focusFirst = (found: Record<string, string>) => {
     const order = [
       ...(design ? DESIGN_FIELDS : EVENT_FIELDS).map((f) => f.name),
@@ -276,11 +307,13 @@ export function CreativeEditor({
     // A problem in the French text: open that tab.
     if (found.french) {
       setLang("fr");
+      window.setTimeout(() => frenchProblem()?.focus(), 0);
       return;
     }
     const first = order.find((name) => found[name]);
     if (!first) return;
     const target =
+      frenchProblem() ??
       formRef.current?.querySelector<HTMLElement>(
         `[name="${first}"], [id^="field-${first}-"]`,
       ) ??
@@ -315,6 +348,7 @@ export function CreativeEditor({
       return;
     }
     setSaving(true);
+    const settled = draft.saving();
     try {
       const response = await fetch(
         itemId
@@ -332,6 +366,7 @@ export function CreativeEditor({
       };
       if (response.ok) {
         setSaved(form);
+        settled();
         toast.success(
           form.fields.isPublished
             ? "Saved. It's live on the site."
@@ -413,45 +448,46 @@ export function CreativeEditor({
         </p>
       )}
 
-      <div
-        role="tablist"
-        aria-label="Language"
-        className="mb-8 inline-flex rounded-full border border-border bg-tile p-1"
-      >
-        {(
-          [
-            ["en", "English"],
-            ["fr", "Français"],
-          ] as const
-        ).map(([code, name]) => (
-          <button
-            key={code}
-            type="button"
-            role="tab"
-            id={`creative-tab-${code}`}
-            aria-selected={lang === code}
-            onClick={() => setLang(code)}
-            className={cn(
-              "type-label h-9 rounded-full px-5 transition-colors duration-150",
-              lang === code
-                ? "bg-primary text-primary-foreground"
-                : "text-muted hover:text-foreground",
-            )}
-          >
-            {name}
-          </button>
-        ))}
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div
+          role="tablist"
+          aria-label="Language"
+          className="inline-flex self-start rounded-full border border-border bg-tile p-1"
+        >
+          {(
+            [
+              ["en", "English"],
+              ["fr", "Français"],
+            ] as const
+          ).map(([code, name]) => (
+            <button
+              key={code}
+              type="button"
+              role="tab"
+              id={`creative-tab-${code}`}
+              aria-selected={lang === code}
+              onClick={() => setLang(code)}
+              className={cn(
+                "type-label h-9 rounded-full px-5 transition-colors duration-150",
+                lang === code
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted hover:text-foreground",
+              )}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        {lang === "fr" && draft.button}
       </div>
 
       {lang === "fr" ? (
         <FrenchFields
           defs={(design ? DESIGN_FIELDS : EVENT_FIELDS).filter((field) =>
-            Object.hasOwn(
-              TRANSLATABLE[design ? "design-pieces" : "photo-events"],
-              field.name,
-            ),
+            Object.hasOwn(TRANSLATABLE[translatable], field.name),
           )}
           english={form.fields}
+          draft={draft}
           french={form.french}
           onField={(name, value) =>
             setForm({ ...form, french: { ...form.french, [name]: value } })

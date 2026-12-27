@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   adminConfig,
+  apiName,
   emptyFrenchValues,
   englishValues,
+  frName,
   frenchFields,
   isFrName,
+  plainName,
   toValues,
   translatableNames,
   translationsBody,
@@ -17,6 +20,7 @@ import {
   type AdminRow,
   type Values,
 } from "@/lib/admin/config";
+import { fieldLines } from "@/lib/admin/frenchDraft";
 import { slugify } from "@/lib/admin/order";
 import { findEditable } from "@/lib/admin/resources";
 import { AdminField } from "./fields";
@@ -24,6 +28,7 @@ import { SaveBar } from "./SaveBar";
 import { useConfirm } from "./ConfirmDialog";
 import { useToast } from "./Toast";
 import { useUnsavedChanges } from "./UnsavedGuard";
+import { useFrenchDraft } from "./useFrenchDraft";
 
 const same = (a: Values, b: Values) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -49,7 +54,8 @@ export function EditorForm({
   const start = { ...emptyFrenchValues(config), ...initial };
   const [values, setValues] = useState<Values>(start);
   const [saved, setSaved] = useState<Values>(start);
-  const hasFrench = translatableNames(config).length > 0;
+  const names = translatableNames(config);
+  const hasFrench = names.length > 0;
   const [lang, setLang] = useState<"en" | "fr">("en");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -67,6 +73,29 @@ export function EditorForm({
   const slugField = config.groups
     .flatMap((group) => group.fields)
     .find((field) => field.type === "slug");
+
+  // Translate with AI (design.md §13.75): drafts the French fields, unsaved.
+  const draft = useFrenchDraft({
+    resource: apiName(config),
+    id: itemId,
+    lines: fieldLines(
+      apiName(config),
+      names,
+      (name) => values[name],
+      (name) => values[frName(name)],
+    ),
+    onFill: (filled) => {
+      const french = Object.fromEntries(
+        Object.entries(filled).map(([name, text]) => [frName(name), text]),
+      );
+      setValues((now) => ({ ...now, ...french }));
+      setErrors((now) =>
+        Object.fromEntries(
+          Object.entries(now).filter(([name]) => !Object.hasOwn(french, name)),
+        ),
+      );
+    },
+  });
 
   const dirty = !same(values, saved);
   useUnsavedChanges(dirty);
@@ -94,6 +123,7 @@ export function EditorForm({
       }
     }
     setValues(next);
+    if (isFrName(name)) draft.edited(plainName(name));
     // Once a field has shown an error it is re-checked as you type.
     if (errors[name]) check(name, next);
   };
@@ -172,6 +202,7 @@ export function EditorForm({
     };
 
     setSaving(true);
+    const settled = draft.saving();
     try {
       const response = await fetch(
         itemId
@@ -195,7 +226,17 @@ export function EditorForm({
         // what the form shows from now on.
         const kept = result.item ? toValues(config, result.item) : values;
         setSaved(kept);
-        setValues(kept);
+        // A field that changed while this was on its way keeps its new text, unsaved.
+        setValues((now) => ({
+          ...kept,
+          ...Object.fromEntries(
+            Object.entries(now).filter(
+              ([name, value]) =>
+                JSON.stringify(value) !== JSON.stringify(values[name]),
+            ),
+          ),
+        }));
+        settled();
         const live = !config.hasPublished || values.isPublished === true;
         toast.success(
           result.art
@@ -266,35 +307,38 @@ export function EditorForm({
       )}
 
       {hasFrench && (
-        <div
-          role="tablist"
-          aria-label="Language"
-          className="mb-8 inline-flex rounded-full border border-border bg-tile p-1"
-        >
-          {(
-            [
-              ["en", "English"],
-              ["fr", "Français"],
-            ] as const
-          ).map(([code, name]) => (
-            <button
-              key={code}
-              type="button"
-              role="tab"
-              id={`tab-${code}`}
-              aria-selected={lang === code}
-              aria-controls="editor-fields"
-              onClick={() => setLang(code)}
-              className={
-                "type-label h-9 rounded-full px-5 transition-colors duration-150 " +
-                (lang === code
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted hover:text-foreground")
-              }
-            >
-              {name}
-            </button>
-          ))}
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div
+            role="tablist"
+            aria-label="Language"
+            className="inline-flex self-start rounded-full border border-border bg-tile p-1"
+          >
+            {(
+              [
+                ["en", "English"],
+                ["fr", "Français"],
+              ] as const
+            ).map(([code, name]) => (
+              <button
+                key={code}
+                type="button"
+                role="tab"
+                id={`tab-${code}`}
+                aria-selected={lang === code}
+                aria-controls="editor-fields"
+                onClick={() => setLang(code)}
+                className={
+                  "type-label h-9 rounded-full px-5 transition-colors duration-150 " +
+                  (lang === code
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted hover:text-foreground")
+                }
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {lang === "fr" && draft.button}
         </div>
       )}
 
@@ -311,6 +355,7 @@ export function EditorForm({
                 field={field}
                 value={values[field.name]}
                 error={errors[field.name]}
+                draft={draft.field(plainName(field.name), field.label)}
                 onChange={(value) => change(field.name, value)}
                 onBlur={(fixed) =>
                   check(

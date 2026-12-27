@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLoader } from "@/components/shared/BrandLoader";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
+import { SkeletonBlock } from "@/components/shared/Skeleton";
 import { cn } from "@/lib/cn";
 import {
   TRANSLATE_TEXT,
@@ -318,5 +319,36 @@ export function AiDraftMark() {
     >
       {TRANSLATE_TEXT.mark}
     </Chip>
+  );
+}
+
+const LINE_WIDTHS = ["66%", "58%", "40%"];
+
+// The skeleton lines (design.md §13.65) of a field the model is writing, where its
+// text will be. A field is filled with `tile`, the skeleton's own colour, so the
+// lines take `border` to be seen on it.
+export function FillingLines({
+  count,
+  className,
+}: {
+  count: number;
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute inset-x-4 grid max-w-md gap-3",
+        className,
+      )}
+    >
+      {LINE_WIDTHS.slice(0, count).map((width) => (
+        <SkeletonBlock
+          key={width}
+          className="h-4"
+          style={{ width, background: "var(--border)" }}
+        />
+      ))}
+    </div>
   );
 }
