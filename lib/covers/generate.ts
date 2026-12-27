@@ -1,6 +1,6 @@
 import { and, count, eq, gt, isNull, or } from "drizzle-orm";
 import { blogPosts, coverGenerations, projects } from "@/db/schema";
-import { GENERATED_FOLDERS, uploadFromServer } from "@/lib/cloudinary";
+import { GENERATED_FOLDERS, uploadFromServer } from "@/lib/cloudinaryServer";
 import type { Database } from "@/lib/db";
 import { StabilityError, generateUltra, stabilityKey } from "@/lib/stability";
 import { imageRequest, readImageAnswer, type Topic } from "./prompt";

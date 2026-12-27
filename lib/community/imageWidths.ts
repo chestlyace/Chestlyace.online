@@ -5,6 +5,8 @@
 export const SCREEN_WIDTHS = [480, 1100, 2000] as const;
 /** A badge's picture (§13.77). */
 export const BADGE_WIDTH = 480;
+/** The same in the hand, where the card is up to 300px wide (§13.80). */
+export const HELD_BADGE_WIDTH = 1100;
 /** A video's still, before it plays (§13.82). */
 export const POSTER_WIDTH = 1100;
 /** Someone the owner met (§13.82). */
@@ -12,4 +14,4 @@ export const PERSON_WIDTH = 480;
 /** A frame of the contact sheet (§13.83). */
 export const FRAME_WIDTH = 480;
 /** A frame of the wall (§13.86). */
-export const WALL_WIDTH = 240;
+export const WALL_WIDTHS = [240, 480] as const;

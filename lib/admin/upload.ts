@@ -2,9 +2,9 @@ import {
   MAX_UPLOAD_BYTES,
   UPLOAD_RULES,
   optimizeCloudinaryUrl,
-  type SignedUpload,
   type UploadUse,
 } from "@/lib/cloudinary";
+import { type SignedUpload } from "@/lib/cloudinaryServer";
 
 // The browser's half of an upload (design.md §13.22): check the file, ask the
 // server for a signature, send the file straight to Cloudinary with progress.

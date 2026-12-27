@@ -3755,6 +3755,11 @@ everything is still, when the rack is off-screen and when the tab is hidden.
 | Tap or drag | A drag starts after 8px; less is a tap |
 | Time step | At most 32ms |
 
+**Swinging in** (owner, 2026-12-27). When the page opens the badges start held to
+alternate sides, `0.1 + 0.03 × (i mod 4)` rad for badge `i`, and settle by themselves. For
+someone who comes back from an event they get a push instead: 0.4 rad per second, less on
+a strap longer than 160px. A resize does not replay it.
+
 Dragging swings a badge and nudges neighbours it touches; scrolling and a passing mouse
 stir them. A vertical swipe still scrolls the page (`touch-action: pan-y`).
 
@@ -3767,8 +3772,14 @@ stir them. A vertical swipe still scrolls the page (`touch-action: pan-y`).
 - The brackets lock onto the **points the owner tapped** in the admin (§14.32). They are
   fixed positions, not face detection. A new one every 950ms, four on screen, the oldest
   fading over 300ms. Each locks in 800ms: from 1.8× and white to 1× and `sun`.
-- A point hidden by a badge, the title or the screen's edge is skipped. With no
-  points there are no brackets.
+- **Size:** 0.067 × the height at which the whole photo is drawn, 30px at least: about 50px
+  on a phone (owner, 2026-12-27).
+- A point is skipped when it is behind a badge or within 12% of a bracket around it, under
+  the title or within 30px above it, under the header, at the screen's edge, or closer than
+  1.2 brackets to one already locked. A strap hides nothing. With no points there are no
+  brackets.
+- When no other point is free, the oldest bracket fades and its point can lock again, so
+  they never freeze.
 - It stops off-screen, in a hidden tab and while a badge is held. Reduced motion: four
   still brackets. Decorative (`aria-hidden`).
 
@@ -3779,6 +3790,9 @@ stir them. A vertical swipe still scrolls the page (`touch-action: pan-y`).
 **Behaviour.** A tap lifts the badge from its place to the centre (420ms), the page dims
 with `night` at 86%, and after 620ms it flips (700ms) to its back. Tapping it flips it
 again; dragging swings it.
+
+**The front** loads its picture at 1100px over the rack's 480px one, which shows until then
+(owner, 2026-12-27).
 
 **The back:** title (Bebas), role (handwritten in `red`, −3°), **When**, **Where**, and a
 last line with what is inside. An empty place shows no "Where".
@@ -3895,11 +3909,11 @@ room". It shows **only pictures the owner ticked "Show on the wall"** (off by de
 D98). Each gives one tile, cropped around its focus point: **close** (35% of the
 picture's height) or **wide** (90%).
 
-- 4, 8 (from 760px) or 12 (from 1200px) across; with fewer pictures than a row, the next
-  smaller count. Only full rows, at most 48 tiles, no picture twice, events mixed. **Under
-  8 ticked pictures the whole section is hidden.**
+- 4, 8 (from 760px) or 12 (from 1200px) across; 12 only from 36 pictures, so the wall is
+  never a thin strip (owner, 2026-12-27). Only full rows, at most 48 tiles, no picture
+  twice, events mixed. **Under 8 ticked pictures the whole section is hidden.**
 - A few frames carry the pencil circle, the others on hover and focus. A tap opens the
-  event; the name is "Open <title>". Tiles load at 240px when near the screen.
+  event; the name is "Open <title>". Tiles load at 240 or 480px when near the screen.
 
 **Marquee.** The city names from the settings in Bebas, solid and outlined in turn, on
 `sun` (38s a loop, decorative). No names, no marquee. Reduced motion: still.
@@ -5368,8 +5382,11 @@ as §14.30–14.32.
 
 1. **Opening** (`100svh`, 600px at least): the opening photo from the settings, resting on
    its bottom edge; the rack (§13.78) and the camera focus (§13.79); "COMMUNITY" in Bebas,
-   `min(25.6vw, 40svh)` (`min(19vw, 38svh)` from 760px), and the intro line. With no photo
-   uploaded, the woven pattern on `green`.
+   `min(25.6vw, 40svh)` (`min(19vw, 38svh)` from 760px), and the intro line. From 1000px
+   the title and the intro share one line, and the intro narrows (330px down to 180px).
+   With a mouse the photo and its brackets follow it, by up to 1.2% of its width each way;
+   not on touch or with reduced motion (owner, 2026-12-27). With no photo uploaded, the
+   woven pattern on `green`.
 2. A band of pattern and the **marquee** (§13.86).
 3. The **wall** (§13.86).
 4. The **invitation** (§13.86).

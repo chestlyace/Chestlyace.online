@@ -6,13 +6,18 @@ import { frameImage, heroImages, tileImage } from "@/lib/community/crop";
 import {
   BADGE_WIDTH,
   FRAME_WIDTH,
+  HELD_BADGE_WIDTH,
   PERSON_WIDTH,
   POSTER_WIDTH,
   SCREEN_WIDTHS,
-  WALL_WIDTH,
+  WALL_WIDTHS,
 } from "@/lib/community/imageWidths";
 import { shareImage } from "@/lib/community/meta";
-import { toPublicEvent, type CommunityEventRow } from "@/lib/community/public";
+import {
+  toPublicEvent,
+  type CommunityEventRow,
+  type PublicScreen,
+} from "@/lib/community/public";
 import {
   EVENT_HERO_WIDTHS,
   EVENT_TILE_WIDTHS,
@@ -28,6 +33,11 @@ type Settings = Pick<typeof communitySettings.$inferSelect, "heroImage">;
 
 const sized = (url: string, widths: readonly number[]) =>
   widths.map((width) => resizedUrl(url, width));
+
+const tileSources = (screen: PublicScreen) =>
+  WALL_WIDTHS.map(
+    (width) => screen.wall && tileImage(screen, screen.wall, width).src,
+  );
 
 /** Each once, and only Cloudinary's: anything else is served as it is. */
 const onCloudinary = (urls: readonly (string | null)[]): string[] => [
@@ -60,13 +70,13 @@ export function communityEventUrls(row: CommunityEventRow): string[] {
   const badge = badgeOf(event).picture;
   const poster = event.video?.poster;
   return onCloudinary([
-    badge && resizedUrl(badge.url, BADGE_WIDTH),
+    ...(badge ? sized(badge.url, [BADGE_WIDTH, HELD_BADGE_WIDTH]) : []),
     shareImage(event),
     ...event.screens.flatMap((screen) => [
       ...sized(screen.url, SCREEN_WIDTHS),
       placeholderUrl(screen.url),
       frameImage(screen, FRAME_WIDTH).src,
-      screen.wall && tileImage(screen, screen.wall, WALL_WIDTH).src,
+      ...tileSources(screen),
     ]),
     poster ? resizedUrl(poster.url, POSTER_WIDTH) : null,
     ...event.people.map(
