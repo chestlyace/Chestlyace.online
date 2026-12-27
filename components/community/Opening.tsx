@@ -31,8 +31,8 @@ import { startSwinging, type Body, type Swinging } from "./swinging";
 // The opening of the home page (design.md §14.29): the photo, the rack of badges (§13.78),
 // the camera focus (§13.79) and the badge picked up (§13.80).
 
-const GREEN = ["#0b4a2a", "#ffc928", "#04200f"] as const;
-const BLANK = { strap: "#ffc928", diamonds: "#04200f", centres: "#ffc928" };
+const PATTERN = ["#171717", "#ffc928", "#141414"] as const;
+const BLANK = { strap: "#ffc928", diamonds: "#141414", centres: "#ffc928" };
 
 /** How far the photo goes past each side of the screen, so it can follow the mouse. */
 const SPARE = 0.015;
@@ -83,6 +83,7 @@ export function Opening({
   const foot = useRef<HTMLDivElement>(null);
   const rack = useRef<HTMLUListElement>(null);
   const photo = useRef<HTMLDivElement>(null);
+  const crowd = useRef<HTMLImageElement>(null);
   const swinging = useRef<Swinging | null>(null);
   const hanging = useRef<Body[] | null>(null);
   const [size, setSize] = useState<{
@@ -95,6 +96,13 @@ export function Opening({
     null,
   );
   const [onScreen, setOnScreen] = useState(true);
+  /** The file the browser chose for the photo: the brackets show the same one in colour. */
+  const [chosen, setChosen] = useState("");
+  const loaded = () => setChosen(crowd.current?.currentSrc ?? "");
+  useEffect(() => {
+    // Loaded before React was listening.
+    if (crowd.current?.complete) loaded();
+  }, []);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -228,7 +236,7 @@ export function Opening({
     <section
       ref={section}
       aria-labelledby="community-title"
-      className="relative h-svh min-h-[600px] overflow-hidden bg-green"
+      className="relative h-svh min-h-[600px] overflow-hidden bg-coal"
       style={layout ? { height: layout.height } : undefined}
     >
       <div
@@ -249,6 +257,8 @@ export function Opening({
               sizes={sizesFor("tall")}
             />
             <img
+              ref={crowd}
+              onLoad={loaded}
               srcSet={heroSrcSet(hero, "wide")}
               sizes={sizesFor("wide")}
               alt={hero.alt}
@@ -260,6 +270,7 @@ export function Opening({
             <CameraFocus
               points={hero.points}
               picture={hero}
+              source={chosen}
               box={heroBox(hero, tall ? "tall" : "wide")}
               view={{
                 width: size.width * (1 + 2 * SPARE),
@@ -272,9 +283,9 @@ export function Opening({
           )}
         </div>
       ) : (
-        <div className="absolute inset-0" style={weave(...GREEN, 64)} />
+        <div className="absolute inset-0" style={weave(...PATTERN, 64)} />
       )}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(4_32_15/0.5),rgb(6_52_26/0.1)_28%,rgb(6_52_26/0.08)_54%,rgb(4_32_15/0.9)_84%,var(--color-night))]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(10_10_10/0.5),rgb(23_23_23/0.1)_28%,rgb(23_23_23/0.08)_54%,rgb(10_10_10/0.9)_84%,var(--color-night))]" />
 
       <div
         ref={foot}

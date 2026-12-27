@@ -105,7 +105,7 @@ export function CommunityHeader({
                 onClick={() => setOpen(false)}
                 className={cn(
                   "flex min-h-12 items-center rounded-[14px] px-3.5 font-bold",
-                  site.current ? "bg-green text-white" : "hover:bg-pale",
+                  site.current ? "bg-coal text-white" : "hover:bg-pale",
                 )}
               >
                 {site.label}

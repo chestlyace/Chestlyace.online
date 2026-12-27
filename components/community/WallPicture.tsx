@@ -40,12 +40,12 @@ export function WallPicture({
       width={240}
       height={240}
       decoding="async"
-      className="size-full object-cover"
+      className="film-picture size-full object-cover"
       style={{ objectPosition: position }}
     />
   );
   return (
-    <span ref={frame} className="block aspect-square w-full bg-[#16261c]">
+    <span ref={frame} className="block aspect-square w-full bg-[#262626]">
       {near ? picture : <noscript>{picture}</noscript>}
     </span>
   );

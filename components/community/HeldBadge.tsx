@@ -250,7 +250,7 @@ export function HeldBadge({
   );
 }
 
-const PATTERN = ["#0a1f13", "#ffc928", "#04200f"] as const;
+const PATTERN = ["#141414", "#ffc928", "#141414"] as const;
 
 function Back({
   entry,
@@ -325,7 +325,7 @@ function Back({
           >
             {facts.map(([term, value]) => (
               <div key={term}>
-                <dt className="font-bold text-leaf">{term}</dt>
+                <dt className="font-bold text-ash">{term}</dt>
                 <dd className="font-semibold">{value}</dd>
               </div>
             ))}

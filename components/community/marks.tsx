@@ -74,7 +74,7 @@ export function FocusBrackets({
       }
     >
       <span
-        className="absolute -inset-px text-[#04200f]/60"
+        className="absolute -inset-px text-[#0a0a0a]/60"
         style={corners(4.5)}
       />
       <span className="absolute inset-0 text-[#ffc928]" style={corners(2.5)} />
