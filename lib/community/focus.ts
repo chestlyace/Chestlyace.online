@@ -5,6 +5,9 @@ export type Point = { x: number; y: number };
 /** How much of a picture's height the brackets frame; `usual` when it was never set. */
 export const FOCUS_SIZE = { min: 0.1, max: 0.6, usual: 0.26 } as const;
 
+/** How much of a picture's height a face on the wall takes. */
+export const FACE_SIZE = { min: 0.1, max: 1, usual: 0.35 } as const;
+
 /** The brackets' size in pixels, for a picture drawn `height` high in the area it is seen in. */
 export const framePixels = (
   focusSize: number | null | undefined,
@@ -13,7 +16,7 @@ export const framePixels = (
 ): number =>
   Math.round(
     Math.min(
-      seen.width * 0.8,
+      seen.width * 0.94,
       // A tall picture on a wide screen is drawn much higher than the screen.
       seen.height * 0.9,
       Math.max(56, (focusSize ?? FOCUS_SIZE.usual) * height),
@@ -44,6 +47,22 @@ export function focusPosition(
   return `${along(picture.focusX, seenX)}% ${along(picture.focusY, seenY)}%`;
 }
 
+/** The picture placed by its view where it has one, not by its focus point. */
+export const byView = <
+  P extends {
+    focusX: number;
+    focusY: number;
+    viewX?: number | null;
+    viewY?: number | null;
+  },
+>(
+  picture: P,
+): P => ({
+  ...picture,
+  focusX: picture.viewX ?? picture.focusX,
+  focusY: picture.viewY ?? picture.focusY,
+});
+
 /** "62% across, 40% down" */
 export const pointText = ({ x, y }: Point) =>
   `${Math.round(x * 100)}% across, ${Math.round(y * 100)}% down`;
@@ -71,13 +90,20 @@ export function movedByKey(
 
 /**
  * Where the focus point is in a box its picture covers, 0 to 1 each way, when the picture
- * is placed by `focusPosition`. Ratios are width over height.
+ * is placed by `focusPosition` on its view. Ratios are width over height.
  */
 export function focusInBox(
-  picture: { width: number; height: number; focusX: number; focusY: number },
+  picture: {
+    width: number;
+    height: number;
+    focusX: number;
+    focusY: number;
+    viewX?: number | null;
+    viewY?: number | null;
+  },
   boxRatio: number,
 ): Point {
-  const [x, y] = focusPosition(picture, boxRatio)
+  const [x, y] = focusPosition(byView(picture), boxRatio)
     .split(" ")
     .map((part) => parseFloat(part) / 100);
   const ratio = picture.width / picture.height;

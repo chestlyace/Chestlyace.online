@@ -589,12 +589,17 @@ screens[]   { url, width, height, alt, altFr?,
               focusX, focusY,                 -- 0 to 1, default 0.5
               focusSize?,                     -- 0.1 to 0.6 of the picture's height, how much
                                               --   the brackets frame; absent = 0.26
+              viewX?, viewY?,                 -- 0 to 1, where the picture is placed when that
+                                              --   isn't the focus point the brackets frame
               tag?, tagFr?,                   -- ≤ 40, 'Day 1'
               heading?, headingFr?,           -- ≤ 80
               line?, lineFr?,                 -- ≤ 240
               quote?, quoteFr?,               -- ≤ 240; makes it a quote screen
               quoteSource?, quoteSourceFr?,   -- ≤ 80
-              wall? }                         -- 'close' | 'wide'; absent = not on the wall
+              wall?,                          -- 'close' | 'wide'; one tile on the wall
+              wallFaces? }                    -- up to 3 { x, y, size }, used instead of wall:
+                                              --   x and y 0 to 1 across the picture, size 0.1
+                                              --   to 1 of its height; neither = not on the wall
 
 people[]    { id,                             -- random, made by the server, kept on edits
               name,                           -- ≤ 80

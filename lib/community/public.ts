@@ -3,6 +3,7 @@ import type {
   CommunityPerson,
   CommunityPicture,
   VideoPoster,
+  WallFace,
   communityEvents,
 } from "@/db/schema";
 import type { Lang } from "@/lib/i18n";
@@ -25,12 +26,17 @@ export type PublicScreen = PublicPicture & {
   focusX: number;
   focusY: number;
   focusSize: number | null;
+  /** Where the picture is placed, when that isn't its focus point. */
+  viewX: number | null;
+  viewY: number | null;
   tag: string | null;
   heading: string | null;
   line: string | null;
   quote: string | null;
   quoteSource: string | null;
   wall: "close" | "wide" | null;
+  /** The faces it gives the wall instead; often none. */
+  wallFaces: WallFace[];
 };
 
 /** Someone who agreed. Nothing here says so, because nobody else is ever here. */
@@ -139,12 +145,19 @@ export function toPublicEvent(
       focusX: screen.focusX,
       focusY: screen.focusY,
       focusSize: screen.focusSize ?? null,
+      viewX: screen.viewX ?? null,
+      viewY: screen.viewY ?? null,
       tag: screen.tag ?? null,
       heading: screen.heading ?? null,
       line: screen.line ?? null,
       quote: screen.quote ?? null,
       quoteSource: screen.quoteSource ?? null,
       wall: screen.wall ?? null,
+      wallFaces: (screen.wallFaces ?? []).map(({ x, y, size }) => ({
+        x,
+        y,
+        size,
+      })),
     })),
     video: video && {
       ...video,

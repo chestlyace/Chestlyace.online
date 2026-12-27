@@ -18,6 +18,7 @@ import {
   type CommunityEventRow,
   type PublicScreen,
 } from "@/lib/community/public";
+import { wallCrops } from "@/lib/community/wall";
 import {
   EVENT_HERO_WIDTHS,
   EVENT_TILE_WIDTHS,
@@ -35,8 +36,8 @@ const sized = (url: string, widths: readonly number[]) =>
   widths.map((width) => resizedUrl(url, width));
 
 const tileSources = (screen: PublicScreen) =>
-  WALL_WIDTHS.map(
-    (width) => screen.wall && tileImage(screen, screen.wall, width).src,
+  wallCrops(screen).flatMap((crop) =>
+    WALL_WIDTHS.map((width) => tileImage(screen, crop, width).src),
   );
 
 /** Each once, and only Cloudinary's: anything else is served as it is. */

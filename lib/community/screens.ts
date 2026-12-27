@@ -21,7 +21,7 @@ import type { Video } from "./video";
 export type Opening = { title: string; facts: string };
 
 type Picture = PublicPicture &
-  Pick<PublicScreen, "focusX" | "focusY" | "focusSize">;
+  Pick<PublicScreen, "focusX" | "focusY" | "focusSize" | "viewX" | "viewY">;
 
 export type EventScreen = {
   /** For a screen without a heading of its own. */
@@ -115,11 +115,22 @@ export function eventPage(
 
   pictures.forEach((screen, index) => {
     const { tag, heading, line, quote, quoteSource: source } = screen;
-    const { url, width, height, alt, focusX, focusY, focusSize } = screen;
+    const { url, width, height, alt } = screen;
+    const { focusX, focusY, focusSize, viewX, viewY } = screen;
     const shared = {
       label: format(say.photo, { n: index + 1, total }),
       opening: index === 0 ? opening : null,
-      picture: { url, width, height, alt, focusX, focusY, focusSize },
+      picture: {
+        url,
+        width,
+        height,
+        alt,
+        focusX,
+        focusY,
+        focusSize,
+        viewX,
+        viewY,
+      },
       tag,
     };
     screens.push(

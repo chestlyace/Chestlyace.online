@@ -1,4 +1,4 @@
-import { FOCUS_SIZE } from "@/lib/community/focus";
+import { FACE_SIZE, FOCUS_SIZE } from "@/lib/community/focus";
 import { z } from "zod";
 import { parseVideoUrl } from "@/lib/community/video";
 import {
@@ -754,7 +754,12 @@ export const creativesSettingsSchema = withTranslations(
 // What one field may hold. The rules that need the whole event (its dates, what it takes
 // to publish, who agreed) are in lib/community/rules.ts and people.ts.
 
-export const COMMUNITY_LIMITS = { screens: 30, people: 12, heroPoints: 40 };
+export const COMMUNITY_LIMITS = {
+  screens: 30,
+  people: 12,
+  heroPoints: 40,
+  wallFaces: 3,
+};
 
 /** Optional text inside a list item: blank or null means "nothing there". */
 const itemText = (label: string, max: number) =>
@@ -780,6 +785,7 @@ const share = z
   .max(1, "The focus point is a number from 0 to 1.");
 
 const FRAME = "How much to frame is a number from 0.1 to 0.6.";
+const FACE = "A face's size is a number from 0.1 to 1.";
 const focus = { focusX: share.default(0.5), focusY: share.default(0.5) };
 
 const pictureSize = {
@@ -804,6 +810,8 @@ const communityScreen = communityPicture
       .min(FOCUS_SIZE.min, FRAME)
       .max(FOCUS_SIZE.max, FRAME)
       .optional(),
+    viewX: share.optional(),
+    viewY: share.optional(),
     tag: itemText("tag", 40),
     tagFr: itemText("French tag", 40),
     heading: itemText("heading", 80),
@@ -818,6 +826,24 @@ const communityScreen = communityPicture
       (value) => clean(value) ?? undefined,
       z.enum(["close", "wide"], { error: "Choose close or wide." }).optional(),
     ),
+    wallFaces: z
+      .array(
+        z
+          .object({
+            x: share,
+            y: share,
+            size: z
+              .number({ error: FACE })
+              .min(FACE_SIZE.min, FACE)
+              .max(FACE_SIZE.max, FACE),
+          })
+          .strict(),
+      )
+      .max(
+        COMMUNITY_LIMITS.wallFaces,
+        `Choose at most ${COMMUNITY_LIMITS.wallFaces} faces.`,
+      )
+      .optional(),
   })
   .strict();
 

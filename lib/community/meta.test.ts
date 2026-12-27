@@ -10,12 +10,15 @@ const screen = (more: Partial<PublicScreen> = {}): PublicScreen => ({
   focusX: 0.5,
   focusY: 0,
   focusSize: null,
+  viewX: null,
+  viewY: null,
   tag: null,
   heading: null,
   line: null,
   quote: null,
   quoteSource: null,
   wall: null,
+  wallFaces: [],
   ...more,
 });
 const event = (

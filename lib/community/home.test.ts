@@ -28,12 +28,15 @@ const screen = (over: Partial<PublicScreen> = {}): PublicScreen => ({
   focusX: 0.5,
   focusY: 0.5,
   focusSize: null,
+  viewX: null,
+  viewY: null,
   tag: null,
   heading: null,
   line: null,
   quote: null,
   quoteSource: null,
   wall: null,
+  wallFaces: [],
   ...over,
 });
 const person = (name: string): PublicPerson => ({
@@ -115,6 +118,28 @@ describe("the rack (design.md §13.78)", () => {
       expect(spots[i].top - spots[i - 3].top).toBeGreaterThan(
         card.height * 0.85,
       );
+  });
+
+  it("leaves a row of faces above the title on a phone", () => {
+    const at = (height: number) => {
+      const { card, spots } = rackLayout({
+        wide: false,
+        width: 390,
+        height,
+        title: 180,
+        events: 6,
+      });
+      const lowest = Math.max(...spots.map(({ top }) => top + card.height));
+      return {
+        free: height - 180 - lowest,
+        apart: spots[3].top - spots[0].top,
+        card,
+      };
+    };
+    expect(at(780).free).toBeGreaterThan(bracketSize(780));
+    // A roomy phone keeps its rows as far apart as before.
+    const roomy = at(915);
+    expect(roomy.apart).toBeCloseTo(roomy.card.height * (1.25 - 0.03));
   });
 
   it("uses the blank badge on a phone only to fill a gap", () => {
@@ -218,11 +243,16 @@ describe("cutting pictures", () => {
       "https://res.cloudinary.com/x/image/upload/c_crop,g_north_west,h_1600,w_900,x_1500,y_0/c_limit,w_480,f_auto,q_auto/v1/a.jpg 480w",
     );
     const other = "https://example.com/a.jpg";
+    // A face, not the picture's own focus point.
+    const face = { x: 0.2, y: 0.5, size: 0.5 };
     expect(heroSrcSet({ ...photo, url: other }, "tall")).toBe(other);
-    expect(tileImage({ ...photo, url: other }, "wide", 240)).toEqual({
+    expect(tileImage({ ...photo, url: other }, face, 240)).toEqual({
       src: other,
-      position: "100% 50%",
+      position: "0% 50%",
     });
+    expect(tileImage({ ...photo, url }, face, 240).src).toContain(
+      "/c_crop,g_north_west,h_800,w_800,x_80,y_400/c_limit,w_240,",
+    );
   });
 
   it("finds a point of the photo on the screen, or says it is outside", () => {
@@ -261,15 +291,77 @@ describe("the wall (design.md §13.86)", () => {
 
   it("mixes the events, shows no picture twice and stops at 48", () => {
     const tiles = wallTiles([event("a", 5), event("b", 5, 3)]);
-    expect(tiles.slice(0, 4).map((tile) => tile.slug)).toEqual([
-      "a",
-      "b",
-      "a",
-      "b",
-    ]);
+    // Spread over the whole wall: five of one, three of the other.
+    expect(tiles.map((tile) => tile.slug).join("")).toBe("abaababa");
     expect(new Set(tiles.map((tile) => tile.picture.url)).size).toBe(8);
     expect(tiles).toHaveLength(8);
     expect(wallTiles([event("a", 90)])).toHaveLength(48);
+  });
+
+  const face = (x: number) => ({ x, y: 0.4, size: 0.3 });
+  const faces = (slug: string, ...counts: number[]) => ({
+    slug,
+    title: slug,
+    screens: counts.map((count, i) =>
+      screen({
+        url: `https://example.com/${slug}${i}.jpg`,
+        wallFaces: Array.from({ length: count }, (_, n) => face(n / 10)),
+      }),
+    ),
+  });
+  const said = (tiles: ReturnType<typeof wallTiles>) =>
+    tiles.map(({ picture, crop }) => `${picture.url.slice(20, -4)}.${crop.x}`);
+
+  it("shows the first face of every picture, then the second, then the third", () => {
+    const tiles = wallTiles([faces("a", 3, 1, 2, 3)]);
+    expect(said(tiles)).toEqual([
+      ...["a0.0", "a1.0", "a2.0", "a3.0"],
+      ...["a0.0.1", "a2.0.1", "a3.0.1"],
+      ...["a0.0.2", "a3.0.2"],
+    ]);
+    expect(new Set(tiles.map(({ key }) => key)).size).toBe(9);
+    // Three faces are three frames, so three pictures can be enough.
+    expect(wallTiles([faces("a", 3, 3, 1)])).toEqual([]);
+    expect(wallTiles([faces("a", 3, 3, 2)])).toHaveLength(8);
+  });
+
+  it("keeps close and wide for a picture without faces, and mixes both", () => {
+    const old = {
+      slug: "b",
+      title: "b",
+      screens: [
+        screen({ url: "https://example.com/b0.jpg", wall: "close" }),
+        screen({
+          url: "https://example.com/b1.jpg",
+          wall: "wide",
+          focusX: 0.7,
+        }),
+      ],
+    };
+    const both = faces("a", 3, 3);
+    // Its faces win over an old value.
+    both.screens[0].wall = "wide";
+    const tiles = wallTiles([both, old]);
+    expect(tiles.map(({ slug }) => slug).join("")).toBe("aabaaaba");
+    expect(
+      tiles.filter(({ slug }) => slug === "b").map(({ crop }) => crop),
+    ).toEqual([
+      { x: 0.5, y: 0.5, size: 0.35 },
+      { x: 0.7, y: 0.5, size: 0.9 },
+    ]);
+  });
+
+  it("takes a picture from the first event that shows it", () => {
+    const again = faces("a", 2);
+    const first = { ...faces("a", 2), slug: "off" };
+    first.screens[0].wallFaces = [];
+    const tiles = wallTiles([
+      first,
+      again,
+      { ...again, slug: "late" },
+      faces("b", 3, 3),
+    ]);
+    expect(new Set(tiles.map(({ slug }) => slug))).toEqual(new Set(["a", "b"]));
   });
 
   it("fills whole rows only", () => {
@@ -313,20 +405,24 @@ describe("the camera focus (design.md §13.79)", () => {
     expect(bracketSize(300)).toBe(30);
   });
 
-  it("skips points behind a badge, by the title, under the header and at the edges", () => {
+  it("drops a point whose bracket touches a badge, the title, the header or an edge", () => {
     const seen = (x: number, y: number) =>
       freePoints([{ x, y }], 50, { ...clear, cards: [card] }).length === 1;
     expect(seen(450, 300)).toBe(false);
-    // 12% of the bracket around the card.
-    expect(seen(395, 300)).toBe(false);
-    expect(seen(393, 300)).toBe(true);
+    // Its middle is clear of the card, half of its bracket is not.
+    expect(seen(376, 300)).toBe(false);
+    expect(seen(375, 300)).toBe(true);
+    expect(seen(450, 374)).toBe(false);
+    expect(seen(450, 375)).toBe(true);
     // A strap hides nothing.
     expect(seen(450, 120)).toBe(true);
-    expect(seen(200, 671)).toBe(false);
-    expect(seen(200, 670)).toBe(true);
-    expect(seen(200, 80)).toBe(false);
-    expect(seen(30, 300)).toBe(false);
-    expect(seen(970, 300)).toBe(false);
+    expect(seen(200, 676)).toBe(false);
+    expect(seen(200, 675)).toBe(true);
+    expect(seen(200, 100)).toBe(false);
+    expect(seen(200, 101)).toBe(true);
+    expect(seen(24, 300)).toBe(false);
+    expect(seen(25, 300)).toBe(true);
+    expect(seen(976, 300)).toBe(false);
   });
 
   const run = (points: { x: number; y: number }[], ticks: number) => {

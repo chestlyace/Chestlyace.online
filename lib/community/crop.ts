@@ -1,3 +1,4 @@
+import type { WallFace } from "@/db/schema";
 import { cropUrl, resizedUrl } from "@/lib/cloudinary";
 import { focusPosition, type Point } from "./focus";
 
@@ -117,11 +118,9 @@ function cutImage(
 export const frameImage = (picture: Focused & { url: string }, width: number) =>
   cutImage(picture, 3 / 2, 1, width);
 
-/** A square of the wall: 35% of the picture's height, or 90%. */
-export function tileImage(
+/** A square of the wall, around a face or the picture's focus point. */
+export const tileImage = (
   picture: Focused & { url: string },
-  size: "close" | "wide",
+  { x, y, size }: WallFace,
   width: number,
-): { src: string; position: string } {
-  return cutImage(picture, 1, size === "close" ? 0.35 : 0.9, width);
-}
+) => cutImage({ ...picture, focusX: x, focusY: y }, 1, size, width);

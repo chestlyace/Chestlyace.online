@@ -121,8 +121,10 @@ the agent can act on (field → message, like the admin's 422).
 - `_get` returns the people with `agreed`, so an agent can remind the owner. `_list` returns
   only their number, and the Activity log never holds a person's name.
 - `focusSize` on a screen is how much of the picture the brackets frame, 0.1 to 0.6 of its
-  height; 0.26 when it is left out. An update replaces the whole `screens` list, so send
-  every screen back.
+  height; 0.26 when it is left out. `viewX` and `viewY` place the picture on another spot
+  than the one the brackets frame. `wallFaces`, up to 3 of `{ x, y, size }`, are the faces
+  it gives the home page's wall, used instead of `wall`. An update replaces the whole
+  `screens` list, so send every screen back.
 - Pictures: `media_upload_*` with the `community` use, or an address already used by a
   Creatives event.
 

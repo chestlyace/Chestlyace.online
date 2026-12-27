@@ -158,6 +158,14 @@ describe("saving an event", () => {
       { screens: [pic("a", { focusSize: 0.09 })] },
       { screens: [pic("a", { focusSize: 0.61 })] },
       { screens: [pic("a", { wall: "huge" })] },
+      { screens: [pic("a", { viewX: 1.1 })] },
+      { screens: [pic("a", { wallFaces: [{ x: 0.5, y: 0.5, size: 0.09 }] })] },
+      { screens: [pic("a", { wallFaces: [{ x: 1.5, y: 0.5, size: 0.3 }] })] },
+      {
+        screens: [
+          pic("a", { wallFaces: Array(4).fill({ x: 0.5, y: 0.5, size: 0.3 }) }),
+        ],
+      },
       { screens: [pic("a", { secret: 1 })] },
       { screens: [pic("a", { url: "javascript:alert(1)" })] },
       { videoUrl: "https://videos.example/1" },
@@ -200,6 +208,24 @@ describe("saving an event", () => {
         (s) => s.focusSize,
       ),
     ).toEqual([null, 0.4]);
+  });
+
+  it("keeps the wall's faces and the view, and always gives a list of faces", async () => {
+    const wallFaces = [{ x: 0.2, y: 0.4, size: 0.45 }];
+    const row = await add({
+      ...draft,
+      screens: [pic("a"), pic("b", { viewX: 0.6, viewY: 0.4, wallFaces })],
+    });
+    const screens = row.screens as object[];
+    expect(screens[0]).not.toHaveProperty("viewX");
+    expect(screens[0]).not.toHaveProperty("wallFaces");
+    expect(screens[1]).toMatchObject({ viewX: 0.6, viewY: 0.4, wallFaces });
+    expect(
+      toPublicEvent(row as CommunityEventRow, "en", null).screens,
+    ).toMatchObject([
+      { viewX: null, viewY: null, wallFaces: [] },
+      { viewX: 0.6, viewY: 0.4, wallFaces },
+    ]);
   });
 
   it("says when an address is taken, and reorders and deletes", async () => {
