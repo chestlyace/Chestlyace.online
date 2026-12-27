@@ -35,6 +35,7 @@ export function SaveBar({
   note,
   blocked = false,
   children,
+  idle,
 }: {
   dirty: boolean;
   saving: boolean;
@@ -47,6 +48,8 @@ export function SaveBar({
   blocked?: boolean;
   /** More buttons, between Cancel and Save. */
   children?: ReactNode;
+  /** In the status's place while there is nothing to say. */
+  idle?: ReactNode;
 }) {
   const keyboard = useKeyboardHeight();
   return (
@@ -60,6 +63,7 @@ export function SaveBar({
           Boolean(children) && "max-sm:flex-col max-sm:items-stretch",
         )}
       >
+        {!note && !dirty && !savedRecently && idle}
         <p
           aria-live="polite"
           className="flex items-center gap-2 text-sm text-muted"

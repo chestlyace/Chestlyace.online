@@ -49,10 +49,3 @@ export function playerUrl({ provider, id, hash }: Video): string {
     return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
   return `https://player.vimeo.com/video/${id}?dnt=1&autoplay=1${hash ? `&h=${hash}` : ""}`;
 }
-
-/** The video's own page. */
-export function watchUrl({ provider, id, hash }: Video): string {
-  return provider === "youtube"
-    ? `https://www.youtube.com/watch?v=${id}`
-    : `https://vimeo.com/${id}${hash ? `/${hash}` : ""}`;
-}

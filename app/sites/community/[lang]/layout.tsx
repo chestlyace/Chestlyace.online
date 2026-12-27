@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { CommunityDocument } from "@/components/community/CommunityDocument";
-import { getCachedCommunitySocials } from "@/lib/community/cache";
 import { LANGS, isLang } from "@/lib/i18n";
-import { isHttpUrl } from "@/lib/links";
 import { siteMetadata } from "@/lib/seo";
 import "../../../globals.css";
 import "@/components/community/community.css";
@@ -28,13 +26,5 @@ export default async function CommunityLayout({
 }: LayoutProps<"/sites/community/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const socials = await getCachedCommunitySocials();
-  return (
-    <CommunityDocument
-      lang={lang}
-      socials={socials.filter((social) => isHttpUrl(social.url))}
-    >
-      {children}
-    </CommunityDocument>
-  );
+  return <CommunityDocument lang={lang}>{children}</CommunityDocument>;
 }

@@ -182,3 +182,271 @@
 .rack[data-waiting] {
   visibility: hidden;
 }
+
+/* ---- An event (§14.30) ---- */
+.event-reel {
+  /* cqw and cqh below are the event's own width and height. */
+  container-type: size;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  /* The strap on the right shows the place. */
+  scrollbar-width: none;
+}
+
+.event-reel::-webkit-scrollbar {
+  display: none;
+}
+
+.event-screen {
+  position: relative;
+  min-height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.event-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 26px 30px 18px;
+}
+
+@media (min-width: 760px) {
+  .event-words {
+    padding-left: 40px;
+  }
+}
+
+/* Dark enough behind the words of a phone on its side, where they climb up the picture. */
+@media (max-height: 480px) {
+  .event-words {
+    gap: 6px;
+    padding-bottom: 14px;
+    text-shadow: 0 1px 12px rgb(4 32 15 / 0.9);
+  }
+
+  .event-words :is(.pill, .bg-sun) {
+    text-shadow: none;
+  }
+
+  /* The words of a video stand beside it. */
+  .event-video {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .event-video > * {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+/* Not its turn to load yet: no alternative text over the blur. */
+.event-picture:not([src]) {
+  opacity: 0;
+}
+
+.event-play {
+  transition: scale 200ms var(--ease-out);
+}
+
+.event-strip {
+  --film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 96'%3E%3Cpath fill='%230a120d' d='M0 0h56v96H0z'/%3E%3Cpath fill='%23cfe0d3' d='M4 6h5v8H4zM4 22h5v8H4zM4 38h5v8H4zM4 54h5v8H4zM4 70h5v8H4zM4 86h5v8H4zM47 6h5v8h-5zM47 22h5v8h-5zM47 38h5v8h-5zM47 54h5v8h-5zM47 70h5v8h-5zM47 86h5v8h-5z'/%3E%3Crect x='13' y='4' width='30' height='88' rx='2' fill='%231d3a28'/%3E%3C/svg%3E");
+  width: 56px;
+  flex: none;
+  background: var(--film) 0 0 / 100% auto;
+}
+
+@media (min-width: 760px) {
+  .event-strip {
+    width: 84px;
+  }
+}
+
+.event-circled {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.event-circled::after {
+  content: "";
+  position: absolute;
+  inset: -0.16em -0.45em -0.12em;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M60 6C28 2 5 22 6 52c1 28 24 43 50 41 25-2 40-21 38-47C92 21 71 6 38 9' fill='none' stroke='%23ffc928' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+/* A person's badge under a light: above their words, or beside them on a wide screen. */
+.event-person {
+  --badge: min(210px, 30cqh, 52cqw);
+}
+
+.event-stage {
+  position: relative;
+  width: 100%;
+  flex: 1;
+}
+
+.event-beam {
+  position: absolute;
+  inset: 0 0 -20%;
+  background: linear-gradient(
+    180deg,
+    rgb(255 243 191 / 0.5),
+    rgb(255 243 191 / 0.03)
+  );
+  clip-path: polygon(46% 0, 54% 0, 96% 100%, 4% 100%);
+}
+
+.event-sway {
+  position: relative;
+  width: var(--badge);
+  margin: 0 auto 22px;
+  transform-origin: 50% 0;
+}
+
+@media (min-width: 760px), (max-height: 480px) {
+  .event-person {
+    --badge: min(260px, 38cqh, 30cqw);
+  }
+
+  .event-stage {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 46%;
+  }
+
+  .event-beam {
+    inset: 0 0 14%;
+  }
+
+  .event-person > .event-words {
+    width: 60%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .event-picture {
+    transition: opacity 350ms;
+  }
+
+  .event-lock {
+    animation: focus-lock 900ms 750ms both;
+  }
+
+  .event-thirds {
+    opacity: 0;
+    background:
+      linear-gradient(#fff 0 0) 33.3% 0 / 1px 100%,
+      linear-gradient(#fff 0 0) 66.6% 0 / 1px 100%,
+      linear-gradient(#fff 0 0) 0 33.3% / 100% 1px,
+      linear-gradient(#fff 0 0) 0 66.6% / 100% 1px;
+    background-repeat: no-repeat;
+    animation: event-thirds 1900ms both;
+  }
+
+  .event-tell[data-dim] .event-word {
+    opacity: 0.16;
+  }
+
+  .event-tell[data-lit] .event-word {
+    animation: event-word 500ms both;
+  }
+
+  .event-person[data-lit] .event-beam {
+    animation: event-light 900ms both;
+  }
+
+  .event-person[data-lit] .event-sway {
+    animation: event-sway 1800ms ease-out both;
+  }
+}
+
+@media (hover: hover) {
+  .event-play:hover {
+    scale: 1.08;
+  }
+}
+
+@keyframes event-thirds {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  70% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes event-word {
+  from {
+    opacity: 0.16;
+  }
+}
+
+@keyframes event-light {
+  0%,
+  18%,
+  30% {
+    opacity: 0;
+  }
+  22%,
+  26% {
+    opacity: 0.5;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes event-sway {
+  0% {
+    transform: rotate(7deg);
+  }
+  35% {
+    transform: rotate(-4deg);
+  }
+  65% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---- The shutter (§13.81) ---- */
+.shutter {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #fff;
+  background: conic-gradient(
+    #0c1510 0 14.28%,
+    #050a07 0 28.57%,
+    #0e1913 0 42.85%,
+    #060c09 0 57.14%,
+    #0d1711 0 71.42%,
+    #040906 0 85.71%,
+    #0a130e 0
+  );
+}
+
+.shutter:popover-open {
+  display: grid;
+  place-items: center;
+}
