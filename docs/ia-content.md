@@ -216,7 +216,7 @@ Owner's choice (Phase 5a.2): **giant wordmark footer** (`design.md` §13.8).
 | Part | Content |
 |---|---|
 | Brand | Logo, "Chestly Ace" (D23), one-line description (old: "Crafting digital experiences with precision code and creative design…" — **edit** per site) |
-| Sites | Dev, Creatives, Blog |
+| Sites | Dev, Creatives, Community, Blog |
 | Connect | Socials filtered by `show_on` |
 | Contact | Email, WhatsApp, Resume |
 | Wordmark | Full-width "CHESTLY ACE" |
@@ -260,8 +260,8 @@ after load.
 ### Other
 
 - Each site has its own canonical URLs, sitemap, and Open Graph image. Community's site
-  image is its woven pattern and title, with no people in it, because it is in the public
-  repository; an event uses its first picture.
+  image is its woven pattern and title (one per language), with no people in it, because it
+  is in the public repository; an event uses its first picture.
 - Generated OG images per project and post are decided (D95): the Share card,
   `design.md` §13.72. Creatives pieces keep the site image.
 

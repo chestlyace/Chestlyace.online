@@ -6,8 +6,10 @@ import type {
   PersonForm,
   ScreenForm,
 } from "@/lib/admin/communityForm";
+import { isUsed, rowKey } from "@/lib/admin/communityDraft";
 import { thumbnailUrl } from "@/lib/cloudinary";
 import { replaced } from "../blog/formParts";
+import type { FrenchDraft } from "../useFrenchDraft";
 import { EMPTY_FRENCH, Field, type Problems } from "./editorParts";
 
 // The French side of an event (design.md §13.63, §14.31): each text that is written in
@@ -39,12 +41,16 @@ export function EventFrench({
   form,
   onForm,
   errors,
+  draft,
 }: {
+  draft: FrenchDraft;
   form: CommunityForm;
   onForm: (change: (form: CommunityForm) => CommunityForm) => void;
   errors: Problems;
 }) {
   const field = (
+    /** Its line in lib/admin/communityDraft.ts. */
+    key: string,
     name: string,
     label: string,
     max: number,
@@ -65,14 +71,13 @@ export function EventFrench({
         placeholder={hint(english)}
         value={value}
         errors={errors}
-        onChange={set}
+        draft={draft.field(key, label)}
+        onChange={(value: string) => {
+          draft.edited(key);
+          set(value);
+        }}
       />
     ) : null;
-
-  const shown = (name: FrenchText) =>
-    (name !== "dateLabel" || form.undated) &&
-    (name !== "videoLine" || form.have.video) &&
-    (name !== "story" || form.have.story);
 
   const setScreen = (index: number, next: Partial<ScreenForm>) =>
     onForm((f) => ({
@@ -85,10 +90,17 @@ export function EventFrench({
       people: replaced(f.people, index, { ...f.people[index], ...next }),
     }));
 
-  const texts = EVENT.filter(([name]) => shown(name)).map(
+  const texts = EVENT.filter(([name]) => isUsed(form, name)).map(
     ([name, label, max]) =>
-      field(`fr:${name}`, label, max, form[name], form.french[name], (value) =>
-        onForm((f) => ({ ...f, french: { ...f.french, [name]: value } })),
+      field(
+        name,
+        `fr:${name}`,
+        label,
+        max,
+        form[name],
+        form.french[name],
+        (value) =>
+          onForm((f) => ({ ...f, french: { ...f.french, [name]: value } })),
       ),
   );
 
@@ -107,6 +119,7 @@ export function EventFrench({
             ([name]) => screen.isQuote || !name.startsWith("quote"),
           ).map(([name, label, max]) =>
             field(
+              rowKey("screens", screen.key, name),
               `screens.${index}.${name}Fr`,
               label,
               max,
@@ -142,6 +155,7 @@ export function EventFrench({
           const at = `people.${index}`;
           const fields = [
             field(
+              rowKey("people", person.key, "who"),
               `${at}.whoFr`,
               "Who they are to you",
               80,
@@ -150,6 +164,7 @@ export function EventFrench({
               (whoFr) => setPerson(index, { whoFr }),
             ),
             field(
+              rowKey("people", person.key, "how"),
               `${at}.howFr`,
               "How you met",
               600,
@@ -159,6 +174,7 @@ export function EventFrench({
             ),
             person.photo &&
               field(
+                rowKey("people", person.key, "alt"),
                 `${at}.photo.altFr`,
                 "Picture description",
                 200,

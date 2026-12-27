@@ -163,6 +163,8 @@ export const fr: Messages = {
       title: "Bénévolat",
       intro:
         "Du temps donné à des communautés et à des causes, en dehors du travail rémunéré.",
+      /** The link to the Community site (design.md §14.7). */
+      community: "Voir les événements où j’étais",
     },
     contact: {
       label: "Contact",

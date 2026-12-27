@@ -232,7 +232,7 @@ describe("publishing", () => {
     expect(await change(id, { isPublished: true })).toMatchObject({
       fields: {
         screens: "Describe picture 2 before publishing.",
-        people: expect.stringContaining("Example Person"),
+        people: "Describe the picture of person 1 before publishing.",
         badgeName: expect.any(String),
         role: expect.any(String),
       },
@@ -286,7 +286,7 @@ describe("a person I met", () => {
 
   it("is on no page until the owner says they agreed", async () => {
     const { default: Home } =
-      await import("@/app/sites/community/[lang]/(home)/page");
+      await import("@/app/sites/community/[lang]/(home)/(rack)/page");
     const { default: Event } =
       await import("@/app/sites/community/[lang]/events/[slug]/page");
     /** The home and the event's page in both languages, with all they send. */

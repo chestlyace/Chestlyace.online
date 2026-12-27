@@ -9,11 +9,19 @@ import {
   type Row,
 } from "@/lib/admin/api";
 import { adminConfig } from "@/lib/admin/config";
-import { CREATIVES_RESOURCES, RESOURCES } from "@/lib/admin/resources";
-import { isCreativesResource } from "@/lib/admin/api";
+import {
+  COMMUNITY_RESOURCES,
+  CREATIVES_RESOURCES,
+  RESOURCES,
+} from "@/lib/admin/resources";
+import { isCommunityResource, isCreativesResource } from "@/lib/admin/api";
 import { artAfterSave } from "@/lib/covers/auto";
 import { toolName } from "../catalog";
-import { publishedCreatives, publishedPortfolio } from "../revalidate";
+import {
+  publishedCommunity,
+  publishedCreatives,
+  publishedPortfolio,
+} from "../revalidate";
 import { hasScope } from "../scopes";
 import {
   ToolError,
@@ -47,7 +55,11 @@ export function labelOf(row: Row): string {
 }
 
 const refresh = (api: string) =>
-  isCreativesResource(api) ? publishedCreatives() : publishedPortfolio();
+  isCommunityResource(api)
+    ? publishedCommunity()
+    : isCreativesResource(api)
+      ? publishedCreatives()
+      : publishedPortfolio();
 
 // A project saved as published with no image gets its art right after (D95).
 const artFor = (api: string, row: Row) => {
@@ -87,10 +99,25 @@ const id = z
   .positive()
   .describe("The item's id (from the list tool)");
 
-export function resourceTools(api: string): AnyTool[] {
-  const entry = [...RESOURCES, ...CREATIVES_RESOURCES].find(
-    (resource) => resource.api === api,
-  );
+/** What a list does differently from the others. */
+type Particular = {
+  /** A new item is unpublished whatever the token may do and the agent sends. */
+  alwaysDraft?: boolean;
+  /** An item as the list tool shows it. */
+  listed?: (row: Row) => Row;
+  /** More to know before writing one. */
+  about?: string;
+};
+
+export function resourceTools(
+  api: string,
+  { alwaysDraft = false, listed = (row) => row, about }: Particular = {},
+): AnyTool[] {
+  const entry = [
+    ...RESOURCES,
+    ...CREATIVES_RESOURCES,
+    ...COMMUNITY_RESOURCES,
+  ].find((resource) => resource.api === api);
   const config = entry ? adminConfig(entry.id) : undefined;
   if (!config || config.single) return [];
   const name = toolName(api);
@@ -98,7 +125,7 @@ export function resourceTools(api: string): AnyTool[] {
   const data = z
     .record(z.string(), z.unknown())
     .describe(
-      `The ${noun}'s fields, exactly as list_resources describes "${name}" (a JSON object).`,
+      `The ${noun}'s fields, exactly as list_resources describes "${name}" (a JSON object).${about ? ` ${about}` : ""}`,
     );
   const missing = (): never => {
     throw new ToolError(
@@ -120,7 +147,7 @@ export function resourceTools(api: string): AnyTool[] {
         const items = await listRows(db, api);
         return {
           summary: `Listed ${items.length} ${noun}s`,
-          data: { items },
+          data: { items: items.map(listed) },
         };
       },
     }),
@@ -144,11 +171,12 @@ export function resourceTools(api: string): AnyTool[] {
       write: true,
       input: { data },
       async run({ data }, { db, caller }) {
-        if (config.hasPublished && data.isPublished === true)
+        if (config.hasPublished && !alwaysDraft && data.isPublished === true)
           needPublish(caller);
         const result = await createRow(db, api, {
           ...offSwitches(config.schema),
           ...data,
+          ...(alwaysDraft ? { isPublished: false } : {}),
         });
         if (!result.ok) refuse(result, noun);
         refresh(api);

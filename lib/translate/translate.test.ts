@@ -60,8 +60,7 @@ describe("readTranslateRequest", () => {
       id: 3,
       fields: { title: "A", summary: "B" },
       context: { categoryLabel: "Outil" },
-      images: [],
-      credits: [],
+      lists: {},
     });
   });
 
@@ -84,6 +83,15 @@ describe("readTranslateRequest", () => {
       { resource: "projects", fields: {}, images: [{ alt: "A" }] },
       { resource: "design-pieces", fields: {}, credits: [{ role: "A" }] },
       { resource: "photo-events", fields: {}, images: [{ url: "a" }] },
+      { resource: "photo-events", fields: {}, people: [{ who: "A" }] },
+      { resource: "community-settings", fields: {}, screens: [{ alt: "A" }] },
+      // Whether someone agreed is not text, and never goes to the model.
+      {
+        resource: "community-events",
+        fields: {},
+        people: [{ who: "A", agreed: true }],
+      },
+      { resource: "community-events", fields: {}, people: [{ name: "A" }] },
     ];
     for (const input of refused)
       expect(readTranslateRequest(input), JSON.stringify(input)).toBeNull();

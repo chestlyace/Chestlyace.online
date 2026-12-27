@@ -1,4 +1,5 @@
 import {
+  FRENCH_FIELD_LIMITS,
   TRANSLATABLE,
   type TranslatableResource,
   type TranslationKind,
@@ -80,7 +81,8 @@ export function fieldLabel(resource: TranslatableResource, field: string) {
   const kind = (TRANSLATABLE[resource] as Record<string, TranslationKind>)[
     field
   ];
-  return `${words(field)} (${KIND[kind]})`;
+  const most = FRENCH_FIELD_LIMITS[resource]?.[field];
+  return `${words(field)} (${KIND[kind]}${most ? `, at most ${most} characters` : ""})`;
 }
 
 /** The JSON schema of the answer: exactly the keys sent, each a string. */

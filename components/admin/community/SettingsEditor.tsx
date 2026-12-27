@@ -8,9 +8,11 @@ import {
   settingsProblems,
   type SettingsForm,
 } from "@/lib/admin/communityForm";
+import { fillSettings, settingsLines } from "@/lib/admin/communityDraft";
 import type { AdminRow } from "@/lib/admin/config";
 import { communityCopy, type CommunityTextField } from "@/lib/community/copy";
 import { SaveBar } from "../SaveBar";
+import { useFrenchDraft } from "../useFrenchDraft";
 import { FocusControl, HeroPoints } from "./FocusControl";
 import {
   EMPTY_FRENCH,
@@ -68,8 +70,21 @@ export function SettingsEditor({ row }: { row: AdminRow }) {
   const set = (change: Partial<SettingsForm>) =>
     setForm((current) => ({ ...current, ...change }));
 
+  // Translate with AI: drafts the French, unsaved (design.md §13.75).
+  const lines = settingsLines(form);
+  const draft = useFrenchDraft({
+    resource: "community-settings",
+    lines,
+    onFill: (filled) => setForm((current) => fillSettings(current, filled)),
+  });
+  const heroKey = lines.find(({ at }) => "list" in at)?.key ?? "";
+
   const onSave = async () => {
-    if (dirty && (await editor.save("Saved."))) router.refresh();
+    if (!dirty) return;
+    const settled = draft.saving();
+    if (!(await editor.save("Saved."))) return;
+    settled();
+    router.refresh();
   };
 
   // What the page would say with the box empty.
@@ -94,13 +109,15 @@ export function SettingsEditor({ row }: { row: AdminRow }) {
         helper="Empty: the wording in the box is used."
         value={french ? form.french[name] : form[name]}
         errors={errors}
-        onChange={(value: string) =>
+        draft={french ? draft.field(name, label) : undefined}
+        onChange={(value: string) => {
+          if (french) draft.edited(name);
           set(
             french
               ? { french: { ...form.french, [name]: value } }
               : { [name]: value },
-          )
-        }
+          );
+        }}
       />
     );
   };
@@ -112,7 +129,7 @@ export function SettingsEditor({ row }: { row: AdminRow }) {
       onSave={onSave}
       error={editor.formError}
     >
-      <LanguageTabs lang={lang} onLang={setLang} />
+      <LanguageTabs lang={lang} onLang={setLang} translate={draft.button} />
       <div className="[&_textarea]:min-h-24">
         <div hidden={french}>
           <Section error={errors.heroImage ?? errors.heroPoints}>
@@ -191,7 +208,11 @@ export function SettingsEditor({ row }: { row: AdminRow }) {
             placeholder={form.heroAlt}
             value={form.heroAltFr}
             errors={errors}
-            onChange={(heroAltFr: string) => set({ heroAltFr })}
+            draft={draft.field(heroKey, "Opening photo description")}
+            onChange={(heroAltFr: string) => {
+              draft.edited(heroKey);
+              set({ heroAltFr });
+            }}
           />
         )}
         <Section title="Under the photo">
@@ -211,13 +232,17 @@ export function SettingsEditor({ row }: { row: AdminRow }) {
             }
             value={french ? form.french.marqueeWords : form.marqueeWords}
             errors={errors}
-            onChange={(marqueeWords: string[]) =>
+            draft={
+              french ? draft.field("marqueeWords", "City names") : undefined
+            }
+            onChange={(marqueeWords: string[]) => {
+              if (french) draft.edited("marqueeWords");
               set(
                 french
                   ? { french: { ...form.french, marqueeWords } }
                   : { marqueeWords },
-              )
-            }
+              );
+            }}
           />
         </Section>
         {SECTIONS.map(([title, fields]) => (

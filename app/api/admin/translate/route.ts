@@ -27,8 +27,9 @@ export async function POST(request: Request) {
     signal: request.signal,
   });
   if (result.ok) {
-    const { fr, images, credits } = result;
-    return json({ fr, images, credits });
+    const { ok, ...answer } = result;
+    void ok;
+    return json(answer);
   }
   switch (result.reason) {
     case "not-configured":

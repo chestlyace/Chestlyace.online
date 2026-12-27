@@ -42,7 +42,7 @@ export function createMcpServer(
     { name: "chestlyace-admin", version: "1.0.0" },
     {
       instructions:
-        "Tools to run Chestly Ace's websites: the portfolio (profile_*, projects_*, skills_*, journey_*, volunteering_*, certifications_*, services_*, faqs_*, socials_*), the blog (blog_*, comments), the creatives site (design_pieces_*, photo_events_*, creative_services_*, creative_faqs_*, creatives_settings_*) and the newsletter (newsletter_settings_*), plus picture uploads (media_*). Start with whoami and list_resources; read get_guide before writing a blog post or uploading pictures. New content is created unpublished unless you have the publish scope. Deleting needs the item's exact name in `confirm`.",
+        "Tools to run Chestly Ace's websites: the portfolio (profile_*, projects_*, skills_*, journey_*, volunteering_*, certifications_*, services_*, faqs_*, socials_*), the blog (blog_*, comments), the creatives site (design_pieces_*, photo_events_*, creative_services_*, creative_faqs_*, creatives_settings_*), the Community site (community_events_*, community_settings_*) and the newsletter (newsletter_settings_*), plus picture uploads (media_*). Start with whoami and list_resources; read get_guide before writing a blog post or uploading pictures. New content is created unpublished unless you have the publish scope; a Community event always is. Deleting needs the item's exact name in `confirm`.",
     },
   );
 

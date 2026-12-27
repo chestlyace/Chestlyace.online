@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { COMMUNITY_PUBLIC } from "@/lib/sites";
 import {
   bothLanguages,
   imagePath,
@@ -17,14 +16,14 @@ afterEach(() => vi.unstubAllEnvs());
 
 const env = (vars: Record<string, string>) => vars as NodeJS.ProcessEnv;
 
-describe("Community, until it opens (D98)", () => {
+describe("Community, now that it is open (D98)", () => {
   it.each(["on", "all", "community", "main,community"])(
-    "turns search engines away with SITE_INDEXING=%s",
+    "lets search engines in with SITE_INDEXING=%s",
     (SITE_INDEXING) => {
       const settings = { SITE_INDEXING } as unknown as NodeJS.ProcessEnv;
-      expect(indexingEnabled("community", settings)).toBe(COMMUNITY_PUBLIC);
-      expect(robotsTxt("community", settings)).toBe(
-        "User-agent: *\nDisallow: /\n",
+      expect(indexingEnabled("community", settings)).toBe(true);
+      expect(robotsTxt("community", settings)).toContain(
+        "Sitemap: https://community.chestlyace.me/sitemap.xml",
       );
     },
   );

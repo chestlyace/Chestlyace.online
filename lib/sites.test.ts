@@ -3,7 +3,6 @@ import {
   decideRoute,
   isSharedDraftPath,
   overridesAllowed,
-  COMMUNITY_PUBLIC,
   LISTED_SITE_KEYS,
   PUBLIC_SITE_KEYS,
   siteFromHost,
@@ -586,13 +585,13 @@ describe("community.chestlyace.me (D98)", () => {
     expect(at("/api/admin/community-events")).toEqual({ kind: "not-found" });
   });
 
-  it("is in no other site's menu until it opens", () => {
+  it("is in every site's menu, after Creatives", () => {
     expect(PUBLIC_SITE_KEYS).toEqual([
       "main",
       "creatives",
       "community",
       "blog",
     ]);
-    expect(LISTED_SITE_KEYS.includes("community")).toBe(COMMUNITY_PUBLIC);
+    expect(LISTED_SITE_KEYS).toEqual(PUBLIC_SITE_KEYS);
   });
 });

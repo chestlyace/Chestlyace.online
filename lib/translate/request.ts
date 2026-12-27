@@ -18,34 +18,100 @@ const value = z.union([
   z.array(text(TRANSLATION_LIMITS.long)).max(20),
 ]);
 
+// The lists inside an entry whose items carry French of their own (`altFr` beside `alt`):
+// each part, how long it may be and what it is, for the model.
+type Part = { max: number; label: string };
+const short = (label: string, max: number = TRANSLATION_LIMITS.text): Part => ({
+  max,
+  label,
+});
+const ALT = short(
+  "its description for people who cannot see it (a short line)",
+);
+
+export const LISTS = {
+  images: {
+    item: "picture",
+    most: 500,
+    of: ["design-pieces", "photo-events", "community-settings"],
+    parts: { alt: ALT, caption: short("its caption", TRANSLATION_LIMITS.long) },
+  },
+  credits: {
+    item: "credit",
+    most: 100,
+    of: ["photo-events"],
+    parts: { role: short("what the person did (a short line)") },
+  },
+  screens: {
+    item: "photo",
+    most: 30,
+    of: ["community-events"],
+    parts: {
+      alt: ALT,
+      tag: short("its tag (a word or two, at most 40 characters)"),
+      heading: short("its heading (at most 80 characters)"),
+      line: short("the line under it (at most 240 characters)"),
+      quote: short("a quote shown on it (at most 240 characters)"),
+      quoteSource: short("who said the quote (at most 80 characters)"),
+    },
+  },
+  people: {
+    item: "person",
+    most: 12,
+    of: ["community-events"],
+    parts: {
+      who: short("who they are to Chestly (at most 80 characters)"),
+      how: short("how Chestly met them (at most 600 characters)", 1000),
+      alt: short("the description of their picture (a short line)"),
+    },
+  },
+} as const satisfies Record<
+  string,
+  { item: string; most: number; of: string[]; parts: Record<string, Part> }
+>;
+
+export type ListName = keyof typeof LISTS;
+export const LIST_NAMES = Object.keys(LISTS) as ListName[];
+type Item<L extends ListName> = {
+  [P in keyof (typeof LISTS)[L]["parts"]]?: string;
+};
+/** The lists of a request or an answer, each in the entry's order. */
+export type Lists = { [L in ListName]: Item<L>[] };
+type AnyItem = Record<string, string | undefined>;
+
+const partsOf = (list: ListName): [string, Part][] =>
+  Object.entries(LISTS[list].parts);
+
+const lists = Object.fromEntries(
+  LIST_NAMES.map((list) => [
+    list,
+    z
+      .array(
+        z
+          .object(
+            Object.fromEntries(
+              partsOf(list).map(([part, { max }]) => [
+                part,
+                text(max).optional(),
+              ]),
+            ),
+          )
+          .strict(),
+      )
+      .max(LISTS[list].most)
+      .optional(),
+  ]),
+) as unknown as Record<ListName, z.ZodOptional<z.ZodArray<z.ZodType<AnyItem>>>>;
+
 const body = z
   .object({
     resource: z.string(),
     id: z.number().int().positive().optional(),
     fields: z.record(z.string(), value).default({}),
     context: z.record(z.string(), value).default({}),
-    images: z
-      .array(
-        z
-          .object({
-            alt: text(TRANSLATION_LIMITS.text).optional(),
-            caption: text(TRANSLATION_LIMITS.long).optional(),
-          })
-          .strict(),
-      )
-      .max(500)
-      .optional(),
-    credits: z
-      .array(
-        z.object({ role: text(TRANSLATION_LIMITS.text).optional() }).strict(),
-      )
-      .max(100)
-      .optional(),
+    ...lists,
   })
   .strict();
-
-type Picture = { alt?: string; caption?: string };
-type Credit = { role?: string };
 
 export type TranslateRequest = {
   resource: TranslatableResource;
@@ -54,13 +120,8 @@ export type TranslateRequest = {
   fields: Record<string, string | string[]>;
   /** French already written, for consistent terms. */
   context: Record<string, string | string[]>;
-  images: Picture[];
-  credits: Credit[];
+  lists: Partial<Lists>;
 };
-
-/** The resources whose pictures and credits carry French of their own. */
-const WITH_IMAGES: readonly string[] = ["design-pieces", "photo-events"];
-const WITH_CREDITS: readonly string[] = ["photo-events"];
 
 const kindsOf = (resource: TranslatableResource) =>
   TRANSLATABLE[resource] as Record<string, TranslationKind>;
@@ -69,7 +130,7 @@ const kindsOf = (resource: TranslatableResource) =>
 export function readTranslateRequest(input: unknown): TranslateRequest | null {
   const parsed = body.safeParse(input);
   if (!parsed.success) return null;
-  const { resource, id, fields, context, images, credits } = parsed.data;
+  const { resource, id, fields, context, ...sent } = parsed.data;
   if (!isTranslatable(resource)) return null;
   const kinds = kindsOf(resource);
 
@@ -88,16 +149,16 @@ export function readTranslateRequest(input: unknown): TranslateRequest | null {
       )
         return null;
     }
-  if (images && !WITH_IMAGES.includes(resource)) return null;
-  if (credits && !WITH_CREDITS.includes(resource)) return null;
+  for (const list of LIST_NAMES)
+    if (sent[list] && !(LISTS[list].of as readonly string[]).includes(resource))
+      return null;
 
   return {
     resource,
     id: id ?? null,
     fields,
     context,
-    images: images ?? [],
-    credits: credits ?? [],
+    lists: sent as Partial<Lists>,
   };
 }
 
@@ -145,32 +206,21 @@ export function workOf(request: TranslateRequest): Work {
     }
   }
 
-  const before = entries.length;
-  request.images.forEach((picture, index) => {
-    if (filled(picture.alt))
-      entries.push({
-        key: `images_${index}_alt`,
-        english: picture.alt,
-        label: `picture ${index + 1}: its description for people who cannot see it (a short line)`,
-      });
-    if (filled(picture.caption))
-      entries.push({
-        key: `images_${index}_caption`,
-        english: picture.caption,
-        label: `picture ${index + 1}: its caption`,
-      });
-  });
-  if (entries.length > before) asked.push("images");
-  const beforeCredits = entries.length;
-  request.credits.forEach((credit, index) => {
-    if (filled(credit.role))
-      entries.push({
-        key: `credits_${index}_role`,
-        english: credit.role,
-        label: `credit ${index + 1}: what the person did (a short line)`,
-      });
-  });
-  if (entries.length > beforeCredits) asked.push("credits");
+  for (const list of LIST_NAMES) {
+    const before = entries.length;
+    (request.lists[list] ?? []).forEach((item: AnyItem, index) => {
+      for (const [part, { label }] of partsOf(list)) {
+        const english = item[part];
+        if (filled(english))
+          entries.push({
+            key: `${list}_${index}_${part}`,
+            english,
+            label: `${LISTS[list].item} ${index + 1}: ${label}`,
+          });
+      }
+    });
+    if (entries.length > before) asked.push(list);
+  }
 
   // A post's own text is too long to be context; the rest shows the terms in use.
   const context: Record<string, string> = {};
@@ -184,13 +234,11 @@ export function workOf(request: TranslateRequest): Work {
 
 export type Translated = {
   fr: Record<string, string | string[]>;
-  images?: Picture[];
-  credits?: Credit[];
-};
+} & Partial<Lists>;
 
 /**
  * The model's lines → the answer in the request's own shape. A list keeps its length
- * (a blank item stays blank), and so do the pictures and credits.
+ * (a blank item stays blank), and so do the pictures, credits, screens and people.
  */
 export function answerOf(
   request: TranslateRequest,
@@ -207,19 +255,18 @@ export function answerOf(
     } else if (french[name] !== undefined) fr[name] = french[name];
   }
   const out: Translated = { fr };
-  if (request.images.length > 0)
-    out.images = request.images.map((_, index) => {
-      const picture: Picture = {};
-      const alt = french[`images_${index}_alt`];
-      const caption = french[`images_${index}_caption`];
-      if (alt !== undefined) picture.alt = alt;
-      if (caption !== undefined) picture.caption = caption;
-      return picture;
+  for (const list of LIST_NAMES) {
+    const sent = request.lists[list];
+    if (!sent?.length) continue;
+    const items = sent.map((_: unknown, index: number) => {
+      const item: AnyItem = {};
+      for (const [part] of partsOf(list)) {
+        const line = french[`${list}_${index}_${part}`];
+        if (line !== undefined) item[part] = line;
+      }
+      return item;
     });
-  if (request.credits.length > 0)
-    out.credits = request.credits.map((_, index) => {
-      const role = french[`credits_${index}_role`];
-      return role === undefined ? {} : { role };
-    });
+    Object.assign(out, { [list]: items });
+  }
   return out;
 }

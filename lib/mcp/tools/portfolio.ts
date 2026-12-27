@@ -64,5 +64,5 @@ const profileUpdate = defineTool({
 export const portfolioTools: AnyTool[] = [
   profileGet,
   profileUpdate,
-  ...PORTFOLIO_RESOURCES.flatMap(resourceTools),
+  ...PORTFOLIO_RESOURCES.flatMap((api) => resourceTools(api)),
 ];

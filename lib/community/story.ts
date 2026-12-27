@@ -46,25 +46,31 @@ function sentences(paragraph: string): string[] {
   return found;
 }
 
-export function storyScreens(story: string | null | undefined): StoryScreen[] {
-  const texts = (story ?? "")
+const paragraphs = (story: string | null | undefined) =>
+  (story ?? "")
     .replace(/\r\n?/g, "\n")
     .split(/\n[^\S\n]*\n\s*/)
     // Not \s: a no-break space stays one.
     .map((paragraph) => paragraph.replace(/[ \t\n]+/g, " ").trim())
-    .filter(Boolean)
-    .flatMap((paragraph) => {
-      if (shownLength(paragraph) <= LONGEST_SCREEN) return [paragraph];
-      const screens: string[] = [];
-      for (const sentence of sentences(paragraph)) {
-        const last = screens.at(-1);
-        const joined = `${last} ${sentence}`;
-        if (last !== undefined && shownLength(joined) <= LONGEST_SCREEN)
-          screens[screens.length - 1] = joined;
-        else screens.push(sentence);
-      }
-      return screens;
-    });
+    .filter(Boolean);
+
+/** How a story begins, without its stars: for search results. */
+export const firstSentence = (story: string | null | undefined): string =>
+  (sentences(paragraphs(story)[0] ?? "")[0] ?? "").replace(CIRCLED, "$1");
+
+export function storyScreens(story: string | null | undefined): StoryScreen[] {
+  const texts = paragraphs(story).flatMap((paragraph) => {
+    if (shownLength(paragraph) <= LONGEST_SCREEN) return [paragraph];
+    const screens: string[] = [];
+    for (const sentence of sentences(paragraph)) {
+      const last = screens.at(-1);
+      const joined = `${last} ${sentence}`;
+      if (last !== undefined && shownLength(joined) <= LONGEST_SCREEN)
+        screens[screens.length - 1] = joined;
+      else screens.push(sentence);
+    }
+    return screens;
+  });
   return texts.map((text) => ({
     parts: toParts(text),
     short: shownLength(text) < SHORT_SCREEN,

@@ -38,8 +38,9 @@ export function eventProblems(event: EventToCheck): Record<string, string> {
   const picture = screens.findIndex((screen) => !screen.alt);
   if (picture >= 0)
     problems.screens = `Describe picture ${picture + 1} before publishing.`;
-  const person = people.find(({ photo }) => photo && !photo.alt);
-  if (person)
-    problems.people = `Describe the picture of ${person.name} before publishing.`;
+  // By number: this message may reach the Activity log, which never holds a name.
+  const person = people.findIndex(({ photo }) => photo && !photo.alt);
+  if (person >= 0)
+    problems.people = `Describe the picture of person ${person + 1} before publishing.`;
   return problems;
 }
