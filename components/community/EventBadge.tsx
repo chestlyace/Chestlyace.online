@@ -79,6 +79,7 @@ export function EventBadge({
   badge,
   strap = 0,
   mini = false,
+  width = BADGE_WIDTH,
   className,
 }: {
   badge: Badge;
@@ -86,6 +87,8 @@ export function EventBadge({
   strap?: number;
   /** For a list: no words, they would be too small to read. */
   mini?: boolean;
+  /** The picture's width when the badge is drawn large: it loads over the usual one. */
+  width?: number;
   className?: string;
 }) {
   const colours = badgeColours(badge.style);
@@ -118,24 +121,32 @@ export function EventBadge({
           )}
           style={pattern(mini ? 14 : 32)}
         >
-          {picture ? (
-            // eslint-disable-next-line @next/next/no-img-element -- Cloudinary, already sized
-            <img
-              src={resizedUrl(picture.url, mini ? 160 : BADGE_WIDTH)}
-              alt=""
-              draggable={false}
-              loading="lazy"
-              className="size-full object-cover"
-              style={{ objectPosition: focusPosition(picture, PICTURE_RATIO) }}
-            />
-          ) : (
-            badge.note &&
-            !mini && (
-              <span className="max-w-[86%] -rotate-4 bg-white px-[5cqw] pt-[2cqw] pb-[1cqw] text-center font-(family-name:--font-caveat-brush) text-[max(24px,15cqw)] leading-none break-words text-[#d8412b]">
-                {badge.note}
-              </span>
-            )
-          )}
+          {picture
+            ? [
+                mini ? 160 : BADGE_WIDTH,
+                ...(width > BADGE_WIDTH ? [width] : []),
+              ]
+                .map((size) => resizedUrl(picture.url, size))
+                .map((src, index) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- Cloudinary, already sized
+                  <img
+                    key={src}
+                    src={src}
+                    alt=""
+                    draggable={false}
+                    loading={index === 0 ? "lazy" : "eager"}
+                    className="absolute inset-0 size-full object-cover"
+                    style={{
+                      objectPosition: focusPosition(picture, PICTURE_RATIO),
+                    }}
+                  />
+                ))
+            : badge.note &&
+              !mini && (
+                <span className="max-w-[86%] -rotate-4 bg-white px-[5cqw] pt-[2cqw] pb-[1cqw] text-center font-(family-name:--font-caveat-brush) text-[max(24px,15cqw)] leading-none break-words text-[#d8412b]">
+                  {badge.note}
+                </span>
+              )}
         </div>
         {!mini && (
           <>

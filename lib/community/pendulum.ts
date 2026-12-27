@@ -17,6 +17,16 @@ export const atRest = (): Swing => ({
   clipSpeed: 0,
 });
 
+/** How a badge starts when the page opens: held to one side, by its place on the rack. */
+export const swingingIn = (index: number): Swing => ({
+  ...atRest(),
+  angle: (index % 2 ? 1 : -1) * (0.1 + 0.03 * (index % 4)),
+});
+
+/** The push a badge gets when someone comes back from an event: less on a long strap. */
+export const comingBack = (index: number, strap: number): number =>
+  (index % 2 ? 0.4 : -0.4) * Math.min(1, 160 / strap);
+
 /** The longest step, so a slow frame can't throw a badge. */
 export const MAX_STEP = 0.032;
 export const MAX_ANGLE = 1;

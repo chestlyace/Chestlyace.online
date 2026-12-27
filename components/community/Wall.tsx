@@ -1,10 +1,11 @@
 import { Link } from "@/components/shared/Link";
 import { tileImage } from "@/lib/community/crop";
-import { WALL_WIDTH } from "@/lib/community/imageWidths";
+import { WALL_WIDTHS } from "@/lib/community/imageWidths";
 import { eventPath } from "@/lib/community/paths";
 import { wallRows, type WallTile } from "@/lib/community/wall";
 import { cn } from "@/lib/cn";
 import { format } from "@/lib/i18n/format";
+import { WallPicture } from "./WallPicture";
 
 /** The frames somebody already circled. */
 const CIRCLED = new Set([1, 4, 11, 18, 26, 36]);
@@ -37,6 +38,7 @@ export function Wall({
 }) {
   if (tiles.length === 0) return null;
   const [phone, tablet, desktop] = wallRows(tiles.length);
+  const sizes = `(min-width: 1200px) ${100 / desktop.across}vw, (min-width: 760px) ${100 / tablet.across}vw, ${100 / phone.across}vw`;
   return (
     <section aria-labelledby="wall" className="overflow-hidden bg-green pt-11">
       <header className="mx-auto max-w-[1240px] px-[18px] pb-6 min-[760px]:px-10 min-[760px]:pt-5 min-[760px]:pb-9">
@@ -58,10 +60,8 @@ export function Wall({
         )}
       >
         {tiles.map((tile, index) => {
-          const { src, position } = tileImage(
-            tile.picture,
-            tile.size,
-            WALL_WIDTH,
+          const [small, large] = WALL_WIDTHS.map((width) =>
+            tileImage(tile.picture, tile.size, width),
           );
           return (
             <li
@@ -83,16 +83,11 @@ export function Wall({
                 data-circled={CIRCLED.has(index) ? "" : undefined}
                 className="film-frame block"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary, cut to the frame */}
-                <img
-                  src={src}
-                  alt=""
-                  width={240}
-                  height={240}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-square w-full bg-[#16261c] object-cover"
-                  style={{ objectPosition: position }}
+                <WallPicture
+                  src={small.src}
+                  srcSet={`${small.src} ${WALL_WIDTHS[0]}w, ${large.src} ${WALL_WIDTHS[1]}w`}
+                  sizes={sizes}
+                  position={small.position}
                 />
               </Link>
             </li>

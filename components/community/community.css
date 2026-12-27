@@ -77,6 +77,12 @@
   }
 }
 
+/* ---- The opening photo, following the mouse (§14.29) ---- */
+.hero-photo {
+  will-change: transform;
+  transition: transform 300ms var(--ease-out);
+}
+
 /* ---- Camera focus (§13.79) ---- */
 .focus-lock {
   transition: opacity 300ms;

@@ -148,6 +148,12 @@ export function startSwinging(
     });
   }
 
+  // Badges that start to one side are there before the first frame.
+  if (!still && bodies.some((body) => !isStill(body))) {
+    bodies.forEach(paint);
+    wake();
+  }
+
   return {
     push(by) {
       if (still || paused) return;

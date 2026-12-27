@@ -71,9 +71,10 @@ describe("a Community event's pictures", () => {
   it("are listed as its screens, badge, contact sheet, wall and preview ask", () => {
     const first = picture("a", { wall: "close" });
     const urls = communityEventUrls(event({ screens: [first, picture("b")] }));
-    // Three screen widths (the badge's is one of them), blur, frame; wall and preview.
+    // Three screen widths (the badge's two are among them), blur, frame; the wall's two
+    // and the preview.
     expect(of(urls, "b")).toHaveLength(5);
-    expect(of(urls, "a")).toHaveLength(7);
+    expect(of(urls, "a")).toHaveLength(8);
     const { srcSet } = screenImage(first, { small: false, share: 1 });
     for (const one of srcSet!.split(", "))
       expect(urls).toContain(one.split(" ")[0]);
@@ -87,7 +88,8 @@ describe("a Community event's pictures", () => {
         videoPoster: picture("still"),
       }),
     );
-    expect(of(urls, "badge")).toHaveLength(1);
+    // On the rack and in the hand.
+    expect(of(urls, "badge")).toHaveLength(2);
     // Before it plays, and the link preview.
     expect(of(urls, "still")).toHaveLength(2);
   });

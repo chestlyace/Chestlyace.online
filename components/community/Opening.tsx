@@ -17,12 +17,12 @@ import {
   heroSrcSet,
 } from "@/lib/community/crop";
 import type { CommunityCopy } from "@/lib/community/copy";
-import { atRest } from "@/lib/community/pendulum";
+import { atRest, comingBack, swingingIn } from "@/lib/community/pendulum";
 import { ABOVE, rackLayout, type RackLayout } from "@/lib/community/rack";
 import type { RackBadge } from "@/lib/community/rackBadge";
 import { cn } from "@/lib/cn";
 import { usePrefersReducedMotion } from "@/lib/media";
-import { CameraFocus, type Obstacle } from "./CameraFocus";
+import { CameraFocus } from "./CameraFocus";
 import { BlankBadge, EventBadge, Strap } from "./EventBadge";
 import { HeldBadge, type HeldWords } from "./HeldBadge";
 import { weave } from "./marks";
@@ -33,6 +33,9 @@ import { startSwinging, type Body, type Swinging } from "./swinging";
 
 const GREEN = ["#0b4a2a", "#ffc928", "#04200f"] as const;
 const BLANK = { strap: "#ffc928", diamonds: "#04200f", centres: "#ffc928" };
+
+/** How far the photo goes past each side of the screen, so it can follow the mouse. */
+const SPARE = 0.015;
 
 // The badge someone stepped in from, to come back to it. It lives as long as the tab.
 let visited: { slug: string; scroll: number } | null = null;
@@ -79,7 +82,9 @@ export function Opening({
   const screen = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
   const rack = useRef<HTMLUListElement>(null);
+  const photo = useRef<HTMLDivElement>(null);
   const swinging = useRef<Swinging | null>(null);
+  const hanging = useRef<Body[] | null>(null);
   const [size, setSize] = useState<{
     width: number;
     height: number;
@@ -121,18 +126,29 @@ export function Opening({
   // The physics, over the elements React has placed.
   useEffect(() => {
     if (!layout || !rack.current || !section.current) return;
+    // The first layout swings the badges in. A later one, for a resize or a font that
+    // arrived, goes on from where they were.
+    const before = hanging.current;
+    const back = visited !== null;
     const bodies = [...rack.current.children].map((item, index): Body => {
       const spot = layout.spots[index];
+      const strap = spot.top + ABOVE;
+      const { angle, speed, clip, clipSpeed } =
+        before?.[index] ?? (still || back ? atRest() : swingingIn(index));
       return {
-        ...atRest(),
+        angle,
+        speed: speed + (back && !still ? comingBack(index, strap) : 0),
+        clip,
+        clipSpeed,
         x: spot.x,
-        strap: spot.top + ABOVE,
+        strap,
         hang: item as HTMLElement,
         card: item.querySelector<HTMLElement>("[data-card]")!,
       };
     });
     const swing = startSwinging(bodies, layout.card, { still });
     swinging.current = swing;
+    hanging.current = bodies;
 
     const abort = new AbortController();
     let y = window.scrollY;
@@ -154,6 +170,8 @@ export function Opening({
         x = event.clientX;
         const down = event.clientY + window.scrollY;
         const by = Math.max(-30, Math.min(30, moved)) * 0.012;
+        if (photo.current && !still)
+          photo.current.style.transform = `translateX(${(0.5 - event.clientX / window.innerWidth) * 2.4}%)`;
         swing.push((body) =>
           Math.abs(body.x - event.clientX) < layout.card.width * 0.55 &&
           down < body.strap + layout.card.height
@@ -219,41 +237,48 @@ export function Opening({
         className="invisible absolute inset-x-0 top-0 h-svh min-h-[600px]"
       />
       {hero ? (
-        <picture>
-          <source
-            media={TALL_SCREEN}
-            srcSet={heroSrcSet(hero, "tall")}
-            sizes={sizesFor("tall")}
-          />
-          <img
-            srcSet={heroSrcSet(hero, "wide")}
-            sizes={sizesFor("wide")}
-            alt={hero.alt}
-            fetchPriority="high"
-            className="absolute inset-0 size-full object-cover object-bottom"
-          />
-        </picture>
+        <div
+          ref={photo}
+          className="hero-photo absolute inset-y-0"
+          style={{ left: `${-SPARE * 100}%`, right: `${-SPARE * 100}%` }}
+        >
+          <picture>
+            <source
+              media={TALL_SCREEN}
+              srcSet={heroSrcSet(hero, "tall")}
+              sizes={sizesFor("tall")}
+            />
+            <img
+              srcSet={heroSrcSet(hero, "wide")}
+              sizes={sizesFor("wide")}
+              alt={hero.alt}
+              fetchPriority="high"
+              className="absolute inset-0 size-full object-cover object-bottom"
+            />
+          </picture>
+          {layout && size && (
+            <CameraFocus
+              points={hero.points}
+              picture={hero}
+              box={heroBox(hero, tall ? "tall" : "wide")}
+              view={{
+                width: size.width * (1 + 2 * SPARE),
+                height: layout.height,
+              }}
+              behind={obstacles(layout, size)}
+              running={onScreen && held === null}
+              still={still}
+            />
+          )}
+        </div>
       ) : (
         <div className="absolute inset-0" style={weave(...GREEN, 64)} />
-      )}
-      {hero && layout && size && (
-        <div className="absolute inset-0">
-          <CameraFocus
-            points={hero.points}
-            picture={hero}
-            box={heroBox(hero, tall ? "tall" : "wide")}
-            view={{ width: size.width, height: layout.height }}
-            behind={obstacles(layout, size)}
-            running={onScreen && held === null}
-            still={still}
-          />
-        </div>
       )}
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(4_32_15/0.5),rgb(6_52_26/0.1)_28%,rgb(6_52_26/0.08)_54%,rgb(4_32_15/0.9)_84%,var(--color-night))]" />
 
       <div
         ref={foot}
-        className="rack-title pointer-events-none absolute inset-x-0 bottom-0 z-20 px-[18px] pt-2 pb-[18px] min-[760px]:flex min-[760px]:flex-wrap min-[760px]:items-end min-[760px]:justify-between min-[760px]:gap-[30px] min-[760px]:px-10 min-[760px]:pb-[26px]"
+        className="rack-title pointer-events-none absolute inset-x-0 bottom-0 z-20 px-[18px] pt-2 pb-[18px] min-[760px]:flex min-[760px]:flex-wrap min-[760px]:items-end min-[760px]:justify-between min-[760px]:gap-[30px] min-[760px]:px-10 min-[760px]:pb-[26px] min-[1000px]:flex-nowrap"
       >
         <h1
           id="community-title"
@@ -267,7 +292,7 @@ export function Opening({
         >
           {title}
         </h1>
-        <p className="max-w-[34ch] text-[17px] leading-[1.35] font-semibold min-[760px]:min-w-[250px] min-[760px]:flex-[0_1_330px] min-[760px]:pb-[1.4vw] min-[760px]:text-xl">
+        <p className="max-w-[34ch] text-[17px] leading-[1.35] font-semibold min-[760px]:min-w-[250px] min-[760px]:flex-[0_1_330px] min-[760px]:pb-[1.4vw] min-[760px]:text-xl min-[1000px]:min-w-[180px]">
           {intro}
         </p>
       </div>
@@ -385,31 +410,28 @@ function Hanging({
 }
 
 const sizesFor = (shape: keyof typeof HERO_SHAPES) =>
-  `max(100vw, ${Math.round(HERO_SHAPES[shape].ratio * 100)}svh)`;
+  `max(${100 + 200 * SPARE}vw, ${Math.round(HERO_SHAPES[shape].ratio * 100)}svh)`;
 
 const cardOf = (rack: HTMLElement | null, slug: string) =>
   [...(rack?.querySelectorAll<HTMLElement>("[data-card]") ?? [])].find(
     (card) => card.dataset.card === slug,
   );
 
+/** What hides a point of the photo, from the photo's own left edge. */
 function obstacles(
   { card, spots, height }: RackLayout,
   size: { width: number; title: number },
-): Obstacle[] {
-  return [
-    // A strap across a face; its rectangle is negative because brackets add a margin.
-    ...spots.map(({ x, top }) => ({
-      left: x + 12,
-      right: x - 12,
-      top: 0,
-      bottom: top,
-    })),
-    ...spots.map(({ x, top }) => ({
-      left: x - card.width / 2,
-      right: x + card.width / 2,
+) {
+  const spare = size.width * SPARE;
+  return {
+    cards: spots.map(({ x, top }) => ({
+      left: spare + x - card.width / 2,
+      right: spare + x + card.width / 2,
       top,
       bottom: top + card.height,
     })),
-    { left: 0, right: size.width, top: height - size.title, bottom: height },
-  ];
+    title: height - size.title,
+    left: spare,
+    right: spare + size.width,
+  };
 }

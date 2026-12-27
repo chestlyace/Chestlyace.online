@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { UPLOAD_USES, signedUpload, type UploadUse } from "@/lib/cloudinary";
+import { UPLOAD_USES, type UploadUse } from "@/lib/cloudinary";
+import { signedUpload } from "@/lib/cloudinaryServer";
 import { guard, json, readBody } from "@/lib/admin/route";
 
 // POST /api/admin/upload-signature { use } (admin host only): a signature that

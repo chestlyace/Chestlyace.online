@@ -3,9 +3,9 @@ import { isIP } from "node:net";
 import {
   MAX_UPLOAD_BYTES,
   UPLOAD_RULES,
-  signedUpload,
   type UploadUse,
 } from "@/lib/cloudinary";
+import { signedUpload } from "@/lib/cloudinaryServer";
 import { ToolError } from "./tool";
 
 // What the media tools do on the server (docs/mcp.md §5): fetch a picture from an https

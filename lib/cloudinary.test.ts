@@ -4,13 +4,12 @@ import {
   MAX_UPLOAD_BYTES,
   UPLOAD_RULES,
   optimizeCloudinaryUrl,
-  signParams,
-  signedUpload,
   placeholderUrl,
   resizedUrl,
   responsiveImage,
   thumbnailUrl,
 } from "./cloudinary";
+import { signParams, signedUpload } from "./cloudinaryServer";
 
 const env = {
   CLOUDINARY_CLOUD_NAME: "demo",

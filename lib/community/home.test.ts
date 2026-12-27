@@ -7,15 +7,18 @@ import {
   MAX_ANGLE,
   MAX_SPEED,
   atRest,
+  comingBack,
   drag,
   isStill,
   nudge,
   release,
   step,
+  swingingIn,
 } from "./pendulum";
 import type { PublicPerson, PublicScreen } from "./public";
 import { CARD_RATIO, MIN_CARD, rackLayout } from "./rack";
 import { wallRows, wallTiles } from "./wall";
+import { bracketSize, freePoints, nextLocks, stillLocks } from "./camera";
 
 const screen = (over: Partial<PublicScreen> = {}): PublicScreen => ({
   url: "https://res.cloudinary.com/x/image/upload/v1/a.jpg",
@@ -273,8 +276,94 @@ describe("the wall (design.md §13.86)", () => {
       wallRows(n).map(({ across, shown }) => `${shown}/${across}`);
     expect(rows(8)).toEqual(["8/4", "8/8", "8/8"]);
     expect(rows(11)).toEqual(["8/4", "8/8", "8/8"]);
-    expect(rows(13)).toEqual(["12/4", "8/8", "12/12"]);
+    expect(rows(13)).toEqual(["12/4", "8/8", "8/8"]);
+    expect(rows(24)).toEqual(["24/4", "24/8", "24/8"]);
+    expect(rows(35)).toEqual(["32/4", "32/8", "32/8"]);
+    expect(rows(36)).toEqual(["36/4", "32/8", "36/12"]);
     expect(rows(48)).toEqual(["48/4", "48/8", "48/12"]);
+  });
+});
+
+describe("how the badges start (design.md §13.78)", () => {
+  it("swings them in from both sides, until they are still", () => {
+    expect([0, 1, 2, 3, 4].map((i) => swingingIn(i).angle)).toEqual(
+      [-0.1, 0.13, -0.16, 0.19, -0.1].map((angle) => expect.closeTo(angle)),
+    );
+    const swing = swingingIn(3);
+    let seconds = 0;
+    for (; !isStill(swing) && seconds < 30; seconds += 1 / 60)
+      step(swing, 160, 1 / 60);
+    expect(seconds).toBeGreaterThan(2);
+    expect(seconds).toBeLessThan(15);
+  });
+
+  it("pushes them when someone comes back, less on a long strap", () => {
+    expect(comingBack(0, 100)).toBe(-0.4);
+    expect(comingBack(1, 320)).toBe(0.2);
+  });
+});
+
+describe("the camera focus (design.md §13.79)", () => {
+  const clear = { cards: [], title: 700, left: 0, right: 1000 };
+  const card = { left: 400, right: 500, top: 200, bottom: 350 };
+
+  it("sizes its brackets with the photo, never under 30px", () => {
+    expect(bracketSize(844)).toBe(57);
+    expect(bracketSize(300)).toBe(30);
+  });
+
+  it("skips points behind a badge, by the title, under the header and at the edges", () => {
+    const seen = (x: number, y: number) =>
+      freePoints([{ x, y }], 50, { ...clear, cards: [card] }).length === 1;
+    expect(seen(450, 300)).toBe(false);
+    // 12% of the bracket around the card.
+    expect(seen(395, 300)).toBe(false);
+    expect(seen(393, 300)).toBe(true);
+    // A strap hides nothing.
+    expect(seen(450, 120)).toBe(true);
+    expect(seen(200, 671)).toBe(false);
+    expect(seen(200, 670)).toBe(true);
+    expect(seen(200, 80)).toBe(false);
+    expect(seen(30, 300)).toBe(false);
+    expect(seen(970, 300)).toBe(false);
+  });
+
+  const run = (points: { x: number; y: number }[], ticks: number) => {
+    let now: ReturnType<typeof nextLocks> = { locks: [], from: 0 };
+    return Array.from({ length: ticks }, (_, key) => {
+      now = nextLocks(now.locks, points, now.from, 50, key);
+      return now.locks.filter((lock) => !lock.leaving).map(({ x }) => x);
+    });
+  };
+  const row = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({ x: i * 100, y: 0 }));
+
+  it("keeps four at most, and visits every point", () => {
+    const ticks = run(row(26), 30);
+    expect(Math.max(...ticks.map((xs) => xs.length))).toBe(4);
+    expect(new Set(ticks.flat()).size).toBe(26);
+  });
+
+  it("never locks two points closer than 1.2 brackets", () => {
+    const close = [
+      { x: 0, y: 0 },
+      { x: 59, y: 0 },
+      { x: 60, y: 0 },
+    ];
+    for (const xs of run(close, 12))
+      for (const a of xs)
+        for (const b of xs) if (a !== b) expect(Math.abs(a - b)).toBe(60);
+  });
+
+  it.each([1, 2, 3, 4])("never freezes with %i free points", (count) => {
+    const ticks = run(row(count), 14).map((xs) => xs.join());
+    ticks.slice(1).forEach((xs, i) => expect(xs).not.toBe(ticks[i]));
+  });
+
+  it("shows still brackets with reduced motion", () => {
+    expect(stillLocks(row(26), 50)).toHaveLength(4);
+    expect(stillLocks(row(1), 50)).toHaveLength(1);
+    expect(stillLocks([], 50)).toEqual([]);
   });
 });
 

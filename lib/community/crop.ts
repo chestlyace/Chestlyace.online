@@ -74,6 +74,10 @@ export const heroSrcSet = (
     .map(({ url, width }) => `${url} ${width}w`)
     .join(", ") || picture.url;
 
+/** How many times larger `box` is drawn to cover a view. */
+export const drawnScale = (box: Box, view: Size): number =>
+  Math.max(view.width / box.width, view.height / box.height);
+
 /**
  * Where a point of the whole photo is on the screen, in pixels, when `box` of it covers a
  * view from its bottom edge up. Null when it is outside.
@@ -84,7 +88,7 @@ export function pointInView(
   box: Box,
   view: Size,
 ): Point | null {
-  const scale = Math.max(view.width / box.width, view.height / box.height);
+  const scale = drawnScale(box, view);
   const x =
     (point.x * picture.width - box.x - box.width / 2) * scale + view.width / 2;
   const y =

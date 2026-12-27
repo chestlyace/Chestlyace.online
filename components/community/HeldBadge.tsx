@@ -13,6 +13,7 @@ import { Link } from "@/components/shared/Link";
 import { useLang } from "@/components/shared/LangProvider";
 import type { Messages } from "@/content/messages";
 import { badgeColours } from "@/lib/community/badgeLook";
+import { HELD_BADGE_WIDTH } from "@/lib/community/imageWidths";
 import { atRest } from "@/lib/community/pendulum";
 import { CARD_RATIO } from "@/lib/community/rack";
 import { eventPath } from "@/lib/community/paths";
@@ -183,7 +184,7 @@ export function HeldBadge({
               style={{ transform: back ? "rotateY(180deg)" : "none" }}
             >
               <div className="absolute inset-0 [backface-visibility:hidden]">
-                <EventBadge badge={entry.badge} />
+                <EventBadge badge={entry.badge} width={HELD_BADGE_WIDTH} />
               </div>
               <Back entry={entry} words={words} frame={frame} shown={back}>
                 <Inside {...ICON} className="size-[22px] shrink-0" />
