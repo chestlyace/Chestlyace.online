@@ -34,6 +34,12 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The build can be silent for minutes, and an idle connection can be dropped
+          # without either side being told: the job then hung until its timeout (#218).
+          # A sign of life every 30 seconds keeps it open; after 10 unanswered ones
+          # (5 minutes: the server is slow while it builds) ssh gives up.
+          printf '%s\n' 'ServerAliveInterval 30' 'ServerAliveCountMax 10' > ~/.ssh/config
+          chmod 600 ~/.ssh/config
 
       # The deploy script goes up as a file too: piped into `bash -s`, any command
       # in it that reads stdin would swallow the rest of the script.
