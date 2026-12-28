@@ -414,6 +414,17 @@ What only you can do, in order (D98).
 - [ ] An agent token needs no change: a token with `write` can now add events too, always
       as drafts.
 
+## 8d. Draft with AI (Phase 15)
+
+What only you can do (D101).
+
+- [ ] The AWS checklist, `hosting.md` §4d.
+- [ ] Read the new "Photos from events" section on the privacy page, in English and French.
+- [ ] Try one draft on an event that is not published. Read every word before you save, and
+      go through **Please check**.
+- [ ] Look at each picture for someone who would not want to be there, children first. The
+      AI may miss one.
+
 ## 9. Later
 
 - In Search Console add each host (the blog and the creatives site included) and
