@@ -204,7 +204,14 @@ export function EventBadge({
                   ))
               : badge.note &&
                 !mini && (
-                  <span className="max-w-[86%] -rotate-4 bg-white px-[5cqw] pt-[2cqw] pb-[1cqw] text-center font-(family-name:--font-caveat-brush) text-[max(24px,15cqw)] leading-none break-words text-[#d8412b]">
+                  <span
+                    className={cn(
+                      "max-w-[86%] -rotate-4 bg-white px-[5cqw] pt-[2cqw] pb-[1cqw] text-center font-(family-name:--font-caveat-brush) text-[max(24px,15cqw)] leading-none break-words text-[#d8412b]",
+                      // Ribbons make small phones' badges smaller; the letters stay 24px.
+                      badge.ribbon &&
+                        "@max-[104px]:max-w-[94%] @max-[104px]:px-[3cqw] @max-[104px]:leading-[0.88]",
+                    )}
+                  >
                     {badge.note}
                   </span>
                 )}
