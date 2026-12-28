@@ -10,7 +10,11 @@ import type { Point } from "@/lib/community/focus";
 import { ribbonOf } from "@/lib/community/ribbon";
 import { eventProblems, type EventToCheck } from "@/lib/community/rules";
 import type { Lang } from "@/lib/i18n";
-import type { CommunityPart, WallFace } from "@/db/schema";
+import type {
+  CommunityCertificate,
+  CommunityPart,
+  WallFace,
+} from "@/db/schema";
 import { slugify } from "./order";
 
 // The Community editors' forms (design.md §14.31–14.32), apart from React: a database row
@@ -54,7 +58,31 @@ export type PersonForm = { key: string; id?: string } & Record<
   string
 > & { photoAltFr: string; photo: Size | null; agreed: boolean };
 
-export const PARTS = ["photos", "video", "story", "people"] as const;
+export type WordPlace = NonNullable<CommunityCertificate["word"]>;
+/** The circled word's width, as a share of the certificate's. */
+export const WORD_SIZE = { min: 0.03, max: 0.5, usual: 0.12 } as const;
+
+const CERTIFICATE_TEXTS = [
+  "title",
+  "as",
+  "asFr",
+  "issuer",
+  "date",
+  "dateFr",
+] as const;
+export type CertificateForm = Size &
+  Record<(typeof CERTIFICATE_TEXTS)[number], string> & {
+    word: WordPlace | null;
+    shown: boolean;
+  };
+
+export const PARTS = [
+  "photos",
+  "video",
+  "story",
+  "people",
+  "certificate",
+] as const;
 export type Part = (typeof PARTS)[number];
 
 export const EVENT_TEXTS = [
@@ -100,6 +128,7 @@ export type CommunityForm = Record<EventText, string> & {
   screens: ScreenForm[];
   videoPoster: Size | null;
   people: PersonForm[];
+  certificate: CertificateForm | null;
   isPublished: boolean;
 };
 
@@ -192,19 +221,54 @@ export const newPerson = (from: object = {}): PersonForm => {
   };
 };
 
+function certificateOf(value: unknown): CertificateForm | null {
+  const size = sizeOf(value);
+  if (!size) return null;
+  const from = value as Partial<CommunityCertificate>;
+  return {
+    ...size,
+    ...(Object.fromEntries(
+      CERTIFICATE_TEXTS.map((name) => [name, text(from[name])]),
+    ) as Record<(typeof CERTIFICATE_TEXTS)[number], string>),
+    word: from.word ? { ...from.word } : null,
+    shown: from.shown === true,
+  };
+}
+
+/**
+ * A picture for the certificate: what was written stays. The circle does too when it is
+ * the same paper, covered differently. A new one is shown.
+ */
+export function withCertificatePicture(
+  now: CertificateForm | null,
+  size: Size,
+): CertificateForm {
+  if (!now) return { ...certificateOf(size)!, shown: true };
+  const ratio = (one: Size) => one.width / one.height;
+  const same = Math.abs(ratio(now) / ratio(size) - 1) < 0.01;
+  return { ...now, ...size, word: same ? now.word : null };
+}
+
 export const emptyCommunityEvent = (): CommunityForm => ({
   ...blankTexts(EVENT_TEXTS),
   french: blankTexts(FRENCH_TEXTS),
   part: null,
   partFr: "",
   undated: false,
-  have: { photos: false, video: false, story: false, people: false },
+  have: {
+    photos: false,
+    video: false,
+    story: false,
+    people: false,
+    certificate: false,
+  },
   photoEventId: null,
   badgeStyle: 1,
   badgeImage: null,
   screens: [],
   videoPoster: null,
   people: [],
+  certificate: null,
   isPublished: false,
 });
 
@@ -216,6 +280,7 @@ export function communityFormFromRow(row: AdminRow): CommunityForm {
   ) as Record<EventText, string>;
   const screens = list(row.screens).map((s) => newScreen(sizeOf(s)!, s));
   const people = list(row.people).map(newPerson);
+  const certificate = certificateOf(row.certificate);
   return {
     ...texts,
     french: Object.fromEntries(
@@ -229,6 +294,7 @@ export function communityFormFromRow(row: AdminRow): CommunityForm {
       video: texts.videoUrl !== "",
       story: texts.story !== "",
       people: people.length > 0,
+      certificate: certificate !== null,
     },
     photoEventId: (row.photoEventId as number | null) ?? null,
     badgeStyle: Number(row.badgeStyle) || 1,
@@ -236,6 +302,7 @@ export function communityFormFromRow(row: AdminRow): CommunityForm {
     screens,
     videoPoster: sizeOf(row.videoPoster),
     people,
+    certificate,
     isPublished: row.isPublished === true,
   };
 }
@@ -307,6 +374,16 @@ const personBody = (person: PersonForm): Body => ({
   agreed: person.agreed,
 });
 
+const certificateBody = (certificate: CertificateForm): Body => ({
+  url: certificate.url,
+  width: certificate.width,
+  height: certificate.height,
+  title: certificate.title.trim(),
+  ...written(certificate, CERTIFICATE_TEXTS.slice(1)),
+  ...(certificate.word ? { word: certificate.word } : {}),
+  shown: certificate.shown,
+});
+
 export function communityBody(form: CommunityForm): Body {
   const { have, undated } = form;
   const orNull = (value: string) => value.trim() || null;
@@ -331,6 +408,10 @@ export function communityBody(form: CommunityForm): Body {
     videoPoster: have.video ? form.videoPoster : null,
     story: have.story ? orNull(form.story) : null,
     people: have.people ? form.people.map(personBody) : [],
+    certificate:
+      have.certificate && form.certificate
+        ? certificateBody(form.certificate)
+        : null,
     isPublished: form.isPublished,
     translations: {
       fr: written(
@@ -365,6 +446,7 @@ export function removedBySaving(form: CommunityForm): string | null {
     ...(!have.video && form.videoUrl.trim() ? ["the video"] : []),
     ...(!have.story && form.story.trim() ? ["the story"] : []),
     ...(have.people ? [] : n(form.people.length, "person", "people")),
+    ...(!have.certificate && form.certificate ? ["the certificate"] : []),
   ];
   if (parts.length === 0) return null;
   return parts.length === 1

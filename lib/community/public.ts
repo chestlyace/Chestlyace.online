@@ -1,5 +1,6 @@
 import type {
   BadgeImage,
+  CommunityCertificate,
   CommunityPerson,
   CommunityPicture,
   VideoPoster,
@@ -15,7 +16,8 @@ import { parseVideoUrl, type Video } from "./video";
 // What the public Community site may know about an event (docs/content-schema.md §5a,
 // rule 3). `toPublicEvent` is the only way a row gets there: it names every field it lets
 // through, so a new column or a new key in the stored JSON is private until it is added
-// here, and it leaves out everyone who has not agreed to be shown.
+// here, and it leaves out everyone who has not agreed to be shown and a certificate that
+// is not shown.
 
 export type PublicPicture = {
   url: string;
@@ -50,6 +52,18 @@ export type PublicPerson = {
   link: string | null;
 };
 
+/** The event's certificate. Nothing here says it is shown, because no other ever is here. */
+export type PublicCertificate = {
+  url: string;
+  width: number;
+  height: number;
+  title: string;
+  as: string | null;
+  issuer: string | null;
+  date: string | null;
+  word: { x: number; y: number; width: number; height: number } | null;
+};
+
 /** The linked Creatives event, while it is published there. */
 export type PublicAlbum = { slug: string; photoCount: number };
 
@@ -70,6 +84,7 @@ export type PublicCommunityEvent = {
   video: (Video & { line: string | null; poster: VideoPoster | null }) | null;
   story: string | null;
   people: PublicPerson[];
+  certificate: PublicCertificate | null;
   album: PublicAlbum | null;
 };
 
@@ -107,6 +122,28 @@ export function toPublicPerson(
       ? picture(localizeSiblings([person.photo], lang, ["alt"])[0])
       : null,
     link: person.link ?? null,
+  };
+}
+
+/** Only `shown === true` is a yes; one that is not shown leaves no trace. */
+function toPublicCertificate(
+  english: CommunityCertificate | null,
+  lang: Lang,
+): PublicCertificate | null {
+  if (english?.shown !== true) return null;
+  const [certificate] = localizeSiblings([english], lang, ["as", "date"]);
+  const { word } = certificate;
+  return {
+    url: certificate.url,
+    width: certificate.width,
+    height: certificate.height,
+    title: certificate.title,
+    as: certificate.as ?? null,
+    issuer: certificate.issuer ?? null,
+    date: certificate.date ?? null,
+    word: word
+      ? { x: word.x, y: word.y, width: word.width, height: word.height }
+      : null,
   };
 }
 
@@ -177,6 +214,7 @@ export function toPublicEvent(
     people: row.people
       .filter((person) => person.agreed === true)
       .map((person) => toPublicPerson(person, lang)),
+    certificate: toPublicCertificate(row.certificate, lang),
     album,
   };
 }

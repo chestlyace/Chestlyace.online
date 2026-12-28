@@ -105,6 +105,17 @@ describe("a Community event's pictures", () => {
     expect(of(urls, "still")).toHaveLength(2);
   });
 
+  it("include a certificate that is shown, in the three sizes it is asked in", () => {
+    const certificate = { ...picture("paper"), title: "Certificate" };
+    const urls = (shown: boolean) =>
+      of(
+        communityEventUrls(event({ certificate: { ...certificate, shown } })),
+        "paper",
+      );
+    expect(urls(true)).toHaveLength(3);
+    expect(urls(false)).toEqual([]);
+  });
+
   it("never include someone who has not agreed to be shown", () => {
     const met = (name: string, agreed: unknown) => ({
       id: name,

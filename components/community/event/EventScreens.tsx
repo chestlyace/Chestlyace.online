@@ -13,6 +13,7 @@ import {
 } from "react";
 import { Link } from "@/components/shared/Link";
 import { useLang } from "@/components/shared/LangProvider";
+import { CERTIFICATE_ID } from "@/lib/community/certificate";
 import { isSlow } from "@/lib/community/frames";
 import { eventPath } from "@/lib/community/paths";
 import type { EventPage } from "@/lib/community/screens";
@@ -21,6 +22,11 @@ import { format } from "@/lib/i18n/format";
 import { usePrefersReducedMotion } from "@/lib/media";
 import { cn } from "@/lib/cn";
 import { weave } from "../marks";
+import {
+  LargeCertificate,
+  type CertificateWords,
+} from "../certificate/LargeCertificate";
+import { CertificateScreen } from "./CertificateScreen";
 import { ContactSheet } from "./ContactSheet";
 import {
   AlbumLink,
@@ -63,10 +69,12 @@ const useSlow = () =>
 export function EventScreens({
   page,
   words,
+  certificateWords,
   owner,
 }: {
   page: EventPage;
   words: EventWords;
+  certificateWords: CertificateWords;
   /** The admin's preview: where "back" goes, and what it says. */
   owner?: { back: string; label: string };
 }) {
@@ -85,6 +93,8 @@ export function EventScreens({
   const [seen, setSeen] = useState<ReadonlySet<number>>(new Set([0]));
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(new Set());
   const [sheet, setSheet] = useState(false);
+  /** What opened the certificate large. */
+  const [large, setLarge] = useState<HTMLElement | null>(null);
   /** The screen whose picture has more to see. */
   const [hint, setHint] = useState<number | null>(null);
   const hints = useRef(0);
@@ -117,6 +127,11 @@ export function EventScreens({
       measure();
     });
     observer.observe(box);
+    // From the certificate on the home page.
+    if (window.location.hash === `#${CERTIFICATE_ID}`) {
+      const item = document.getElementById(CERTIFICATE_ID);
+      if (item) box.scrollTo({ top: item.offsetTop, behavior: "instant" });
+    }
     // The keys work at once, and a screen reader starts here.
     box.focus({ preventScroll: true });
     return () => observer.disconnect();
@@ -139,7 +154,7 @@ export function EventScreens({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const box = reel.current;
-      if (!box || event.defaultPrevented) return;
+      if (!box || event.defaultPrevented || large) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const { key } = event;
       if (key === "Escape") {
@@ -199,7 +214,7 @@ export function EventScreens({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sheet, closeSheet, router, back, owner, lang, still, current]);
+  }, [large, sheet, closeSheet, router, back, owner, lang, still, current]);
 
   const choose = (index: number) => {
     setSheet(false);
@@ -217,6 +232,9 @@ export function EventScreens({
     (seen.has(index - 1) && (!hasPicture(index - 1) || loaded.has(index - 1)));
   const isNear = (index: number) => Math.abs(index - current) <= 2;
 
+  const certificate = screens.flatMap((screen) =>
+    screen.kind === "certificate" ? [screen.certificate] : [],
+  )[0];
   const place = Math.min(current, frames.length - 1);
   const Go = owner ? NextLink : Link;
   return (
@@ -289,6 +307,8 @@ export function EventScreens({
           return (
             <section
               key={index}
+              id={screen.kind === "certificate" ? CERTIFICATE_ID : undefined}
+              data-screen
               aria-label={screen.label}
               // A photo is exactly one screen; words may need more.
               className={cn(
@@ -314,6 +334,13 @@ export function EventScreens({
                   screen={screen}
                   seen={state.seen}
                   still={still || view === null}
+                />
+              ) : screen.kind === "certificate" ? (
+                <CertificateScreen
+                  certificate={screen.certificate}
+                  words={certificateWords}
+                  state={state}
+                  onLarge={setLarge}
                 />
               ) : (
                 <PersonScreen
@@ -386,6 +413,15 @@ export function EventScreens({
           }}
         />
       </div>
+      {certificate && large && (
+        <LargeCertificate
+          certificate={certificate}
+          opener={large}
+          inside
+          words={certificateWords}
+          onClose={() => setLarge(null)}
+        />
+      )}
     </div>
   );
 }

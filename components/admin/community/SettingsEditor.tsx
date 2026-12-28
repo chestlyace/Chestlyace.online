@@ -32,6 +32,8 @@ const TEXTS: Record<CommunityTextField, [label: string, max: number]> = {
   intro: ["Intro line", 160],
   wallTitle: ["Title", 40],
   wallText: ["Line", 120],
+  certificatesTitle: ["Title", 40],
+  certificatesText: ["Line", 120],
   inviteTitle: ["Title", 40],
   inviteText: ["Line", 200],
   seoDescription: ["Search description", 200],
@@ -39,6 +41,7 @@ const TEXTS: Record<CommunityTextField, [label: string, max: number]> = {
 
 const SECTIONS: [title: string, fields: CommunityTextField[]][] = [
   ["The wall of faces", ["wallTitle", "wallText"]],
+  ["The certificates", ["certificatesTitle", "certificatesText"]],
   ["The invitation", ["inviteTitle", "inviteText"]],
   ["Search results", ["seoDescription"]],
 ];

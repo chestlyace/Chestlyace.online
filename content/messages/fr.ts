@@ -536,6 +536,7 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
   community: {
     dateRange: "{from} au {to}",
     openBadge: "{title}, {did}. Ouvrir le badge",
+    openBadgeCertificate: "{title}, {did}. Avec un certificat. Ouvrir le badge",
     // Le mot anglais reste quand Chestly n’a pas écrit le sien pour l’événement.
     parts: {
       volunteer: "Bénévole",
@@ -558,6 +559,7 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
       stepInside: "Entrer",
       watchIt: "Regarder",
       readIt: "Lire",
+      lookInside: "Voir l’intérieur",
       album: "Voir l’album, {n} photos",
       albumOne: "Voir l’album, 1 photo",
     },
@@ -566,12 +568,23 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
       photo: "1 photo",
       video: "une vidéo",
       story: "un récit",
+      certificate: "un certificat",
       and: "{first} et {last}",
       only: "{thing} à l’intérieur",
       meeting: "{inside}, plus une rencontre : {name}",
       met: "{inside}, plus {n} rencontres",
     },
     openEvent: "Ouvrir {title}",
+    certificate: {
+      name: "Certificat",
+      see: "Voir le certificat",
+      readLarge: "Le lire en grand",
+      as: "En tant que {as}.",
+      from: "remis par {issuer}",
+      close: "Fermer",
+      stepInside: "Entrer",
+      seeEvent: "Voir l’événement",
+    },
     invite: {
       yourEvent: "Votre événement",
       placeholder: "Écrivez-le ici",
@@ -610,6 +623,9 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
       "Chaque badge est un événement où j’étais, le plus souvent comme bénévole avec un appareil photo. Balancez-en un, puis touchez-le.",
     wallTitle: "Les gens dans la salle",
     wallText: "Touchez un visage pour retrouver l’événement d’où il vient.",
+    certificatesTitle: "Les certificats",
+    certificatesText:
+      "Mis à sécher à côté des photos. Touchez-en un pour le lire.",
     inviteTitle: "Accrochez le prochain ici",
     inviteText:
       "Vous organisez un meetup, un hackathon ou une conférence ? Écrivez son nom sur le badge et envoyez-le-moi.",

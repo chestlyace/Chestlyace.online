@@ -58,6 +58,7 @@ export default async function Page(props: Props) {
         key={event.slug}
         page={eventPage(event, lang, words, next)}
         words={words.event}
+        certificateWords={words.certificate}
       />
     </div>
   );

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getMessages } from "@/content/messages";
 import { openRadius, shutterHole } from "./blades";
 import { displaySize } from "@/components/community/event/parts";
+import { certificateView, pencil } from "./certificate";
 import { byView, focusInBox, focusPosition, framePixels } from "./focus";
 import { isSlow, screenImage } from "./frames";
 import type { PublicCommunityEvent, PublicScreen } from "./public";
@@ -44,7 +45,18 @@ const event: PublicCommunityEvent = {
   video: null,
   story: null,
   people: [],
+  certificate: null,
   album: null,
+};
+const certificate = {
+  url: "https://res.cloudinary.com/x/image/upload/v1/paper.jpg",
+  width: 1800,
+  height: 1260,
+  title: "Certificate of Participation",
+  as: "volunteer",
+  issuer: "Example Meetup",
+  date: "October 2026",
+  word: { x: 0.5, y: 0.6, width: 0.12, height: 0.04 },
 };
 const video = {
   provider: "youtube" as const,
@@ -201,6 +213,86 @@ describe("an event's screens (design.md §14.30)", () => {
   it("takes initials from the first two names", () => {
     expect(initials("Example Person Third")).toBe("EP");
     expect(initials("  élise ")).toBe("é");
+  });
+});
+
+describe("an event's certificate (design.md §13.88)", () => {
+  const person = {
+    name: "Example Person",
+    who: null,
+    how: null,
+    photo: null,
+    link: null,
+  };
+
+  it("is the last screen, and no photo", () => {
+    const all = {
+      screens: [picture()],
+      video,
+      story: "One.",
+      people: [person],
+    };
+    const before = page(all);
+    const after = page({ ...all, certificate });
+    expect(after.screens.slice(0, -1)).toEqual(before.screens);
+    expect(after.screens.at(-1)).toMatchObject({
+      kind: "certificate",
+      label: "Certificate",
+      opening: null,
+    });
+    expect(after.frames).toEqual(before.frames);
+  });
+
+  it("alone, comes after the event's name", () => {
+    const { screens } = page({ certificate });
+    expect(screens).toHaveLength(2);
+    expect(screens[0].opening?.title).toBe("Example Meetup");
+    expect(screens[1].kind).toBe("certificate");
+  });
+
+  it("says what is printed, and nothing about what is not known", () => {
+    const words = getMessages("en").community;
+    const view = (over: object) =>
+      certificateView(
+        { ...event, certificate: { ...certificate, ...over } },
+        "en",
+        words,
+      )!;
+    expect(view({})).toMatchObject({
+      href: "/events/example-meetup#certificate",
+      alt: "Certificate of Participation, volunteer, from Example Meetup",
+      facts: "As volunteer. Example Meetup, October 2026.",
+      go: "seeEvent",
+    });
+    const plain = { as: null, issuer: null, date: null, word: null };
+    expect(view(plain)).toMatchObject({
+      alt: "Certificate of Participation",
+      facts: "",
+    });
+    // The ribbon never fills in for the certificate.
+    const ribbon = { kind: "speaker" as const, text: "Speaker" };
+    expect(
+      certificateView(
+        {
+          ...event,
+          ribbon,
+          certificate: { ...certificate, as: null },
+        } as never,
+        "en",
+        words,
+      )!.facts,
+    ).toBe("Example Meetup, October 2026.");
+  });
+
+  it("has a pencil line around its word, in the paper's proportions", () => {
+    const { left, top, width, height, viewBox } = pencil(
+      certificate.word,
+      certificate,
+    );
+    expect(left + width / 2).toBeCloseTo(0.5);
+    expect(top + height / 2).toBeCloseTo(0.6);
+    const [, , across, down] = viewBox.split(" ").map(Number);
+    expect(across / down).toBeCloseTo((width * 1800) / (height * 1260), 2);
   });
 });
 

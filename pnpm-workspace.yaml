@@ -2,3 +2,6 @@ ignoredBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+ignoredOptionalDependencies:
+  # pdfjs-dist runs in the browser only, which has its own canvas.
+  - "@napi-rs/canvas"

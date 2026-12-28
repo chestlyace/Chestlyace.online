@@ -6,7 +6,13 @@ import type {
   PersonForm,
   ScreenForm,
 } from "@/lib/admin/communityForm";
-import { RIBBON_KEY, isUsed, rowKey } from "@/lib/admin/communityDraft";
+import {
+  CERTIFICATE_FRENCH,
+  RIBBON_KEY,
+  certificateKey,
+  isUsed,
+  rowKey,
+} from "@/lib/admin/communityDraft";
 import { ribbonOf } from "@/lib/community/ribbon";
 import { thumbnailUrl } from "@/lib/cloudinary";
 import { replaced } from "../blog/formParts";
@@ -123,6 +129,27 @@ export function EventFrench({
       ),
     );
 
+  // The title on it stays as printed, and who gave it is a name.
+  const certificate = form.have.certificate ? form.certificate : null;
+  const paper = certificate
+    ? (["as", "date"] as const).map((part) => {
+        const own = CERTIFICATE_FRENCH[part];
+        return field(
+          certificateKey(part),
+          `certificate.${own}`,
+          part === "as" ? "What it says I was" : "Date",
+          30,
+          certificate[part],
+          certificate[own],
+          (value) =>
+            onForm((f) => ({
+              ...f,
+              certificate: f.certificate && { ...f.certificate, [own]: value },
+            })),
+        );
+      })
+    : [];
+
   return (
     <div lang="fr" className="flex flex-col gap-6">
       {texts.some(Boolean) ? (
@@ -169,6 +196,15 @@ export function EventFrench({
             </fieldset>
           ) : null;
         })}
+      {paper.some(Boolean) && (
+        <fieldset className="grid min-w-0 gap-4 rounded-lg bg-surface p-4">
+          <legend className="sr-only">Certificate</legend>
+          <p lang="en" className="type-label text-muted">
+            Certificate
+          </p>
+          {paper}
+        </fieldset>
+      )}
       {form.have.people &&
         form.people.map((person, index) => {
           const at = `people.${index}`;

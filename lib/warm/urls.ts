@@ -5,6 +5,7 @@ import { communityCopy } from "@/lib/community/copy";
 import { frameImage, heroImages, tileImage } from "@/lib/community/crop";
 import {
   BADGE_WIDTH,
+  CERTIFICATE_WIDTHS,
   FRAME_WIDTH,
   HELD_BADGE_WIDTH,
   PERSON_WIDTH,
@@ -63,8 +64,8 @@ export const photoEventUrls = ({ coverUrl, images }: PhotoEvent): string[] =>
 
 /**
  * A Community event: its badge, its screens, the contact sheet, the wall and its link
- * preview. Read through `toPublicEvent`, so nobody who has not agreed to be shown has
- * their picture asked for.
+ * preview, its certificate. Read through `toPublicEvent`, so nobody who has not agreed to
+ * be shown has their picture asked for, nor a certificate that is not shown.
  */
 export function communityEventUrls(row: CommunityEventRow): string[] {
   const event = toPublicEvent(row, "en", null);
@@ -83,6 +84,9 @@ export function communityEventUrls(row: CommunityEventRow): string[] {
     ...event.people.map(
       ({ photo }) => photo && resizedUrl(photo.url, PERSON_WIDTH),
     ),
+    ...(event.certificate
+      ? sized(event.certificate.url, CERTIFICATE_WIDTHS)
+      : []),
   ]);
 }
 

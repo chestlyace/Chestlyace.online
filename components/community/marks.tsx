@@ -19,6 +19,40 @@ export function weave(
   };
 }
 
+/** A certificate with its rosette, on the 24 grid of the other icons. */
+export const CertificateIcon = ({ className }: { className?: string }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="8 9.5 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M18 26h-6a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5M14.5 17h9M14.5 21h4" />
+    <circle cx="26" cy="23" r="3" />
+    <path d="M24 26v5l2-1.5 2 1.5v-5" />
+  </svg>
+);
+
+/** On a badge whose event has a certificate (design.md §13.88): over its top right corner. */
+export const Seal = () => (
+  <span
+    data-seal=""
+    className="pointer-events-none absolute -top-[6.9cqw] -right-[6.9cqw] z-10 grid size-[31cqw] place-items-center text-ink drop-shadow-[0_2px_3px_rgb(0_0_0/0.4)]"
+  >
+    <svg viewBox="0 0 40 40" className="col-start-1 row-start-1 size-full">
+      <path
+        fill="#ffc928"
+        d="M20 1l4.3 3.9 5.7-1 1.9 5.5 5.5 1.9-1 5.7L40 20l-3.6 3 1 5.7-5.5 1.9-1.9 5.5-5.7-1L20 39l-4.3-3.9-5.7 1-1.9-5.5-5.5-1.9 1-5.7L0 20l3.6-3-1-5.7 5.5-1.9 1.9-5.5 5.7 1z"
+      />
+    </svg>
+    <CertificateIcon className="col-start-1 row-start-1 size-[60%] [stroke-width:2.6]" />
+  </span>
+);
+
 // Eight strokes, two for each corner.
 const corners = (stroke: number): CSSProperties => {
   const line = "linear-gradient(currentColor 0 0)";

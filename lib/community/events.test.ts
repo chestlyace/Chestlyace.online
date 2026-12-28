@@ -91,6 +91,13 @@ const draft = {
   slug: "example-meetup",
   startDate: "2027-03-03",
 };
+const paper = {
+  url: url("paper"),
+  width: 1800,
+  height: 1260,
+  title: "Certificate of Participation",
+  shown: true,
+};
 const ready = {
   ...draft,
   badgeName: "Example",
@@ -106,6 +113,38 @@ async function add(body: object): Promise<Row> {
 const change = (id: number, body: object, by: object = owner) =>
   updateRow(db, "community-events", id, body, by);
 const people = (row: Row) => row.people as CommunityPerson[];
+
+/** All that the public site can read, in both languages, as it is sent out. */
+async function everythingPublic() {
+  const cache = await import("./cache");
+  return JSON.stringify([
+    await cache.getCachedCommunityEvents("en"),
+    await cache.getCachedCommunityEvents("fr"),
+    await cache.getCachedCommunityCopy("en"),
+    await cache.getCachedCommunityCopy("fr"),
+    await cache.getCachedCommunityContact(),
+    await cache.getCachedCommunitySocials(),
+  ]);
+}
+
+/** The home and the event's page in both languages, with all they send. */
+async function pages(slug: string) {
+  const { default: Home } =
+    await import("@/app/sites/community/[lang]/(home)/(rack)/page");
+  const { default: Event } =
+    await import("@/app/sites/community/[lang]/events/[slug]/page");
+  const sent: string[] = [];
+  for (const lang of ["en", "fr"]) {
+    const params = Promise.resolve({ lang, slug });
+    const searchParams = Promise.resolve({});
+    for (const page of [
+      await Home({ params, searchParams }),
+      await Event({ params, searchParams }),
+    ])
+      sent.push(renderToStaticMarkup(page), JSON.stringify(page.props));
+  }
+  return sent.join("\n");
+}
 
 describe("saving an event", () => {
   it("takes a draft with only a name and a date, unpublished", async () => {
@@ -170,6 +209,14 @@ describe("saving an event", () => {
       { screens: [pic("a", { url: "javascript:alert(1)" })] },
       { videoUrl: "https://videos.example/1" },
       { story: "x".repeat(3001) },
+      { certificate: { ...paper, title: "" } },
+      { certificate: { ...paper, as: "x".repeat(31) } },
+      { certificate: { ...paper, shown: undefined } },
+      { certificate: { ...paper, url: "javascript:alert(1)" } },
+      {
+        certificate: { ...paper, word: { x: 0.5, y: 2, width: 1, height: 1 } },
+      },
+      { certificate: { ...paper, number: "123" } },
       { people: Array.from({ length: 13 }, () => ({ name: "N" })) },
       { people: [{ name: "" }] },
       { people: [{ name: "N", link: "http://insecure.example" }] },
@@ -247,7 +294,7 @@ describe("saving an event", () => {
 });
 
 describe("publishing", () => {
-  it("needs a picture, a video or a story", async () => {
+  it("needs a picture, a video, a story or a certificate", async () => {
     const { id } = await add({ ...ready, story: null });
     expect(await change(id, { isPublished: true })).toMatchObject({
       fields: { isPublished: expect.any(String) },
@@ -255,13 +302,18 @@ describe("publishing", () => {
     for (const inside of [
       { screens: [pic("a")] },
       { screens: [], videoUrl: "https://vimeo.com/123456789" },
-      { videoUrl: null, story: "Words." },
+      { videoUrl: null, story: null, certificate: paper },
+      { certificate: null, story: "Words." },
     ])
       expect(await change(id, { ...inside, isPublished: true })).toMatchObject({
         ok: true,
       });
-    // Emptying it while it is live is refused too.
+    // Emptying it while it is live is refused too, or keeping only one that is hidden.
+    expect(
+      await change(id, { story: "", certificate: { ...paper, shown: false } }),
+    ).toMatchObject({ ok: false });
     expect(await change(id, { story: "" })).toMatchObject({ ok: false });
+    await change(id, { certificate: null });
     expect(await change(id, { story: "", isPublished: false })).toMatchObject({
       ok: true,
     });
@@ -362,19 +414,6 @@ describe("a person I met", () => {
   };
   const other = { name: "Someone Else", agreed: true };
 
-  /** All that the public site can read, in both languages, as it is sent out. */
-  async function everythingPublic() {
-    const cache = await import("./cache");
-    return JSON.stringify([
-      await cache.getCachedCommunityEvents("en"),
-      await cache.getCachedCommunityEvents("fr"),
-      await cache.getCachedCommunityCopy("en"),
-      await cache.getCachedCommunityCopy("fr"),
-      await cache.getCachedCommunityContact(),
-      await cache.getCachedCommunitySocials(),
-    ]);
-  }
-
   it("is public only while the owner says they agreed", async () => {
     const row = await add({
       ...ready,
@@ -394,24 +433,6 @@ describe("a person I met", () => {
   });
 
   it("is on no page until the owner says they agreed", async () => {
-    const { default: Home } =
-      await import("@/app/sites/community/[lang]/(home)/(rack)/page");
-    const { default: Event } =
-      await import("@/app/sites/community/[lang]/events/[slug]/page");
-    /** The home and the event's page in both languages, with all they send. */
-    const pages = async (slug: string) => {
-      const sent: string[] = [];
-      for (const lang of ["en", "fr"]) {
-        const params = Promise.resolve({ lang, slug });
-        const searchParams = Promise.resolve({});
-        for (const page of [
-          await Home({ params, searchParams }),
-          await Event({ params, searchParams }),
-        ])
-          sent.push(renderToStaticMarkup(page), JSON.stringify(page.props));
-      }
-      return sent.join("\n");
-    };
     const row = await add({ ...ready, isPublished: true, people: [planted] });
     const slug = String(row.slug);
     const [person] = people(row);
@@ -531,6 +552,95 @@ describe("a person I met", () => {
       {},
     );
     expect(await agreedNow()).toEqual([false, true, false]);
+  });
+});
+
+describe("a certificate", () => {
+  const planted = {
+    ...paper,
+    url: url("PLANTED-paper"),
+    title: "PLANTED-title",
+    as: "PLANTED-as",
+    asFr: "PLANTED-asFr",
+    issuer: "PLANTED-issuer",
+    date: "PLANTED-date",
+    dateFr: "PLANTED-dateFr",
+    word: { x: 0.5, y: 0.5, width: 0.1, height: 0.04 },
+    shown: false,
+  };
+
+  it("is on the site only while it is shown, and leaves no trace when not", async () => {
+    const row = await add({ ...ready, isPublished: true });
+    const slug = String(row.slug);
+    const everything = async () => [
+      await everythingPublic(),
+      await pages(slug),
+      JSON.stringify(await listPublishedCommunityEvents(db, "fr")),
+    ];
+    const without = await everything();
+    await change(row.id, { certificate: planted });
+    // The very same as an event that never had one.
+    expect(await everything()).toEqual(without);
+    await change(row.id, { certificate: { ...planted, shown: true } });
+    for (const sent of await everything()) expect(sent).toContain("PLANTED");
+    expect((await everything())[1]).toMatch(/PLANTED-asFr[^]*PLANTED-dateFr/);
+    await change(row.id, { certificate: planted });
+    expect(await everything()).toEqual(without);
+  });
+
+  it("is not shown for anything but a plain yes in the database", async () => {
+    const row = await add({ ...ready, isPublished: true });
+    for (const shown of ["true", 1, null, undefined, {}]) {
+      await db
+        .update(schema.communityEvents)
+        .set({ certificate: { ...planted, shown } as never })
+        .where(eq(schema.communityEvents.id, row.id));
+      expect(await everythingPublic()).not.toMatch(/PLANTED/i);
+    }
+  });
+
+  it("has a section on the home only when there is one, in the badges' order", async () => {
+    const hung = (html: string) =>
+      [...html.matchAll(/class="certificate-hung"/g)].length;
+    const events = [];
+    for (const slug of ["one", "two", "three"])
+      events.push(await add({ ...ready, slug, isPublished: true }));
+    const section = 'id="certificates"';
+    const home = async () => pages("one");
+    const none = await home();
+    expect(hung(none)).toBe(0);
+    expect(none).not.toContain(section);
+
+    // Two languages, so each is there twice.
+    await change(events[2].id, { certificate: { ...paper, title: "Third" } });
+    const one = await home();
+    expect(hung(one)).toBe(2);
+    expect(one).toContain(section);
+
+    await change(events[0].id, { certificate: { ...paper, title: "First" } });
+    await change(events[1].id, {
+      certificate: { ...paper, title: "Second", shown: false },
+    });
+    const many = await home();
+    expect(hung(many)).toBe(4);
+    expect(many).not.toContain("Second");
+    expect(many.indexOf("First")).toBeLessThan(many.indexOf("Third"));
+  });
+
+  it("changes nothing in how the owner took part, nor the other way", async () => {
+    const { id } = await add({
+      ...ready,
+      part: "speaker",
+      isPublished: true,
+      certificate: { ...paper, as: "volunteer" },
+    });
+    const read = async () => (await listPublishedCommunityEvents(db))[0];
+    expect(await read()).toMatchObject({
+      ribbon: { kind: "speaker" },
+      certificate: { as: "volunteer" },
+    });
+    await change(id, { certificate: paper });
+    expect((await read()).certificate?.as).toBeNull();
   });
 });
 

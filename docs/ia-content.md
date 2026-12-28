@@ -36,8 +36,8 @@ is a later section (D87).
 
 | Route | Purpose |
 |---|---|
-| `/` | The badges, the wall and the invitation (`design.md` §14.29) |
-| `/events/[slug]` | One event: photos, video, story, people met (§14.30) |
+| `/` | The badges, the wall, the certificates and the invitation (`design.md` §14.29) |
+| `/events/[slug]` | One event: photos, video, story, people met, certificate (at `#certificate`) (§14.30) |
 | `/sitemap.xml`, `/robots.txt` | Generated |
 
 A French version of each under `/fr`. Drafts are previewed on the admin host only.
@@ -252,7 +252,7 @@ descriptions, and JSON-LD — the old site deliberately targeted both.
 - creatives: `Person` (same `@id`) + `CreativeWork` per piece.
 - blog: `Blog` + `BlogPosting` per post.
 - community: `CollectionPage` on the home; per event a `WebPage` about an `Event` (name,
-  and the start date and place only when they are known). People met are never in it.
+  and the start date and place only when they are known). People met and certificates are never in it.
 
 Generated on the server from data. The old site generated JSON-LD in the browser
 after load.
@@ -261,7 +261,7 @@ after load.
 
 - Each site has its own canonical URLs, sitemap, and Open Graph image. Community's site
   image is its woven pattern and title (one per language), with no people in it, because it
-  is in the public repository; an event uses its first picture.
+  is in the public repository; an event uses its first picture, never its certificate.
 - Generated OG images per project and post are decided (D95): the Share card,
   `design.md` §13.72. Creatives pieces keep the site image.
 

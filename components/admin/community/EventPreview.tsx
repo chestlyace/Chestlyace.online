@@ -57,6 +57,7 @@ export function EventPreview({
             key={lang}
             page={eventPage(event, lang, words, null)}
             words={words.event}
+            certificateWords={words.certificate}
             owner={{ back: here, label: "Back to editing" }}
           />
         </LangProvider>

@@ -1,4 +1,4 @@
-/* The Community site (design.md §13.76–13.86). Its tokens are in app/globals.css. */
+/* The Community site (design.md §13.76–13.88). Its tokens are in app/globals.css. */
 
 @media (prefers-reduced-motion: no-preference) {
   [data-site="community"] {
@@ -6,7 +6,7 @@
   }
 }
 
-[data-site="community"]:has(.held-badge[open]) {
+[data-site="community"]:has(:is(.held-badge, .large-certificate)[open]) {
   overflow: hidden;
   /* The page must not move when its scrollbar goes. */
   scrollbar-gutter: stable;
@@ -74,6 +74,45 @@
 @keyframes held-in {
   from {
     background: transparent;
+  }
+}
+
+/* The certificate tucked behind it (§13.88), only its tab in sight. */
+.held-tab {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f4f4f5;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.45);
+  transform: rotate(4deg);
+  transform-origin: 0 0;
+}
+
+.held-tab > span {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  background: var(--color-sun);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .held-tab {
+    transition: translate 250ms var(--ease-out);
+  }
+
+  .held-tab:focus-visible {
+    translate: 4px 0;
+  }
+
+  @media (hover: hover) {
+    .held-tab:hover {
+      translate: 4px 0;
+    }
   }
 }
 
@@ -509,6 +548,356 @@
   }
 }
 
+/* ---- The certificate (§13.88) ---- */
+/* Its word's place, and the pencil's line, go with the paper's own width. */
+.paper {
+  position: relative;
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+  background: #e8e8ea;
+}
+
+.paper img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Not its turn to load yet. */
+.paper-picture:not([src]) {
+  opacity: 0;
+}
+
+/* The pencil is about 3px thick on a phone, and never more than 5. */
+.paper-pen {
+  stroke-width: 1;
+}
+
+@container (min-width: 480px) {
+  .paper-pen {
+    stroke-width: 0.6;
+  }
+}
+
+@container (min-width: 900px) {
+  .paper-pen {
+    stroke-width: 0.36;
+  }
+}
+
+@container (min-width: 1400px) {
+  .paper-pen {
+    stroke-width: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper-picture {
+    filter: grayscale(1) contrast(1.05);
+  }
+
+  .paper-colour {
+    animation: event-colour 1150ms var(--paper-wait, 1100ms)
+      cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+
+  .paper-pen > path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  /* No round dot where the line will start. */
+  .paper:not([data-lit]) > .paper-pen {
+    visibility: hidden;
+  }
+
+  .paper[data-lit] > .paper-pen {
+    animation: paper-pen 1ms calc(var(--paper-wait, 1100ms) + 950ms) both;
+  }
+
+  .paper[data-lit] > .paper-pen > path {
+    animation: paper-draw 550ms calc(var(--paper-wait, 1100ms) + 950ms) ease-out
+      both;
+  }
+
+  /* Nothing would bring the colour or the pencil. */
+  @media (scripting: none) {
+    .paper-picture {
+      filter: none;
+    }
+
+    .paper:not([data-lit]) > .paper-pen {
+      visibility: visible;
+    }
+
+    .paper-pen > path {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@keyframes paper-pen {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes paper-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Its own screen in the event. */
+.certificate-screen {
+  display: flex;
+  min-height: 100cqh;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  padding: 84px 26px 28px 18px;
+  background: radial-gradient(
+    circle at 50% 38%,
+    #262626,
+    var(--color-night) 68%
+  );
+}
+
+.certificate-stand {
+  position: relative;
+  display: block;
+  width: min(100%, calc(42cqh * var(--ratio)));
+  margin: 12px auto 0;
+  box-shadow: 0 22px 50px rgb(0 0 0 / 0.55);
+  cursor: zoom-in;
+}
+
+.certificate-lock {
+  --line: linear-gradient(currentColor 0 0);
+  --across: 42px 3px no-repeat;
+  --down: 3px 42px no-repeat;
+  position: absolute;
+  inset: -13px;
+  pointer-events: none;
+  color: var(--color-sun);
+  background:
+    var(--line) 0 0 / var(--across),
+    var(--line) 0 0 / var(--down),
+    var(--line) 100% 0 / var(--across),
+    var(--line) 100% 0 / var(--down),
+    var(--line) 0 100% / var(--across),
+    var(--line) 0 100% / var(--down),
+    var(--line) 100% 100% / var(--across),
+    var(--line) 100% 100% / var(--down);
+}
+
+.certificate-words {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+@media (min-width: 760px), (max-height: 480px) {
+  .certificate-screen {
+    flex-direction: row;
+    align-items: center;
+    gap: 60px;
+    padding: 90px 60px 50px 56px;
+  }
+
+  .certificate-stand {
+    flex: 0 1 auto;
+    width: min(56%, calc((100cqh - 190px) * var(--ratio)));
+    margin: 0;
+  }
+
+  .certificate-words {
+    max-width: 460px;
+    flex: 1 1 280px;
+  }
+}
+
+@media (max-height: 480px) {
+  .certificate-screen {
+    gap: 36px;
+    padding: 72px 30px 18px 34px;
+  }
+
+  .certificate-stand {
+    width: min(52%, calc((100cqh - 104px) * var(--ratio)));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .certificate-lock {
+    opacity: 0;
+  }
+
+  .paper[data-lit] ~ .certificate-lock {
+    animation: certificate-lock 800ms 350ms both;
+  }
+
+  @media (scripting: none) {
+    .certificate-lock {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes certificate-lock {
+  0% {
+    opacity: 0;
+    scale: 1.14;
+    color: #fff;
+  }
+  30% {
+    opacity: 1;
+    scale: 0.985;
+  }
+  50% {
+    scale: 1.012;
+  }
+  62% {
+    scale: 1;
+    color: #fff;
+  }
+  66%,
+  100% {
+    opacity: 1;
+    scale: 1;
+    color: var(--color-sun);
+  }
+}
+
+/* All of them, on a wire across the home page. */
+.certificate-wire {
+  position: relative;
+  margin-top: 26px;
+}
+
+.certificate-wire::before {
+  content: "";
+  position: absolute;
+  inset: 26px 0 auto;
+  height: 2px;
+  background: #8d948f;
+}
+
+.certificate-line {
+  --paper-wait: 300ms;
+  --side: 18px;
+  position: relative;
+  display: flex;
+  gap: 26px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--side);
+  padding: 26px var(--side) 20px;
+  scrollbar-color: #6e6e73 transparent;
+  scrollbar-width: thin;
+}
+
+.certificate-line > li {
+  flex: 0 0 min(78vw, 330px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.certificate-hung {
+  position: relative;
+  display: block;
+  margin-top: 16px;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.45);
+  transform: rotate(var(--tilt));
+  transform-origin: 50% -16px;
+}
+
+.certificate-clip {
+  position: absolute;
+  top: -22px;
+  z-index: 1;
+  width: 11px;
+  height: 32px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7d8480, #f1f4f2 45%, #7d8480);
+}
+
+@media (min-width: 760px) {
+  .certificate-line {
+    --side: max(40px, calc((100vw - 1160px) / 2));
+    gap: 40px;
+  }
+
+  .certificate-line > li {
+    min-width: 270px;
+    max-width: 360px;
+    flex: 1 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .certificate-hung {
+    transition: transform 500ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  @media (hover: hover) {
+    .certificate-hung:hover {
+      transform: rotate(calc(var(--tilt) * -1));
+    }
+  }
+}
+
+/* Read large, from any of the three. */
+.large-certificate {
+  background: rgb(10 10 10 / 0.94);
+}
+
+.large-certificate::backdrop {
+  background: transparent;
+}
+
+.certificate-roll {
+  --paper-wait: 350ms;
+  container-type: size;
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 16px;
+}
+
+.certificate-zoom {
+  display: block;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  margin: auto;
+  box-shadow: 0 22px 60px rgb(0 0 0 / 0.6);
+  cursor: zoom-in;
+}
+
+.certificate-roll[data-zoomed] {
+  display: block;
+}
+
+.certificate-roll[data-zoomed] > .certificate-zoom {
+  width: max(210cqw, 1200px);
+  cursor: zoom-out;
+}
+
+@media (max-height: 480px) {
+  .certificate-roll {
+    padding: 12px 16px;
+  }
+}
+
 /* ---- The shutter (§13.81) ---- */
 .shutter {
   position: fixed;
@@ -574,5 +963,25 @@
   }
   82% {
     rotate: -0.8deg;
+  }
+}
+
+/* A link to a screen of an event fills the window with it: no header is in the way. */
+section[data-screen][id] {
+  scroll-margin-top: 0;
+}
+
+/* Without JavaScript: the home arrives behind its skeleton, and nothing reads large. */
+@media (scripting: none) {
+  .rack-skeleton,
+  .certificate-words > button {
+    display: none;
+  }
+
+  /* In Tailwind's layer: its own rule for [hidden] is important there, and wins outside. */
+  @layer base {
+    div[hidden][id^="S:"] {
+      display: block !important;
+    }
   }
 }

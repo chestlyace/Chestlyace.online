@@ -7,13 +7,13 @@ import type { PublicCommunityEvent } from "./public";
 
 type Holds = Pick<
   PublicCommunityEvent,
-  "screens" | "video" | "story" | "people"
+  "screens" | "video" | "story" | "people" | "certificate"
 >;
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function insideLine(
-  { screens, video, story, people }: Holds,
+  { screens, video, story, people, certificate }: Holds,
   words: Messages["community"]["inside"],
 ): string {
   const parts = [
@@ -23,6 +23,7 @@ export function insideLine(
       : []),
     ...(video ? [words.video] : []),
     ...(story ? [words.story] : []),
+    ...(certificate ? [words.certificate] : []),
   ];
   if (parts.length === 0) return "";
   let inside =
@@ -45,6 +46,10 @@ export function insideLine(
     : inside;
 }
 
-/** What the main button says: the event opens on its photos, its video or its story. */
-export const opensOn = ({ screens, video }: Holds) =>
-  screens.length > 0 ? "stepInside" : video ? "watchIt" : "readIt";
+/** What the main button says: the event opens on its photos, its video, its story, or on
+ * its name when a certificate is all there is. */
+export function opensOn({ screens, video, story, certificate }: Holds) {
+  if (screens.length > 0) return "stepInside";
+  if (video) return "watchIt";
+  return !story && certificate ? "lookInside" : "readIt";
+}
