@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { invents, knownFrom, withCapitals, type Known } from "./facts";
+import { FIELDS, FIELD_NAMES, type DraftField } from "./limits";
 import type { DraftPicture, DraftRequest } from "./request";
 import { markedStory } from "./story";
 
@@ -55,10 +56,6 @@ export function answerSchema(withStory: boolean) {
   });
 }
 
-/** The longest each may be, as the event's own limits (§5a). */
-export const FIELDS = { alt: 200, heading: 80, line: 240, tag: 40 } as const;
-export type DraftField = keyof typeof FIELDS;
-const FIELD_NAMES = Object.keys(FIELDS) as DraftField[];
 const MOST_NOTES = 10;
 const LONGEST_NOTE = 200;
 

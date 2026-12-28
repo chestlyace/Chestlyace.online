@@ -1,8 +1,9 @@
 import { getMessages } from "@/content/messages";
 import type { ModelPart } from "@/lib/bedrock";
 import { PLAIN } from "@/lib/translate/glossary";
-import { FIELDS, wantsStory } from "./answer";
+import { wantsStory } from "./answer";
 import type { FaceNote } from "./focus";
+import { FIELDS } from "./limits";
 import type { DraftPicture, DraftRequest } from "./request";
 
 // What the drafting model is told (docs/content-schema.md §5b): one fixed instruction, then

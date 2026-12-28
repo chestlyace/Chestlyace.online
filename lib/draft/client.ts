@@ -76,7 +76,7 @@ export const askPoints = (
 
 // ---- an event's photos ---------------------------------------------------------------
 
-type Placed = Pick<ScreenForm, "focusX" | "focusY" | "focusSize">;
+export type Placed = Pick<ScreenForm, "focusX" | "focusY" | "focusSize">;
 
 /** Still at the default centre: nobody placed it. */
 export const atCentre = ({ focusX, focusY }: Placed) =>

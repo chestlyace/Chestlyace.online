@@ -117,7 +117,7 @@ function FacesButton({
           <button
             type="button"
             onClick={cancel}
-            className={`${textButton} min-h-11 text-sm`}
+            className={`${textButton} relative text-sm before:absolute before:-inset-x-2 before:-inset-y-3`}
           >
             Cancel
           </button>
