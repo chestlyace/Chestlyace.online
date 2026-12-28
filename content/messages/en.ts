@@ -497,7 +497,7 @@ export const en = {
       description: "What the blog stores about readers, and why.",
       updatedLabel: "Last updated {date}",
       /** ISO date of the last change to the text below (update it with the text). */
-      updated: "2026-11-19",
+      updated: "2026-12-28",
       // DRAFT WORDING for the owner's approval (design.md §14.18, Phase 9b.5b).
       // `{contact}` is the contact form's address.
       text: `
@@ -519,7 +519,11 @@ To make likes count once, to let you comment, to keep you signed in, to email yo
 
 - Your **name, picture and comments are public**, next to your comments.
 - Your **email address is never shown** to other readers. Only I can see it. The same goes for a newsletter address: only I and Resend see it, and I never share the list.
-- When someone comments, I get an email with their name and their comment (not their email address). The site runs on Vercel, with its database and the email service Resend, which handle this data for me.
+- When someone comments, I get an email with their name and their comment (not their email address). The site and its database run on a server I rent from Amazon Web Services, and the email service Resend sends the emails; they handle this data for me.
+
+## Photos from events
+
+Before I publish photos from an event, I may send small copies to Amazon's AI services, to find where the faces are and to help me write the descriptions. They are never used to work out who someone is. If you are in a photo and want it removed, [ask me]({contact}).
 
 ## How long
 

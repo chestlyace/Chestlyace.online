@@ -375,9 +375,9 @@ REKOGNITION_REGION=us-east-1
       account. An account that is not in an organization creates one first (free).
 - [ ] Optional: AWS Budgets → a small monthly budget with an email alert (one from §4c
       covers this too).
-- [ ] Check it: admin → Community → an event with pictures → **Centre on faces**. If it
-      says it couldn't, the app's log (`sudo journalctl -u chestlyace -n 50`) says why;
-      "AccessDenied" means the statement is missing.
+- [ ] Check it: admin → Community → an event with pictures → **Centre on faces**. "Finding
+      faces isn't set up." means that the statement is missing or that the region has no
+      Rekognition; the app's log (`sudo journalctl -u chestlyace -n 50`) says which.
 
 **What it costs**, estimated from prices read on 2026-12-26; the real numbers are in
 `community_draft_runs` after the first drafts, and this table is then corrected. Prices of

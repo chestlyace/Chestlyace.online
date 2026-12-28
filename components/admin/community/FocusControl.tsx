@@ -185,6 +185,7 @@ export function FocusControl({
   onReset = () => onPoint(CENTRE),
   name,
   crops = true,
+  mark,
 }: {
   picture: FocusedPicture & {
     focusSize?: number;
@@ -198,6 +199,8 @@ export function FocusControl({
   /** Whose focus point: "picture 3". */
   name: string;
   crops?: boolean;
+  /** "AI draft", while the point is one (design.md §13.89). */
+  mark?: ReactNode;
 }) {
   const touch = useTouchLayout();
   const [open, setOpen] = useState(false);
@@ -216,6 +219,7 @@ export function FocusControl({
           label={label}
         />
         {slider}
+        {mark && <div>{mark}</div>}
         <p className="text-sm text-muted">
           Tap where the camera should focus, or use the arrow keys. That spot
           stays in view on every screen.
@@ -244,6 +248,7 @@ export function FocusControl({
           Focus
         </span>
       </button>
+      {mark && <div>{mark}</div>}
       {open && (
         <Dialog
           title="Where should the camera look?"

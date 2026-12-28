@@ -463,7 +463,7 @@ export const fr: Messages = {
       description:
         "Ce que le blog conserve au sujet de ses lecteurs, et pourquoi.",
       updatedLabel: "Dernière mise à jour : {date}",
-      updated: "2026-11-19",
+      updated: "2026-12-28",
       // BROUILLON pour relecture par le propriétaire (design.md §14.18, Phase 9b.5b) :
       // texte relatif aux données personnelles, à faire relire avant la mise en ligne
       // du français. `{contact}` est l’adresse du formulaire de contact.
@@ -486,7 +486,11 @@ Pour qu’un « j’aime » ne compte qu’une fois, pour vous permettre de comm
 
 - Votre **nom, votre photo et vos commentaires sont publics**, à côté de vos commentaires.
 - Votre **adresse e-mail n’est jamais affichée** aux autres lecteurs. Je suis la seule personne à pouvoir la voir. Il en va de même pour l’adresse d’abonnement à la lettre : seuls Resend et moi la voyons, et je ne partage jamais la liste.
-- Quand quelqu’un commente, je reçois un e-mail avec son nom et son commentaire (pas son adresse e-mail). Le site fonctionne sur Vercel, avec sa base de données et le service d’e-mail Resend, qui traitent ces données pour moi.
+- Quand quelqu’un commente, je reçois un e-mail avec son nom et son commentaire (pas son adresse e-mail). Le site et sa base de données fonctionnent sur un serveur que je loue à Amazon Web Services, et le service d’e-mail Resend envoie les e-mails ; ils traitent ces données pour moi.
+
+## Photos d’événements
+
+Avant de publier les photos d’un événement, il m’arrive d’en envoyer de petites copies aux services d’IA d’Amazon, pour trouver où sont les visages et m’aider à écrire les descriptions. Elles ne servent jamais à savoir qui est quelqu’un. Si vous êtes sur une photo et souhaitez qu’elle soit retirée, [écrivez-moi]({contact}).
 
 ## Combien de temps
 

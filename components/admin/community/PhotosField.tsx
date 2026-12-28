@@ -2,11 +2,12 @@
 
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import { Reorder, useDragControls } from "motion/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { IconButton } from "@/components/shared/IconButton";
 import { newScreen, type ScreenForm } from "@/lib/admin/communityForm";
 import { COMMUNITY_LIMITS } from "@/lib/admin/schemas";
 import { cn } from "@/lib/cn";
+import { AiDraftMark } from "../TranslateButton";
 import { AddButton, moved, replaced } from "../blog/formParts";
 import { Dropzone } from "../BulkUpload";
 import { FocusControl, WallFaces } from "./FocusControl";
@@ -26,10 +27,19 @@ export function PhotosField({
   screens,
   onScreens,
   errors,
+  centre,
+  centred,
+  onPlaced,
 }: {
   screens: ScreenForm[];
   onScreens: Change;
   errors: Problems;
+  /** "Centre on faces" (design.md §13.89); none while finding faces is off. */
+  centre?: ReactNode;
+  /** The photos it placed and nobody has changed or saved since. */
+  centred: ReadonlySet<string>;
+  /** The owner placed this one. */
+  onPlaced: (key: string) => void;
 }) {
   const [all, setAll] = useState(false);
   const [skipped, setSkipped] = useState(0);
@@ -59,6 +69,7 @@ export function PhotosField({
 
   return (
     <div className="grid gap-4">
+      {screens.length > 0 && centre}
       {screens.length > 0 && (
         <Reorder.Group
           as="ul"
@@ -79,6 +90,8 @@ export function PhotosField({
               index={index}
               total={screens.length}
               errors={errors}
+              centred={centred.has(screen.key)}
+              onPlaced={() => onPlaced(screen.key)}
               onChange={(next) =>
                 onScreens((list) =>
                   replaced(
@@ -141,6 +154,8 @@ function Photo({
   index,
   total,
   errors,
+  centred,
+  onPlaced,
   onChange,
   onMove,
   onRemove,
@@ -149,11 +164,18 @@ function Photo({
   index: number;
   total: number;
   errors: Problems;
+  centred: boolean;
+  onPlaced: () => void;
   onChange: (screen: ScreenForm) => void;
   onMove: (to: number) => void;
   onRemove: () => void;
 }) {
   const controls = useDragControls();
+  // The owner's own point is no draft.
+  const place = (change: Partial<ScreenForm>) => {
+    onPlaced();
+    onChange({ ...screen, ...change });
+  };
   const name = `photo ${index + 1}`;
   const at = (field: string) => `screens.${index}.${field}`;
   const text = (
@@ -249,11 +271,11 @@ function Photo({
         <FocusControl
           picture={screen}
           name={name}
-          onPoint={({ x, y }) => onChange({ ...screen, focusX: x, focusY: y })}
-          onSize={(focusSize) => onChange({ ...screen, focusSize })}
+          mark={centred && <AiDraftMark />}
+          onPoint={({ x, y }) => place({ focusX: x, focusY: y })}
+          onSize={(focusSize) => place({ focusSize })}
           onReset={() =>
-            onChange({
-              ...screen,
+            place({
               focusX: 0.5,
               focusY: 0.5,
               focusSize: undefined,

@@ -10,6 +10,7 @@ import { findEditable } from "@/lib/admin/resources";
 import { parseId } from "@/lib/admin/route";
 import { getCommunityPreview } from "@/lib/community/preview";
 import { getDb } from "@/lib/db";
+import { rekognitionRegion } from "@/lib/rekognition";
 import { EventEditor } from "./EventEditor";
 import { EventPreview } from "./EventPreview";
 import { SettingsEditor } from "./SettingsEditor";
@@ -27,6 +28,9 @@ const Title = ({ id }: { id: string }) => {
     </>
   );
 };
+
+/** Whether "Centre on faces" is offered (design.md §13.89). */
+const canFindFaces = () => rekognitionRegion(process.env) !== null;
 
 /** The photography events, drafts included, to start from. */
 const creativesEvents = async () =>
@@ -47,7 +51,7 @@ export async function CommunityNew() {
   return (
     <>
       <EditorHeader resource={findEditable(EVENTS)!} title="New event" />
-      <EventEditor creatives={await creativesEvents()} />
+      <EventEditor creatives={await creativesEvents()} faces={canFindFaces()} />
     </>
   );
 }
@@ -65,7 +69,12 @@ export async function CommunityEdit({ rawId }: { rawId: string }) {
         resource={resource}
         title={`Edit ${config.row(row).title}`}
       />
-      <EventEditor key={String(row.id)} row={row} creatives={creatives} />
+      <EventEditor
+        key={String(row.id)}
+        row={row}
+        creatives={creatives}
+        faces={canFindFaces()}
+      />
     </>
   );
 }
@@ -90,7 +99,10 @@ export async function CommunitySettingsScreen() {
   return (
     <>
       <Title id="community-settings" />
-      <SettingsEditor row={{ id: 1, ...settings } as AdminRow} />
+      <SettingsEditor
+        row={{ id: 1, ...settings } as AdminRow}
+        faces={canFindFaces()}
+      />
     </>
   );
 }

@@ -13,6 +13,7 @@ import type { AdminRow } from "@/lib/admin/config";
 import { communityCopy, type CommunityTextField } from "@/lib/community/copy";
 import { SaveBar } from "../SaveBar";
 import { useFrenchDraft } from "../useFrenchDraft";
+import { useFacePoints } from "./CentreOnFaces";
 import { FocusControl, HeroPoints } from "./FocusControl";
 import {
   EMPTY_FRENCH,
@@ -54,7 +55,14 @@ const onTheList = (errors: Problems): Problems => {
   return found ? { ...errors, [found[0].split(".")[0]]: found[1] } : errors;
 };
 
-export function SettingsEditor({ row }: { row: AdminRow }) {
+export function SettingsEditor({
+  row,
+  faces = false,
+}: {
+  row: AdminRow;
+  /** Whether the server can find faces (design.md §13.89). */
+  faces?: boolean;
+}) {
   const router = useRouter();
   const uploads = useRunningUploads();
   const [start] = useState(() => settingsFormFromRow(row));
@@ -80,13 +88,19 @@ export function SettingsEditor({ row }: { row: AdminRow }) {
     lines,
     onFill: (filled) => setForm((current) => fillSettings(current, filled)),
   });
+  // Puts the points on the faces it finds, unsaved (design.md §13.89, §14.32).
+  const found = useFacePoints({
+    picture: form.hero,
+    points: form.points,
+    onPoints: (points) => set({ points }),
+  });
   const heroKey = lines.find(({ at }) => "list" in at)?.key ?? "";
 
   const onSave = async () => {
     if (!dirty) return;
-    const settled = draft.saving();
+    const settled = [draft.saving(), found.saving()];
     if (!(await editor.save("Saved."))) return;
-    settled();
+    settled.forEach((done) => done());
     router.refresh();
   };
 
@@ -145,13 +159,14 @@ export function SettingsEditor({ row }: { row: AdminRow }) {
               <OnePicture
                 picture={form.hero}
                 label="opening photo"
-                onPicture={(size) =>
+                onPicture={(size) => {
                   // Another photo has other faces.
+                  found.forget();
                   set({
                     hero: size && { ...size, focusX: 0.5, focusY: 0.5 },
                     points: [],
-                  })
-                }
+                  });
+                }}
               >
                 {form.hero && (
                   <FocusControl
@@ -183,17 +198,24 @@ export function SettingsEditor({ row }: { row: AdminRow }) {
                     onChange={(heroAlt: string) => set({ heroAlt })}
                   />
                   <div className="grid gap-2">
-                    <h3 className="text-sm font-medium text-foreground">
-                      Faces the camera finds
-                    </h3>
+                    <div className="flex min-h-6 items-center gap-2">
+                      <h3 className="text-sm font-medium text-foreground">
+                        Faces the camera finds
+                      </h3>
+                      {found.mark}
+                    </div>
                     <p className="mb-1 text-sm text-muted">
                       Tap each face. The brackets lock onto one after another.
                     </p>
                     <HeroPoints
                       picture={form.hero}
                       points={form.points}
-                      onPoints={(points) => set({ points })}
+                      onPoints={(points) => {
+                        found.placed();
+                        set({ points });
+                      }}
                     />
+                    {faces && found.button}
                   </div>
                 </>
               )}

@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^1.3.0",
+    "@aws-sdk/client-rekognition": "^3.1197.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@shikijs/rehype": "^4.5.0",
     "bcryptjs": "^3.0.3",
