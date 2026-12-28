@@ -4136,7 +4136,8 @@ the wall choice and its faces, a quote, anything in French, or Published.
   link that scrolls to it. For example "Picture 7: a child may be in close-up." or
   "Picture 12: I left the heading empty. It said '…', which is not in what you wrote.";
 - **Not picked (27)**, closed at first: the other ticked pictures as small tiles, each with
-  **Add**, which puts it last with its focus point and no words;
+  **Add**, which puts it last with its focus point and no words but those that came with it
+  from Creatives;
 - "Good for the wall", an outlined chip beside a picture. The wall stays off until the
   owner turns it on.
 
@@ -4146,7 +4147,7 @@ picture that was not picked stays in Cloudinary, but the admin does not list it
 
 **Draft again**: a small text button on each picture of the event, beside its heading. It
 rewrites that picture's description, heading, line and tag, also when they have text, with
-its own Undo. It uses one of the day's drafts.
+its own Undo. It uses one of the day's drafts, and is not shown without Bedrock.
 
 **Centre on faces**: a secondary `sm` Button, Lucide `scan-face`, at the top of the Photos
 section. It sets the focus point, and how much to frame, of every picture still at the
@@ -4160,9 +4161,9 @@ photo's points (§14.32).
 |---|---|
 | Ready | As above |
 | Nothing to work with | Disabled: "Choose at least 3 pictures." or, for Centre on faces, "Every picture already has its focus point." |
-| Working | The button is busy (§13.66) with a **Cancel** text button beside it, and says what it does: "Finding faces in 42 pictures", then "Choosing and writing". Usually one to two minutes. The rest of the form stays usable; a field the owner fills meanwhile is no longer empty and is left alone |
+| Working | The button is busy (§13.66) with a **Cancel** text button beside it, and says what it does: "Finding faces in 42 pictures", then "Choosing and writing". Usually one to two minutes. The rest of the form stays usable; a field the owner fills meanwhile is no longer empty and is left alone. A new event is saved once the draft is done, because its first save opens another page |
 | Done | As above |
-| Cancelled | Nothing is filled; back to Ready |
+| Cancelled | Nothing is filled; back to what it said before, with the last draft's Undo |
 | Failed | `danger` text: "Couldn't draft. Try again." with a "Try again" text button. Nothing is filled |
 | Some pictures couldn't be read | The draft goes on without them, and Please check names them |
 | Faces couldn't be found | The draft goes on; focus points stay at the centre, and Please check says so |
@@ -4180,7 +4181,7 @@ Helper, result and error lines, marks and chips as §13.75. No new token.
 
 **Responsive behaviour.** From 360px, one column: the buttons are full width, the number
 field and the tick box are 48px high, text is 16px so nothing zooms, and nothing scrolls
-sideways. Cancel stays in view while it works.
+sideways. Cancel stays in view while it works: the save bar has "Cancel the draft" too.
 
 **Accessibility.** Everything works by keyboard. The grid is a group of labelled tick
 boxes ("Picture 7, <its description or file number>"). The busy button has

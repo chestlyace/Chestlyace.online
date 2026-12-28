@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSessionToken } from "@/lib/admin/session";
 import type { Face, FindFaces } from "@/lib/rekognition";
-import { MAX_PICTURES, findFaces, readFacesRequest } from "./faces";
+import { findFaces, readFacesRequest } from "./faces";
+import { MAX_PICTURES } from "./limits";
 import { copyAddress, loadPicture } from "./pictures";
 
 // The server's side of "Centre on faces" (content-schema.md §5b): what it accepts, where

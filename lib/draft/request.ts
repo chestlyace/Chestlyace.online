@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { COMMUNITY_LIMITS } from "@/lib/admin/schemas";
 import { COMMUNITY_PARTS } from "@/lib/community/ribbon";
-import { MAX_PICTURES } from "./faces";
+import { MAX_PICTURES, MAX_WORDS } from "./limits";
 
 // What "Draft with AI" sends (docs/content-schema.md §5b): what the owner told, the event's
 // own fields, and the pictures. It has no place for the people met, and any field this list
@@ -10,9 +10,6 @@ import { MAX_PICTURES } from "./faces";
 const written = (max: number) => z.string().trim().max(max).optional();
 const count = z.number().int().min(0).max(100);
 const side = z.number().int().positive().max(20_000);
-
-/** The most the owner can tell about the day. */
-export const MAX_WORDS = 1500;
 
 const picture = z.strictObject({
   // Written into the request as a label.

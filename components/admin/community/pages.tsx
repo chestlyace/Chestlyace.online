@@ -9,6 +9,7 @@ import { loadEntry, loadList } from "@/lib/admin/pages";
 import { findEditable } from "@/lib/admin/resources";
 import { parseId } from "@/lib/admin/route";
 import { getCommunityPreview } from "@/lib/community/preview";
+import { bedrockRegion } from "@/lib/bedrock";
 import { getDb } from "@/lib/db";
 import { rekognitionRegion } from "@/lib/rekognition";
 import { EventEditor } from "./EventEditor";
@@ -31,6 +32,8 @@ const Title = ({ id }: { id: string }) => {
 
 /** Whether "Centre on faces" is offered (design.md §13.89). */
 const canFindFaces = () => rekognitionRegion(process.env) !== null;
+/** Whether "Draft with AI" can be pressed. Its region finds faces too. */
+const canDraft = () => bedrockRegion(process.env) !== null;
 
 /** The photography events, drafts included, to start from. */
 const creativesEvents = async () =>
@@ -51,7 +54,11 @@ export async function CommunityNew() {
   return (
     <>
       <EditorHeader resource={findEditable(EVENTS)!} title="New event" />
-      <EventEditor creatives={await creativesEvents()} faces={canFindFaces()} />
+      <EventEditor
+        creatives={await creativesEvents()}
+        faces={canFindFaces()}
+        drafting={canDraft()}
+      />
     </>
   );
 }
@@ -74,6 +81,7 @@ export async function CommunityEdit({ rawId }: { rawId: string }) {
         row={row}
         creatives={creatives}
         faces={canFindFaces()}
+        drafting={canDraft()}
       />
     </>
   );

@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { EventBadge } from "@/components/community/EventBadge";
 import { Button } from "@/components/shared/Button";
 import {
@@ -32,10 +33,12 @@ import { siteUrl } from "@/lib/sites";
 import { cn } from "@/lib/cn";
 import { SaveBar } from "../SaveBar";
 import { Switch } from "../Switch";
+import { AiDraftMark } from "../TranslateButton";
 import { useFrenchDraft } from "../useFrenchDraft";
 import { useCentredPhotos } from "./CentreOnFaces";
 import { CertificateField } from "./CertificateField";
 import { CreativesPicker } from "./CreativesPicker";
+import { DraftPanel, useEventDraft } from "./DraftWithAi";
 import { EventFrench } from "./EventFrench";
 import { FocusControl } from "./FocusControl";
 import { PeopleField } from "./PeopleField";
@@ -106,12 +109,14 @@ export function EventEditor({
   row,
   creatives,
   faces = false,
+  drafting = false,
 }: {
   /** The event being edited; none for a new one. */
   row?: AdminRow;
   creatives: CreativesEvent[];
-  /** Whether the server can find faces (design.md §13.89). */
+  /** Whether the server can find faces, and draft; nothing of it shows without either (§13.89). */
   faces?: boolean;
+  drafting?: boolean;
 }) {
   const router = useRouter();
   const uploads = useRunningUploads();
@@ -157,8 +162,33 @@ export function EventEditor({
   ) => setForm((current) => ({ ...current, screens: change(current.screens) }));
   // Finds the faces and puts the camera on them, unsaved (design.md §13.89).
   const centre = useCentredPhotos({ screens: form.screens, onScreens });
+  // Drafts the event from its pictures, unsaved (design.md §13.89).
+  const album = creatives.find((event) => event.id === form.photoEventId);
+  const aiDraft = useEventDraft({
+    form,
+    onForm: setForm,
+    eventId: row?.id,
+    album,
+    access: { faces, drafting },
+  });
+  const [allPhotos, setAllPhotos] = useState(false);
+  const goToPhoto = (key: string) => {
+    // It is on the page only once its section and its list are open.
+    flushSync(() => {
+      setAllPhotos(true);
+      setForm((current) => ({
+        ...current,
+        have: { ...current.have, photos: true },
+      }));
+    });
+    const photo = document.getElementById(`photo-${key}`);
+    photo?.scrollIntoView({ block: "start" });
+    photo?.focus({ preventScroll: true });
+  };
+  // The first save of a new event opens its own page, and the draft would be lost.
+  const waiting = !row && aiDraft.busy;
   const save = async (message: string) => {
-    const settled = [draft.saving(), centre.saving()];
+    const settled = [draft.saving(), centre.saving(), aiDraft.saving()];
     const saved = await saveForm(message);
     if (saved) settled.forEach((done) => done());
     return saved;
@@ -171,7 +201,7 @@ export function EventEditor({
     ? "Saved and published."
     : "Saved. It's a draft, so it isn't on the site.";
   const onSave = async () => {
-    if (!dirty) return;
+    if (!dirty || waiting) return;
     const saved = await save(message);
     if (!saved) return;
     if (row) router.refresh();
@@ -204,6 +234,7 @@ export function EventEditor({
       {...more}
       value={form[name]}
       errors={errors}
+      draft={name === "story" ? aiDraft.field(name, form.story) : undefined}
       onChange={(value: string) => {
         if (name === "title") {
           setForm((current) => withTitle(current, value, follow));
@@ -234,6 +265,18 @@ export function EventEditor({
       : dirty && removing
         ? `Saving removes ${removing}`
         : null;
+  const underWay = aiDraft.busy && (
+    <span>
+      {waiting ? "Drafting. Save when it is done." : "Drafting…"}{" "}
+      <button
+        type="button"
+        onClick={aiDraft.cancel}
+        className="link-inline relative rounded-sm font-medium before:absolute before:-inset-x-2 before:-inset-y-3"
+      >
+        Cancel the draft
+      </button>
+    </span>
+  );
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,45rem)_9rem] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_12rem]">
@@ -400,6 +443,15 @@ export function EventEditor({
               </ul>
             </Section>
 
+            {faces && (
+              <DraftPanel
+                draft={aiDraft}
+                form={form}
+                album={album}
+                onPicture={goToPhoto}
+              />
+            )}
+
             <div hidden={!form.have.photos}>
               <Section
                 title="Photos"
@@ -410,9 +462,12 @@ export function EventEditor({
                   screens={form.screens}
                   onScreens={onScreens}
                   errors={errors}
+                  all={allPhotos}
+                  onAll={setAllPhotos}
                   centre={faces && centre.button}
                   centred={centre.centred}
                   onPlaced={centre.placed}
+                  draft={aiDraft}
                 />
               </Section>
             </div>
@@ -540,7 +595,9 @@ export function EventEditor({
               <div className="grid gap-2">
                 <p className="text-sm font-medium text-foreground">
                   Its own picture{" "}
-                  <span className="font-normal text-muted">(optional)</span>
+                  <span className="font-normal text-muted">(optional)</span>{" "}
+                  {form.badgeImage &&
+                    aiDraft.placed("badge", form.badgeImage) && <AiDraftMark />}
                 </p>
                 <OnePicture
                   picture={form.badgeImage}
@@ -599,8 +656,8 @@ export function EventEditor({
             saving={saving}
             savedRecently={savedRecently}
             onCancel={cancel}
-            note={note}
-            blocked={uploads.total > 0}
+            note={underWay || note}
+            blocked={uploads.total > 0 || waiting}
             idle={
               row?.isPublished === true && (
                 <a
@@ -622,7 +679,7 @@ export function EventEditor({
             <Button
               variant="secondary"
               magnetic={false}
-              disabled={saving || uploads.total > 0}
+              disabled={saving || uploads.total > 0 || waiting}
               onClick={onPreview}
             >
               Preview

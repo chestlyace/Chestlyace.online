@@ -7,14 +7,13 @@ import {
   type Face,
   type FindFaces,
 } from "@/lib/rekognition";
+import { MAX_PICTURES } from "./limits";
 import { focusFrom, pointsFrom, type FaceNote } from "./focus";
 import { copyAddress, loadPicture, type LoadPicture } from "./pictures";
 
 // Finding the faces of some pictures (D101, docs/content-schema.md §5b): the server's side
 // of "Centre on faces". It reads and writes no row, and logs no address, picture or face.
 
-/** The most pictures one press reads. */
-export const MAX_PICTURES = 60;
 /** The copy's long side: Rekognition wants a face about 40px wide in it. */
 const SIDE = 1920;
 /** Pictures in flight at once. */

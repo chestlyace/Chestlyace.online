@@ -7,11 +7,13 @@ import { IconButton } from "@/components/shared/IconButton";
 import { newScreen, type ScreenForm } from "@/lib/admin/communityForm";
 import { COMMUNITY_LIMITS } from "@/lib/admin/schemas";
 import { cn } from "@/lib/cn";
+import { Chip } from "../Chip";
 import { AiDraftMark } from "../TranslateButton";
 import { AddButton, moved, replaced } from "../blog/formParts";
 import { Dropzone } from "../BulkUpload";
 import { FocusControl, WallFaces } from "./FocusControl";
 import { Field, type Problems } from "./editorParts";
+import type { useEventDraft } from "./DraftWithAi";
 import { useCommunityUploads } from "./uploads";
 
 // An event's photos (design.md §14.31): upload several, say where the camera looks in
@@ -21,27 +23,38 @@ import { useCommunityUploads } from "./uploads";
 const OPEN = 3;
 const MAX = COMMUNITY_LIMITS.screens;
 
+type PhotoDraft = Pick<
+  ReturnType<typeof useEventDraft>,
+  "field" | "placed" | "again" | "goodForWall"
+>;
 type Change = (change: (screens: ScreenForm[]) => ScreenForm[]) => void;
 
 export function PhotosField({
   screens,
   onScreens,
   errors,
+  all,
+  onAll: setAll,
   centre,
   centred,
   onPlaced,
+  draft,
 }: {
   screens: ScreenForm[];
   onScreens: Change;
   errors: Problems;
+  /** Whether those behind "Show all" are open. */
+  all: boolean;
+  onAll: (all: boolean) => void;
   /** "Centre on faces" (design.md §13.89); none while finding faces is off. */
   centre?: ReactNode;
   /** The photos it placed and nobody has changed or saved since. */
   centred: ReadonlySet<string>;
   /** The owner placed this one. */
   onPlaced: (key: string) => void;
+  /** What "Draft with AI" wrote, and "Draft again" (§13.89). */
+  draft: PhotoDraft;
 }) {
-  const [all, setAll] = useState(false);
   const [skipped, setSkipped] = useState(0);
   const [said, setSaid] = useState("");
   const uploads = useCommunityUploads((size) =>
@@ -92,6 +105,7 @@ export function PhotosField({
               errors={errors}
               centred={centred.has(screen.key)}
               onPlaced={() => onPlaced(screen.key)}
+              draft={draft}
               onChange={(next) =>
                 onScreens((list) =>
                   replaced(
@@ -156,6 +170,7 @@ function Photo({
   errors,
   centred,
   onPlaced,
+  draft,
   onChange,
   onMove,
   onRemove,
@@ -166,6 +181,7 @@ function Photo({
   errors: Problems;
   centred: boolean;
   onPlaced: () => void;
+  draft: PhotoDraft;
   onChange: (screen: ScreenForm) => void;
   onMove: (to: number) => void;
   onRemove: () => void;
@@ -192,6 +208,7 @@ function Photo({
       {...more}
       value={screen[field]}
       errors={errors}
+      draft={draft.field(`${screen.key}.${field}`, screen[field])}
       onChange={(value: string) => onChange({ ...screen, [field]: value })}
     />
   );
@@ -218,7 +235,9 @@ function Photo({
       dragListener={false}
       dragControls={controls}
       whileDrag={{ zIndex: 2, boxShadow: "var(--shadow-float-lifted)" }}
-      className="relative rounded-lg bg-surface-raised p-3 shadow-[inset_0_0_0_1px_var(--border)] sm:p-4 [&_textarea]:min-h-24"
+      id={`photo-${screen.key}`}
+      tabIndex={-1}
+      className="relative scroll-mt-20 rounded-lg bg-surface-raised p-3 shadow-[inset_0_0_0_1px_var(--border)] sm:p-4 [&_textarea]:min-h-24"
     >
       <div className="mb-3 flex items-center gap-1">
         {/* The buttons beside it do the same from the keyboard. */}
@@ -271,7 +290,9 @@ function Photo({
         <FocusControl
           picture={screen}
           name={name}
-          mark={centred && <AiDraftMark />}
+          mark={
+            (centred || draft.placed(screen.key, screen)) && <AiDraftMark />
+          }
           onPoint={({ x, y }) => place({ focusX: x, focusY: y })}
           onSize={(focusSize) => place({ focusSize })}
           onReset={() =>
@@ -284,6 +305,7 @@ function Photo({
             })
           }
         />
+        {draft.again(screen, name)}
         {text("alt", "Description", 200, {
           helper:
             "What it shows, for people who can't see it. Needed to publish.",
@@ -310,7 +332,10 @@ function Photo({
         )}
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-foreground">
-            Show on the wall
+            Show on the wall{" "}
+            {screen.wall === "" && draft.goodForWall(screen.key) && (
+              <Chip tone="off">Good for the wall</Chip>
+            )}
           </legend>
           <div className="inline-flex rounded-full bg-surface p-1">
             {WALL.map(([value, label]) => (

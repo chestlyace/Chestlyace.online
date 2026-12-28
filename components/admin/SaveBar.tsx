@@ -43,7 +43,7 @@ export function SaveBar({
   savedRecently: boolean;
   onCancel: () => void;
   /** Said instead of "Unsaved changes": what saving removes, what it waits for. */
-  note?: string | null;
+  note?: ReactNode;
   /** Saving has to wait (an upload is running). */
   blocked?: boolean;
   /** More buttons, between Cancel and Save. */
