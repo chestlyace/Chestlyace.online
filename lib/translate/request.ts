@@ -66,6 +66,18 @@ export const LISTS = {
       ),
     },
   },
+  // One at most too: what the event's certificate says.
+  certificate: {
+    item: "certificate",
+    most: 1,
+    of: ["community-events"],
+    parts: {
+      as: short(
+        "what the certificate says Chestly was there, in lower case, after « En tant que » (at most 30 characters). Volunteer is bénévole",
+      ),
+      date: short("its date in words (at most 30 characters)"),
+    },
+  },
   people: {
     item: "person",
     most: 12,

@@ -17,6 +17,7 @@ import {
   settingsBody,
   settingsFormFromRow,
   settingsProblems,
+  withCertificatePicture,
   withPart,
   withPictures,
   withTitle,
@@ -79,6 +80,15 @@ const row: AdminRow = {
       photo: { ...size("face"), alt: "Smiling" },
     },
   ],
+  certificate: {
+    ...size("paper"),
+    title: "Certificate of Participation",
+    as: "volunteer",
+    asFr: "bénévole",
+    issuer: "Example Meetup",
+    word: { x: 0.5, y: 0.6, width: 0.12, height: 0.04 },
+    shown: false,
+  },
   isPublished: false,
   translations: { fr: { title: "Rencontre exemple" } },
 };
@@ -145,7 +155,13 @@ describe("the event form", () => {
 
   it("leaves out a part that is off, says so, and keeps it in the form", () => {
     const off = communityFormFromRow(row);
-    off.have = { photos: false, video: false, story: false, people: true };
+    off.have = {
+      photos: false,
+      video: false,
+      story: false,
+      people: true,
+      certificate: true,
+    };
     expect(removedBySaving(off)).toBe("1 photo and the story");
     expect(communityBody(off)).toMatchObject({ screens: [], story: null });
     expect(off.screens).toHaveLength(1);
@@ -186,7 +202,13 @@ describe("problems", () => {
     const found = communityProblems(
       form({
         title: "",
-        have: { photos: true, video: true, story: false, people: true },
+        have: {
+          photos: true,
+          video: true,
+          story: false,
+          people: true,
+          certificate: true,
+        },
         screens: [bare(), { ...bare(), heading: "x".repeat(81) }],
         videoUrl: "https://example.com/video",
         people: [newPerson()],
@@ -222,7 +244,13 @@ describe("problems", () => {
       isPublished: true,
       badgeName: "Example",
       role: "Volunteer",
-      have: { photos: true, video: false, story: false, people: true },
+      have: {
+        photos: true,
+        video: false,
+        story: false,
+        people: true,
+        certificate: true,
+      },
       screens: [bare()],
       people: [{ ...newPerson(), name: "Example Person", photo: size("face") }],
     });
@@ -269,6 +297,57 @@ describe("the ribbon", () => {
     const long = form({ part: "speaker", partFr: "x".repeat(17) });
     expect(Object.keys(communityProblems(long))).toEqual(["partFr"]);
     expect(isFrenchPlace("partFr")).toBe(true);
+  });
+});
+
+describe("the certificate", () => {
+  const stored = () => communityFormFromRow(row);
+
+  it("is sent as null when its part is off, and leaving it out is said", () => {
+    const off = stored();
+    off.have.certificate = false;
+    expect(communityBody(off).certificate).toBeNull();
+    expect(off.certificate?.title).toBe("Certificate of Participation");
+    expect(removedBySaving(off)).toContain("the certificate");
+    expect(removedBySaving(stored())).toBeNull();
+    // On, with nothing chosen yet.
+    expect(
+      communityBody({ ...stored(), certificate: null }).certificate,
+    ).toBeNull();
+  });
+
+  it("shows a new one, and never fills `as` from the ribbon", () => {
+    const fresh = withCertificatePicture(null, size("new"));
+    expect(fresh).toMatchObject({ shown: true, as: "", title: "", word: null });
+    expect(
+      communityBody({ ...stored(), part: "speaker", certificate: fresh })
+        .certificate,
+    ).toEqual({ ...size("new"), title: "", shown: true });
+  });
+
+  it("keeps its words with another picture, and the circle with the same paper", () => {
+    const { certificate } = stored();
+    const again = withCertificatePicture(certificate, {
+      url: url("again"),
+      width: 600,
+      height: 400,
+    });
+    expect(again).toMatchObject({ as: "volunteer", shown: false });
+    expect(again.word).toEqual(certificate!.word);
+    const other = { url: url("tall"), width: 800, height: 1200 };
+    expect(withCertificatePicture(certificate, other).word).toBeNull();
+  });
+
+  it("says where a problem is", () => {
+    const bad = stored();
+    bad.certificate = { ...bad.certificate!, title: "", asFr: "x".repeat(31) };
+    const problems = communityProblems(bad);
+    expect(Object.keys(problems).sort()).toEqual([
+      "certificate.asFr",
+      "certificate.title",
+    ]);
+    expect(isFrenchPlace("certificate.asFr")).toBe(true);
+    expect(isFrenchPlace("certificate.title")).toBe(false);
   });
 });
 
@@ -399,6 +478,8 @@ describe("the settings form", () => {
     intro: "Hello",
     wallTitle: null,
     wallText: null,
+    certificatesTitle: null,
+    certificatesText: "Hung up",
     inviteTitle: null,
     inviteText: null,
     seoDescription: null,

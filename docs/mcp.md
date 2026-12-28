@@ -128,6 +128,11 @@ the agent can act on (field → message, like the admin's 422).
 - `part` is how the owner took part (`volunteer`, `attendee`, `ambassador`, `speaker`,
   `organiser` or null), the ribbon under the badge; `partFr` its French, 16 letters at
   most, which goes with that `part`. `role` is what the owner did there (D100).
+- `certificate` is the event's one certificate, or null: `{ url, width, height, title, as,
+  asFr, issuer, date, dateFr, word, shown }`. Upload only a picture whose private parts are
+  already covered, copy the words from the certificate itself, and never guess `as` nor take
+  it from `part`: leave it out when the paper does not say. With `shown` false it is nowhere
+  on the site. The settings have `certificatesTitle` and `certificatesText`.
 - Pictures: `media_upload_*` with the `community` use, or an address already used by a
   Creatives event.
 

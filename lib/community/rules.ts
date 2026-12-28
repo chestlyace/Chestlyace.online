@@ -1,4 +1,8 @@
-import type { CommunityPerson, CommunityScreen } from "@/db/schema";
+import type {
+  CommunityCertificate,
+  CommunityPerson,
+  CommunityScreen,
+} from "@/db/schema";
 
 // The rules that need the whole event, as it would be saved (docs/content-schema.md §5a,
 // rules 1 and 2). They return messages by field, like the schema's. Pure: the editor uses
@@ -15,6 +19,7 @@ export type EventToCheck = {
   videoUrl?: string | null;
   story?: string | null;
   people?: readonly Pick<CommunityPerson, "name" | "photo">[];
+  certificate?: Pick<CommunityCertificate, "shown"> | null;
   isPublished?: boolean;
 };
 
@@ -35,9 +40,14 @@ export function eventProblems(event: EventToCheck): Record<string, string> {
   if (!event.role && !event.part)
     problems.role =
       "Choose how you took part, or say what you did there, before publishing.";
-  if (screens.length === 0 && !event.videoUrl && !event.story)
+  if (
+    screens.length === 0 &&
+    !event.videoUrl &&
+    !event.story &&
+    event.certificate?.shown !== true
+  )
     problems.isPublished =
-      "Add a picture, a video or a story before publishing.";
+      "Add a picture, a video, a story or a certificate to show before publishing.";
   const picture = screens.findIndex((screen) => !screen.alt);
   if (picture >= 0)
     problems.screens = `Describe picture ${picture + 1} before publishing.`;

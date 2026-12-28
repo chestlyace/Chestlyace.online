@@ -40,6 +40,14 @@ const event = () =>
       { id: "1", name: "Example Person", who: "A friend", agreed: true },
       { id: "2", name: "Another", how: "At lunch", photo: picture("c") },
     ],
+    certificate: {
+      ...picture("d"),
+      title: "Certificate",
+      as: "volunteer",
+      issuer: "An organiser",
+      date: "October 2026",
+      shown: false,
+    },
     translations: { fr: { role: "Dans la salle" } },
   } as never);
 
@@ -69,6 +77,7 @@ describe("an event's French", () => {
         { alt: "Alt a" },
         { alt: "Alt b", quote: "Ship it", quoteSource: "A speaker" },
       ],
+      certificate: [{ as: "volunteer", date: "October 2026" }],
       people: [{ who: "A friend" }, { how: "At lunch", alt: "Alt c" }],
     });
     const { entries, asked } = answerTo(body);
@@ -80,6 +89,7 @@ describe("an event's French", () => {
       "story",
       "screens",
       "ribbon",
+      "certificate",
       "people",
     ]);
     // No name and no answer about agreeing goes to the model.
@@ -92,7 +102,13 @@ describe("an event's French", () => {
 
   it("leaves out a part that is off", () => {
     const form = event();
-    form.have = { photos: false, video: false, story: false, people: false };
+    form.have = {
+      photos: false,
+      video: false,
+      story: false,
+      people: false,
+      certificate: false,
+    };
     form.undated = false;
     form.part = null;
     expect(eventLines(form).map(({ key }) => key)).toEqual([
@@ -111,6 +127,7 @@ describe("an event's French", () => {
     const filled = read({
       fr: { title: "Rencontre" },
       ribbon: [{ part: "Intervenant" }],
+      certificate: [{ as: "bénévole", date: "octobre 2026" }],
       screens: [{ alt: "A fr" }, { alt: "B fr", quote: "Livrez" }],
       people: [{ who: "Une amie" }, { how: "Au déjeuner", alt: "C fr" }],
     });
@@ -123,6 +140,11 @@ describe("an event's French", () => {
       ["A fr", ""],
     ]);
     expect(next.partFr).toBe("Intervenant");
+    expect(next.certificate).toEqual({
+      ...form.certificate,
+      asFr: "bénévole",
+      dateFr: "octobre 2026",
+    });
     expect(next.screens[1].headingFr).toBe("Le matin");
     expect(next.people).toHaveLength(1);
     expect(next.people[0]).toMatchObject({

@@ -1,9 +1,11 @@
 import { getMessages } from "@/content/messages";
+import { certificateView } from "@/lib/community/certificate";
 import type { CommunityCopy } from "@/lib/community/copy";
 import type { PublicCommunityEvent } from "@/lib/community/public";
 import { rackBadge } from "@/lib/community/rackBadge";
 import { wallTiles } from "@/lib/community/wall";
 import type { Lang } from "@/lib/i18n";
+import { CertificateLine } from "./certificate/CertificateLine";
 import { Invitation } from "./Invitation";
 import { Marquee } from "./Marquee";
 import { weave } from "./marks";
@@ -36,6 +38,10 @@ export function CommunityHome({
 }) {
   const m = getMessages(lang);
   const { events: list, blank, held, openEvent, invite } = m.community;
+  const words = m.community.certificate;
+  const certificates = events.flatMap(
+    (event) => certificateView(event, lang, m.community) ?? [],
+  );
   return (
     <>
       <noscript>
@@ -46,7 +52,7 @@ export function CommunityHome({
         hero={copy.hero}
         title={m.chrome.siteNames.community}
         intro={copy.intro}
-        words={{ events: list, blank, held }}
+        words={{ events: list, blank, held, certificate: words }}
       />
       <div aria-hidden="true" className="h-[34px]" style={weave(...BAND, 34)} />
       <Marquee words={copy.marqueeWords} />
@@ -56,6 +62,14 @@ export function CommunityHome({
         text={copy.wallText}
         open={openEvent}
       />
+      {certificates.length > 0 && (
+        <CertificateLine
+          certificates={certificates}
+          title={copy.certificatesTitle}
+          text={copy.certificatesText}
+          words={words}
+        />
+      )}
       <Invitation
         title={copy.inviteTitle}
         text={copy.inviteText}

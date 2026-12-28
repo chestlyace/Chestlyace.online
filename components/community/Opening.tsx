@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type MouseEvent,
 } from "react";
 import { badgeColours } from "@/lib/community/badgeLook";
 import {
@@ -23,7 +22,9 @@ import type { RackBadge } from "@/lib/community/rackBadge";
 import { cn } from "@/lib/cn";
 import { usePrefersReducedMotion } from "@/lib/media";
 import { CameraFocus } from "./CameraFocus";
+import type { CertificateWords } from "./certificate/LargeCertificate";
 import { BlankBadge, EventBadge, Strap } from "./EventBadge";
+import { plainClick } from "./EventLink";
 import { HeldBadge, type HeldWords } from "./HeldBadge";
 import { weave } from "./marks";
 import { startSwinging, type Body, type Swinging } from "./swinging";
@@ -52,13 +53,6 @@ const useTallScreen = () =>
     () => false,
   );
 
-const plainClick = (event: MouseEvent) =>
-  event.button === 0 &&
-  !event.metaKey &&
-  !event.ctrlKey &&
-  !event.shiftKey &&
-  !event.altKey;
-
 export function Opening({
   badges,
   hero,
@@ -74,6 +68,7 @@ export function Opening({
     events: string;
     blank: { text: string; next: string; label: string };
     held: HeldWords;
+    certificate: CertificateWords;
   };
 }) {
   const still = usePrefersReducedMotion();
@@ -339,7 +334,10 @@ export function Opening({
                 });
               }}
             >
-              <EventBadge badge={entry.badge} />
+              <EventBadge
+                badge={entry.badge}
+                seal={entry.certificate !== null}
+              />
             </a>
           </Hanging>
         ))}
@@ -363,6 +361,7 @@ export function Opening({
           entry={badges[held.index]}
           from={held.from}
           words={words.held}
+          certificateWords={words.certificate}
           still={still}
           onPutBack={() => put(held.index)}
           onStepIn={() => {

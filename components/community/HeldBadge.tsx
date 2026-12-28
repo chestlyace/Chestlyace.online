@@ -9,21 +9,22 @@ import {
   Video,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "@/components/shared/Link";
 import { useLang } from "@/components/shared/LangProvider";
 import type { Messages } from "@/content/messages";
 import { badgeColours } from "@/lib/community/badgeLook";
 import { HELD_BADGE_WIDTH } from "@/lib/community/imageWidths";
 import { atRest } from "@/lib/community/pendulum";
 import { CARD_RATIO, RIBBON } from "@/lib/community/rack";
-import { eventPath } from "@/lib/community/paths";
 import type { RackBadge } from "@/lib/community/rackBadge";
-import { localizeHref } from "@/lib/i18n";
 import { NEW_TAB } from "@/lib/i18n/ui";
 import { cn } from "@/lib/cn";
 import { EventBadge, Ribbon, Slot, Strap } from "./EventBadge";
-import { weave } from "./marks";
-import { useShutter } from "./Shutter";
+import { EventLink } from "./EventLink";
+import {
+  LargeCertificate,
+  type CertificateWords,
+} from "./certificate/LargeCertificate";
+import { CertificateIcon, weave } from "./marks";
 import { startSwinging, type Swinging } from "./swinging";
 
 // A badge picked up from the rack (design.md §13.80): it flies to the middle, turns over
@@ -31,7 +32,12 @@ import { startSwinging, type Swinging } from "./swinging";
 
 export type HeldWords = Messages["community"]["held"];
 
-const INSIDE_ICON = { stepInside: Camera, watchIt: Video, readIt: BookOpen };
+const INSIDE_ICON = {
+  stepInside: Camera,
+  watchIt: Video,
+  readIt: BookOpen,
+  lookInside: CertificateIcon,
+};
 const ICON = { "aria-hidden": true, strokeWidth: 1.8 } as const;
 
 type Frame = {
@@ -42,10 +48,19 @@ type Frame = {
   top: number;
   /** A phone on its side: the buttons stand beside the badge. */
   short: boolean;
+  /** How much of the certificate behind it shows, halfway down; 0 without one. */
+  tab: number;
 };
 
-/** The largest badge that leaves room for its strap, its ribbon and the buttons. */
-function frameFor({ album, badge }: RackBadge): Frame {
+/** The certificate's tab, in pixels: what it would like and the least it gets. */
+const TAB = { most: 62, least: 40 };
+/** Turned 4°, it sticks out more at its top than halfway down, by this much of the badge. */
+const LEAN = 0.04;
+/** The room of the buttons beside the badge, with an album's and without. */
+const BESIDE = { album: 316, plain: 206 };
+
+/** The largest badge that leaves room for its strap, its ribbon, its tab and the buttons. */
+function frameFor({ album, badge, certificate }: RackBadge): Frame {
   const { innerWidth, innerHeight } = window;
   const short = innerHeight < 480;
   const ribbon = badge.ribbon ? RIBBON : 0;
@@ -54,14 +69,25 @@ function frameFor({ album, badge }: RackBadge): Frame {
     300,
     innerWidth * 0.76,
     (innerHeight - buttons - 62) / (CARD_RATIO + ribbon),
+    certificate && !short
+      ? (innerWidth / 2 - TAB.least - 4) / (0.5 + LEAN)
+      : Infinity,
   );
   const height = width * CARD_RATIO;
+  // How far right the tab may go: to the edge, or to the buttons beside it.
+  const end = innerWidth - (short ? (album ? BESIDE.album : BESIDE.plain) : 4);
+  const half = width * (0.5 + LEAN);
+  const center = Math.min(
+    innerWidth * (short ? 0.28 : 0.5),
+    certificate ? end - TAB.least - half : Infinity,
+  );
   return {
     width,
     height,
-    center: innerWidth * (short ? 0.28 : 0.5),
+    center,
     top: Math.max(50, (innerHeight - height - width * ribbon - buttons) / 2),
     short,
+    tab: certificate ? Math.min(TAB.most, end - center - half) : 0,
   };
 }
 
@@ -69,6 +95,7 @@ export function HeldBadge({
   entry,
   from,
   words,
+  certificateWords,
   still,
   onPutBack,
   onStepIn,
@@ -77,18 +104,21 @@ export function HeldBadge({
   /** Where it was on the rack. */
   from: DOMRect;
   words: HeldWords;
+  certificateWords: CertificateWords;
   still: boolean;
   onPutBack: () => void;
   onStepIn: () => void;
 }) {
   const lang = useLang();
-  const enter = useShutter();
   const dialog = useRef<HTMLDialogElement>(null);
   const flight = useRef<HTMLDivElement>(null);
   const hang = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(() => frameFor(entry));
   const [back, setBack] = useState(still);
+  /** The tab, while the certificate is read large. */
+  const [tab, setTab] = useState<HTMLElement | null>(null);
+  const { certificate } = entry;
 
   useEffect(() => {
     const element = dialog.current!;
@@ -146,111 +176,137 @@ export function HeldBadge({
 
   const Inside = INSIDE_ICON[entry.opens];
   return (
-    <dialog
-      ref={dialog}
-      tabIndex={-1}
-      aria-label={entry.title}
-      onCancel={(event) => {
-        event.preventDefault();
-        onPutBack();
-      }}
-      onClick={(event) => {
-        if (event.target === dialog.current) onPutBack();
-      }}
-      className="held-badge fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden text-white outline-none"
-    >
-      <div
-        ref={flight}
-        className="absolute top-0 w-0 origin-top-left"
-        style={{ left: frame.center }}
+    <>
+      <dialog
+        ref={dialog}
+        tabIndex={-1}
+        aria-label={entry.title}
+        onCancel={(event) => {
+          event.preventDefault();
+          onPutBack();
+        }}
+        onClick={(event) => {
+          if (event.target === dialog.current) onPutBack();
+        }}
+        className="held-badge fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden text-white outline-none"
       >
-        <div ref={hang} className="absolute w-0 origin-top-left">
-          <Strap
-            length={frame.top - 8}
-            colours={badgeColours(entry.badge.style)}
-            scale={1.5}
-          />
-          <div
-            ref={card}
-            className="absolute origin-[50%_-14px] touch-none select-none [perspective:1100px]"
-            style={{
-              width: frame.width,
-              height: frame.height,
-              left: -frame.width / 2,
-              top: frame.top,
-            }}
-          >
-            <div
-              className="held-turn absolute inset-0 [transform-style:preserve-3d]"
-              style={{ transform: back ? "rotateY(180deg)" : "none" }}
-            >
-              <div className="absolute inset-0 [backface-visibility:hidden]">
-                <EventBadge badge={entry.badge} width={HELD_BADGE_WIDTH} />
-              </div>
-              <Back entry={entry} words={words} frame={frame} shown={back}>
-                <Inside {...ICON} className="size-[22px] shrink-0" />
-              </Back>
-            </div>
-            <button
-              type="button"
-              aria-label={words.flip}
-              onClick={() => setBack(!back)}
-              className="absolute inset-x-0 top-0 cursor-pointer rounded-[12px]"
-              style={{
-                bottom: entry.badge.ribbon ? -RIBBON * frame.width : 0,
-              }}
+        <div
+          ref={flight}
+          className="absolute top-0 w-0 origin-top-left"
+          style={{ left: frame.center }}
+        >
+          <div ref={hang} className="absolute w-0 origin-top-left">
+            <Strap
+              length={frame.top - 8}
+              colours={badgeColours(entry.badge.style)}
+              scale={1.5}
             />
+            <div
+              ref={card}
+              className="absolute origin-[50%_-14px] touch-none select-none [perspective:1100px]"
+              style={{
+                width: frame.width,
+                height: frame.height,
+                left: -frame.width / 2,
+                top: frame.top,
+              }}
+            >
+              {certificate && (
+                <button
+                  type="button"
+                  aria-label={certificateWords.see}
+                  onClick={(event) => setTab(event.currentTarget)}
+                  className="held-tab"
+                  style={{
+                    width: frame.width * 0.86,
+                    height: frame.height * 0.74,
+                    left: frame.width * (0.14 + LEAN) + frame.tab,
+                    top: frame.height * 0.13,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ width: frame.tab + frame.width * LEAN }}
+                  >
+                    {certificateWords.name}
+                  </span>
+                </button>
+              )}
+              <div
+                className="held-turn absolute inset-0 [transform-style:preserve-3d]"
+                style={{ transform: back ? "rotateY(180deg)" : "none" }}
+              >
+                <div className="absolute inset-0 [backface-visibility:hidden]">
+                  <EventBadge badge={entry.badge} width={HELD_BADGE_WIDTH} />
+                </div>
+                <Back entry={entry} words={words} frame={frame} shown={back}>
+                  <Inside {...ICON} className="size-[22px] shrink-0" />
+                </Back>
+              </div>
+              <button
+                type="button"
+                aria-label={words.flip}
+                onClick={() => setBack(!back)}
+                className="absolute inset-x-0 top-0 cursor-pointer rounded-[12px]"
+                style={{
+                  bottom: entry.badge.ribbon ? -RIBBON * frame.width : 0,
+                }}
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      <div
-        className={cn(
-          "pointer-events-none absolute flex gap-2.5 px-4 *:pointer-events-auto",
-          frame.short
-            ? "inset-y-0 right-0 flex-col items-end justify-center"
-            : "inset-x-0 bottom-0 flex-wrap justify-center pb-[22px]",
-        )}
-      >
-        {entry.album && (
-          <>
-            <a
-              href={entry.album.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pill bg-white text-ink"
-            >
-              <Images {...ICON} className="size-[22px] shrink-0" />
-              {entry.album.label}
-              <ArrowUpRight {...ICON} className="size-[22px] shrink-0" />
-              <span className="sr-only"> ({NEW_TAB[lang]})</span>
-            </a>
-            {!frame.short && <span className="h-0 basis-full" />}
-          </>
-        )}
-        <button
-          type="button"
-          onClick={onPutBack}
-          className="pill bg-night/60 text-white ring-2 ring-white/70 ring-inset"
+        <div
+          className={cn(
+            "pointer-events-none absolute flex gap-2.5 px-4 *:pointer-events-auto",
+            frame.short
+              ? "inset-y-0 right-0 flex-col items-end justify-center"
+              : "inset-x-0 bottom-0 flex-wrap justify-center pb-[22px]",
+          )}
         >
-          {words.putBack}
-        </button>
-        <Link
-          href={eventPath(entry.slug)}
-          onClick={(event) => {
-            // A new tab leaves this page as it is.
-            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-            onStepIn();
-            if (enter(localizeHref(eventPath(entry.slug), lang)))
-              event.preventDefault();
-          }}
-          className="pill bg-sun text-ink"
-        >
-          {words[entry.opens]}
-          <ChevronRight {...ICON} className="size-[22px] shrink-0" />
-        </Link>
-      </div>
-    </dialog>
+          {entry.album && (
+            <>
+              <a
+                href={entry.album.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pill bg-white text-ink"
+              >
+                <Images {...ICON} className="size-[22px] shrink-0" />
+                {entry.album.label}
+                <ArrowUpRight {...ICON} className="size-[22px] shrink-0" />
+                <span className="sr-only"> ({NEW_TAB[lang]})</span>
+              </a>
+              {!frame.short && <span className="h-0 basis-full" />}
+            </>
+          )}
+          <button
+            type="button"
+            onClick={onPutBack}
+            className="pill bg-night/60 text-white ring-2 ring-white/70 ring-inset"
+          >
+            {words.putBack}
+          </button>
+          <EventLink
+            slug={entry.slug}
+            onEnter={onStepIn}
+            className="pill bg-sun text-ink"
+          >
+            {words[entry.opens]}
+            <ChevronRight {...ICON} className="size-[22px] shrink-0" />
+          </EventLink>
+        </div>
+      </dialog>
+      {certificate && tab && (
+        <LargeCertificate
+          certificate={certificate}
+          opener={tab}
+          words={certificateWords}
+          onClose={() => setTab(null)}
+          onStepIn={onStepIn}
+        />
+      )}
+    </>
   );
 }
 

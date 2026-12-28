@@ -13,7 +13,7 @@ import {
 import { fieldLines, type Filled, type Line } from "./frenchDraft";
 
 // The Translate button in the two Community editors (design.md §13.75, §14.31–14.32):
-// the French of an event, its photos and its people, and of the settings, as lines, and
+// the French of an event, its photos, its certificate and its people, and of the settings, as lines, and
 // where an answer goes. A row is known by its key, so one that moved or went while the
 // model was writing never gets another's French. Pure.
 
@@ -45,6 +45,12 @@ const line = (
 
 /** The ribbon's word, which has one place in an event. */
 export const RIBBON_KEY = rowKey("ribbon", "badge", "part");
+
+/** What a certificate says in French: the title stays as printed, the issuer is a name. */
+export const CERTIFICATE_FRENCH = { as: "asFr", date: "dateFr" } as const;
+type CertificatePart = keyof typeof CERTIFICATE_FRENCH;
+export const certificateKey = (part: CertificatePart) =>
+  rowKey("certificate", "event", part);
 
 /** Whether a text is part of the event as it stands: a part that is off is not saved. */
 export const isUsed = (form: CommunityForm, name: FrenchText) =>
@@ -79,6 +85,17 @@ export function eventLines(form: CommunityForm): Line[] {
         line("screens", screen.key, part, screen[part], screen[`${part}Fr`]),
       ),
     ),
+    ...(form.have.certificate && form.certificate
+      ? (Object.keys(CERTIFICATE_FRENCH) as CertificatePart[]).map((part) =>
+          line(
+            "certificate",
+            "event",
+            part,
+            form.certificate![part],
+            form.certificate![CERTIFICATE_FRENCH[part]],
+          ),
+        )
+      : []),
     ...(form.have.people ? form.people : []).flatMap((person) =>
       (Object.keys(PERSON_PARTS) as PersonPart[])
         .filter((part) => part !== "alt" || person.photo)
@@ -106,6 +123,11 @@ export function fillEvent(form: CommunityForm, filled: Filled): CommunityForm {
     ...form,
     french,
     partFr: own(RIBBON_KEY) ?? form.partFr,
+    certificate: form.certificate && {
+      ...form.certificate,
+      asFr: own(certificateKey("as")) ?? form.certificate.asFr,
+      dateFr: own(certificateKey("date")) ?? form.certificate.dateFr,
+    },
     screens: form.screens.map((screen) => {
       const next: ScreenForm = { ...screen };
       for (const part of SCREEN_PARTS)

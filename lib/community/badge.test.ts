@@ -137,6 +137,7 @@ describe("what an event holds", () => {
     videoUrl: null,
     story: null,
     people: [],
+    certificate: null,
     photoEventId: null,
   };
   it("is said in words", () => {
@@ -151,5 +152,11 @@ describe("what an event holds", () => {
       }),
     ).toBe("15 photos and a story · 1 person · album linked");
     expect(holds({ ...empty, videoUrl: "https://youtu.be/x" })).toBe("A video");
+    expect(
+      holds({ ...empty, story: "Once", certificate: { shown: true } }),
+    ).toBe("A story and a certificate");
+    expect(holds({ ...empty, certificate: { shown: false } })).toBe(
+      "A hidden certificate",
+    );
   });
 });

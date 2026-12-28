@@ -111,6 +111,9 @@ export function Dropzone({
   jobs,
   onDismiss,
   label,
+  accept = acceptFor(use),
+  what = multiple ? "images" : "an image",
+  hint = limitsText(use),
 }: {
   use: UploadUse;
   multiple: boolean;
@@ -119,6 +122,10 @@ export function Dropzone({
   jobs: Job[];
   onDismiss: (id: number) => void;
   label: string;
+  /** For files that are not uploaded as they are: what to choose, and what to say. */
+  accept?: string;
+  what?: string;
+  hint?: string;
 }) {
   const uid = useId();
   const chooser = useRef<HTMLInputElement>(null);
@@ -152,7 +159,7 @@ export function Dropzone({
       >
         <ImagePlus className="size-6 text-muted" aria-hidden="true" />
         <p className="text-body text-foreground">
-          Drop {multiple ? "images" : "an image"} here or{" "}
+          Drop {what} here or{" "}
           <button
             type="button"
             disabled={disabled}
@@ -162,13 +169,13 @@ export function Dropzone({
             choose {multiple ? "some" : "one"}
           </button>
         </p>
-        <p className="text-sm text-muted">{limitsText(use)}</p>
+        <p className="text-sm text-muted">{hint}</p>
         <input
           ref={chooser}
           id={`${uid}-files`}
           type="file"
           multiple={multiple}
-          accept={acceptFor(use)}
+          accept={accept}
           tabIndex={-1}
           aria-hidden="true"
           className="hidden"

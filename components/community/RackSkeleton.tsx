@@ -16,7 +16,7 @@ export function RackSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="relative h-svh min-h-[600px] overflow-hidden bg-coal"
+      className="rack-skeleton relative h-svh min-h-[600px] overflow-hidden bg-coal"
     >
       <span role="status" className="sr-only">
         {LOADING[lang]}

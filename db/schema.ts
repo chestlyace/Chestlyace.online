@@ -685,6 +685,23 @@ export type VideoPoster = Omit<CommunityPicture, "alt" | "altFr">;
 export type CommunityPart =
   "volunteer" | "attendee" | "ambassador" | "speaker" | "organiser";
 
+/** The one certificate of an event, its private parts already covered in the picture. */
+export type CommunityCertificate = Omit<CommunityPicture, "alt" | "altFr"> & {
+  /** As printed on it. */
+  title: string;
+  /** What the paper says the owner was; never taken from the event's `part`. */
+  as?: string;
+  asFr?: string;
+  issuer?: string;
+  /** In words: "October 2026". */
+  date?: string;
+  dateFr?: string;
+  /** The word the pencil circles: its centre and its size, 0 to 1. */
+  word?: { x: number; y: number; width: number; height: number };
+  /** False: kept, but nowhere on the site. */
+  shown: boolean;
+};
+
 export const communityEvents = pgTable(
   "community_events",
   {
@@ -717,6 +734,7 @@ export const communityEvents = pgTable(
       .$type<CommunityPerson[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
+    certificate: jsonb("certificate").$type<CommunityCertificate>(),
     orderIndex: integer("order_index").notNull().default(0),
     isPublished: boolean("is_published").notNull().default(false),
     ...translationsColumn,
@@ -756,6 +774,8 @@ export const communitySettings = pgTable(
     intro: text("intro"),
     wallTitle: text("wall_title"),
     wallText: text("wall_text"),
+    certificatesTitle: text("certificates_title"),
+    certificatesText: text("certificates_text"),
     inviteTitle: text("invite_title"),
     inviteText: text("invite_text"),
     seoDescription: text("seo_description"),

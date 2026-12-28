@@ -13,6 +13,8 @@ export const COMMUNITY_TEXT_FIELDS = [
   "intro",
   "wallTitle",
   "wallText",
+  "certificatesTitle",
+  "certificatesText",
   "inviteTitle",
   "inviteText",
   "seoDescription",

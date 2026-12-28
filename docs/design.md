@@ -352,7 +352,7 @@ counter).
 
 `EventBadge`, `BadgeRack`, `CameraFocus`, `HeldBadge`, `Shutter`, `PhotoScreen`,
 `ContactSheet`, `StoryScreen`, `VideoScreen`, `PersonScreen`, `Wall`, `Invitation`, and
-the site's own header and footer (D98). **Specs: §13.76–13.87 and §14.29–14.32.**
+the site's own header and footer (D98). **Specs: §13.76–13.88 and §14.29–14.32.**
 
 ### Blog (`components/blog/`)
 
@@ -522,7 +522,8 @@ write is in [`blog-markdown.md`](./blog-markdown.md).
 [Contact sheet](#1383-contact-sheet) · [Story screens](#1384-story-screens) ·
 [Video and person screens](#1385-video-and-person-screens) ·
 [Wall and invitation](#1386-wall-and-invitation) ·
-[Focus-point control](#1387-focus-point-control-admin) (§13.76–13.87).
+[Focus-point control](#1387-focus-point-control-admin) ·
+[Certificate](#1388-certificate) (§13.76–13.88).
 
 **Core components (Phase 5a.2):** [Button](#131-button) ·
 [Icon button](#132-icon-button) · [Text link](#133-text-link) ·
@@ -3718,6 +3719,9 @@ word over 11, so 28 fit with a two-line date) and the date (bold, 13px or more).
   Volunteer is `sun` with `ink`, or `ink` with `sun` on a `#FFC928` card (sets 1 and 6);
   every other word is `#FFFFFF` with `ink`. An event without one has a badge without one,
   as the blank badge.
+- **Seal** (D100): a small scalloped `sun` seal with a certificate icon, slightly over the
+  card's top right corner, when the event has a certificate that is shown (§13.88). On the
+  rack and in the admin's preview; in the hand the tab takes its place (§13.80).
 
 **Colour sets.** The owner picks one of nine per event (strap, pattern diamonds, pattern
 centres, card, text):
@@ -3741,8 +3745,9 @@ passes 4.5:1 (4.85 instead of 4.46). *Proposed.*
 invitation (§13.86).
 
 **Accessibility.** A button (on the rack, a link to the event, so it works without
-JavaScript) named "<title>, <ribbon>, <role>. Open badge", without the one that is missing. The
-picture and the ribbon are decorative here.
+JavaScript) named "<title>, <ribbon>, <role>. Open badge", without the one that is missing, and "Has a
+certificate." before "Open badge" when there is one. The picture, the ribbon and the seal
+are decorative here.
 
 ### 13.78 Badge rack
 
@@ -3832,10 +3837,18 @@ sized to leave room for it above the buttons (D100).
 
 - *What is inside:* "15 photos", "A video inside", "A story inside", joined when there
   are several ("15 photos and a story"), then "plus meeting <first name>" or "plus <n>
-  people I met", counting **only people who agreed**.
+  people I met", counting **only people who agreed**. A shown certificate joins the list:
+  "15 photos and a certificate", "A certificate inside".
+
+**The certificate's tab** (D100). The paper is tucked behind the badge, turned 4°, and a
+`sun` tab reading "Certificate" sticks out on the right: 62px, or what the screen leaves,
+never less than 40px. It shows with both faces. It is a button, "See the certificate", and
+opens the large view (§13.88) above the badge. On a short landscape screen the badge makes
+room for it beside the buttons.
 
 **Buttons.** "Put it back" (outlined), and the primary: "Step inside", "Watch it" when it
-opens on a video, "Read it" when it is only a story. Above them "See the album, <n>
+opens on a video, "Read it" when it is only a story, "Look inside" when a certificate is
+all there is. Above them "See the album, <n>
 photos ↗" when the linked Creatives event is published; `<n>` is the number of pictures
 on that page.
 
@@ -4010,7 +4023,52 @@ one has its own "How much to frame" slider, from 10% to 100% of the picture's he
 until it is set). The brackets show the square the wall will cut, and each face has a square
 preview.
 
+**The word to circle** on a certificate (D100) is placed the same way, by a tap or the arrow
+keys, with a slider for its size, from 3% to 50% of the paper's width (12% until it is set).
+Instead of brackets it shows the pencil line of §13.88.
+
 Styled as the rest of the admin (D72), light and dark.
+
+### 13.88 Certificate
+
+**Purpose.** The paper an event gave the owner, with its event and on the home page
+(D100). One per event. The picture is already covered when it reaches the site
+(`content-schema.md` §5a, rule 9), and one that is not shown is nowhere.
+
+**The paper.** Always whole, never cropped. It arrives in grey; about 1100ms after it is
+seen a colour copy of the same file opens as a circle from the chosen word (1150ms,
+`cubic-bezier(.45, 0, .3, 1)`), or from the middle with no word. As the colour settles, a
+`red` pencil line draws itself around the word in 550ms, about 3px thick on a phone and 5px
+at most. With no word there is no line. It happens once.
+
+**Its screen**, the last before the end of the event, `id="certificate"`, on `night`: the
+paper inside the camera brackets, which lock when it is seen, then a "Certificate" chip, its
+title in Bebas, a facts line, "As volunteer. <issuer>, <date>." with what is missing left
+out, and the button **Read it large**. Stacked on phones, side by side from 760px. It is not
+a photo: not in "Photo 3 of 15", the contact sheet or the wall.
+
+**The line on the home page**, between the wall and the invitation, on `night`: a title, a
+line of text (§14.32), and the papers hung from a wire that runs across the page, two metal
+clips each, turned by about 1 to 1.6°. Under each, the event's title and the facts line. In
+the badges' order. It scrolls sideways and snaps on phones, with the edge of the next one
+showing; from 760px it is a row, which scrolls when there are more than fit. With no
+certificate shown the section is not there. Each paper is a link to its event's
+`#certificate`; with JavaScript it opens the large view.
+
+**The large view**, the same from the hand, the event and the home: a modal dialog on dark,
+the paper as large as fits, the event's title, the facts, **Close**, and **Step inside**
+("See the event" when it has no photos) unless the page is already that event's. A tap on
+the paper zooms to 210% around the circled word, and it then pans both ways; another tap
+goes back. Escape or a tap outside closes it, and focus returns to what opened it.
+
+**Pictures.** 480, 900 and 1800px wide, one file for the grey and the colour. Nothing loads
+until the paper is near the screen.
+
+**Accessibility.** The alternative text is "<title>, <as>, from <issuer>", without what is
+missing. Everything works by keyboard; the zoom has a button.
+
+**Reduced motion.** In colour at once, the line drawn, the brackets still and `sun`, no
+growing. **Without JavaScript** it is in colour with its line, and the links work.
 
 ## 14. Page and section specs
 
@@ -5460,7 +5518,8 @@ as §14.30–14.32.
    woven pattern on `coal`.
 2. A band of pattern and the **marquee** (§13.86).
 3. The **wall** (§13.86).
-4. The **invitation** (§13.86).
+4. The **certificates**, hung on a wire (§13.88), when at least one is shown.
+5. The **invitation** (§13.86).
 
 A tapped badge opens in the hand (§13.80), then through the shutter (§13.81) to its page.
 Coming back returns to the same scroll position, focus on that badge.
@@ -5480,7 +5539,10 @@ column (§13.8) after Creatives, described as "Tech events, one badge each". **I
 only from step 14b.5** (`phases.md`).
 
 **Weight.** Under 600 KB on a phone at first load: the opening photo is one Cloudinary crop
-for the screen's shape, badge pictures are 480px at most, the wall and events load later.
+for the screen's shape, badge pictures are 480px at most, the wall, the certificates and events load later.
+
+**Without JavaScript** the page shows its events, wall and certificates instead of its
+skeleton, under the footer.
 
 **States.** *Loading:* the rack with pattern badges, still. *Nothing published:* the blank
 badge and the invitation. *Not found* (§13.67): a blank badge on its strap with 404
@@ -5503,7 +5565,9 @@ this order; a part that is empty is not there:
 2. The video (§13.85)
 3. The story (§13.84)
 4. The people who agreed (§13.85)
-5. **The end:** "Next badge", the next event's title and "Go there", "Back to the badges",
+5. The certificate, when it is shown (§13.88). An event with nothing else opens on its
+   title, then the certificate
+6. **The end:** "Next badge", the next event's title and "Go there", "Back to the badges",
    and the album button. After the last event comes the first; with one event, only Back.
 
 **Chrome.** Instead of the header: "‹ Badges" at the top left, the contact-sheet button
@@ -5520,7 +5584,8 @@ keep the words readable above the picture's fade.
 **Search and sharing.** Title "<title> — Community — Chestly Ace". Description: the first
 non-empty of the first screen's line, the video's line, the story's first sentence, then
 the ribbon and role, date and place ("Volunteer, Tech Photographer · …"). Share picture: the first screen's, cropped 1200×630 around its
-focus point, else the site's. A person who has not agreed is in none of these.
+focus point, else the site's. A person who has not agreed is in none of these. **A
+certificate is never the share picture**, nor in the description.
 
 **Reduced motion.** No snapping animation, drift, thirds, lights or word by word.
 
@@ -5547,11 +5612,12 @@ beside it from `lg`, above it on a phone:
 | What I did there | A text field with one suggestion, Tech Photographer. Optional once a ribbon is chosen |
 | When | First day and last day (optional). **"I don't know the exact day"** swaps them for "Date to show" ("2019 or 2020") |
 | Where | Place, optional |
-| **What do you have from this one?** | Four toggles: Photos, Video, Story, People I met. Each opens its section. Turning one off hides the section and keeps what was typed until you save; if it held something the save bar says so ("Saving removes 12 photos") |
+| **What do you have from this one?** | Five toggles: Photos, Video, Story, People I met, Certificate. Each opens its section. Turning one off hides the section and keeps what was typed until you save; if it held something the save bar says so ("Saving removes 12 photos") |
 | Photos | The uploader of §13.22 (several at once, from the phone's gallery), up to 30. Each: the focus point (§13.87), description (alt), tag, heading, line, or "Show as a quote" (quote and source), and **Show on the wall** (Off, Close, Wide, or Faces: up to three tapped on the photo, §13.87). Reorder by dragging or with up and down buttons. Three open, the rest behind "Show all" |
 | Video | A YouTube or Vimeo link, a line, a poster. Any other address is refused |
 | Story | 3,000 characters, with "4 screens so far" from the page's own function |
 | People I met | Up to 12. Name, who they are to you, how you met, a picture with its description, a link, and **"They said yes to being shown"**, off, with a "Draft" mark until it is on |
+| Certificate | **Choose a picture or a PDF**: it opens in the browser, nothing is uploaded (first page of a PDF, 2000px on the long side at most). **Cover what is private**, a dialog: "Cover the certificate number, any QR code or link, email addresses and signatures." Drag across each to add a light grey block, on a phone too; "Remove the last cover". By keyboard "Add a cover", arrows to move it, Shift and arrows to resize it. **Use this picture** paints the covers into a new picture and uploads that one alone (`content-schema.md` §5a, rule 9). Then: the word to circle (§13.87, optional), Title on it, What it says I was, Given by, Date, and **Show it on the site**, on for a new one. To change a cover the owner chooses the file again, as the button says; the words stay |
 | Badge | The nine colour sets (§13.77) and an optional badge picture with its focus point |
 | Published | Off for a new event |
 
@@ -5563,7 +5629,7 @@ admin host behind the owner's session. Nobody else can open it, and there is no 
 link. People who have not agreed appear with their mark.
 
 **Saving.** A draft can be saved with only a name and a date. Problems show at the field
-and the first one is scrolled to. **Publishing** needs a picture, a video or a story, and
+and the first one is scrolled to. **Publishing** needs a picture, a video, a story or a shown certificate, and
 a description on every picture, and a ribbon or what you did there.
 
 **On a phone** (360px and up): one column, 48px fields, 16px text so nothing zooms, no
@@ -5581,6 +5647,7 @@ form, `/community/settings`, English and French:
 | Intro line | 160 |
 | City names | Up to 12 of 24 characters, for the marquee |
 | Wall title and line | 40 and 120 |
+| Certificates title and line | 40 and 120 |
 | Invitation title and line | 40 and 200 |
 | Search description | 200 |
 
@@ -5591,8 +5658,9 @@ names, no marquee.
 
 | | English |
 |---|---|
-| Intro | Every badge is an event I showed up for, most of the time with a camera. Swing one, then tap it. |
+| Intro | Every badge is an event I showed up for, most of the time as a volunteer with a camera. Swing one, then tap it. |
 | Wall | The people in the room. Tap a face to go back to the event it comes from. |
+| Certificates | The certificates. Hung up to dry next to the photos. Tap one to read it. |
 | Invitation | Hang the next one here. Running a meetup, a hackathon or a conference? Write its name on the badge and send it to me. |
 | Message | Hi Chestly, we'd love to have you at <event>. |
 | Search | Tech events Chestly Ace (Amahndong Chestly) showed up for, in photos, video and stories. |

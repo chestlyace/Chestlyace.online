@@ -33,6 +33,7 @@ import { cn } from "@/lib/cn";
 import { SaveBar } from "../SaveBar";
 import { Switch } from "../Switch";
 import { useFrenchDraft } from "../useFrenchDraft";
+import { CertificateField } from "./CertificateField";
 import { CreativesPicker } from "./CreativesPicker";
 import { EventFrench } from "./EventFrench";
 import { FocusControl } from "./FocusControl";
@@ -57,6 +58,7 @@ const PART_NAMES: Record<Part, [label: string, helper: string]> = {
   video: ["Video", "One from YouTube or Vimeo."],
   story: ["Story", "In your own words."],
   people: ["People I met", "Shown only if they said yes."],
+  certificate: ["Certificate", "One, the one that says the most."],
 };
 
 const SET_NAMES = [
@@ -229,7 +231,11 @@ export function EventEditor({
       <div className={cn("lg:order-2 lg:mb-0", form.part ? "mb-14" : "mb-8")}>
         {/* The outline is for a white ribbon, on this page's white. */}
         <div className="mx-auto w-32 lg:sticky lg:top-0 lg:w-full [&:has([data-ribbon])]:drop-shadow-[0_0_1px_rgb(0_0_0/0.45)]">
-          <EventBadge badge={formBadge(form, lang)} strap={40} />
+          <EventBadge
+            badge={formBadge(form, lang)}
+            strap={40}
+            seal={form.have.certificate && form.certificate?.shown === true}
+          />
         </div>
       </div>
 
@@ -455,6 +461,25 @@ export function EventEditor({
                     setForm((current) => ({
                       ...current,
                       people: change(current.people),
+                    }))
+                  }
+                  errors={errors}
+                />
+              </Section>
+            </div>
+
+            <div hidden={!form.have.certificate}>
+              <Section
+                title="Certificate"
+                helper="A picture or a PDF. Your badge gets a seal, and the event a screen to read it on."
+                error={errors.certificate}
+              >
+                <CertificateField
+                  certificate={form.certificate}
+                  onCertificate={(change) =>
+                    setForm((current) => ({
+                      ...current,
+                      certificate: change(current.certificate),
                     }))
                   }
                   errors={errors}

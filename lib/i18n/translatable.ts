@@ -84,7 +84,8 @@ export const TRANSLATABLE = {
     contactNote: "text",
     seoDescription: "long",
   },
-  // The text inside an event's `screens` and `people` has French siblings instead.
+  // The text inside an event's `screens`, `people` and `certificate` has French siblings
+  // instead.
   "community-events": {
     title: "text",
     badgeName: "text",
@@ -99,6 +100,8 @@ export const TRANSLATABLE = {
     intro: "long",
     wallTitle: "text",
     wallText: "long",
+    certificatesTitle: "text",
+    certificatesText: "long",
     inviteTitle: "text",
     inviteText: "long",
     seoDescription: "long",

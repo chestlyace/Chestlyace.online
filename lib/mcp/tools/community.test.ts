@@ -95,7 +95,9 @@ describe("Community events (D98)", () => {
       id: data.id,
       data: { isPublished: true, story: null },
     });
-    expect(empty.text).toMatch(/Add a picture, a video or a story/);
+    expect(empty.text).toMatch(
+      /Add a picture, a video, a story or a certificate/,
+    );
   });
 
   it("reads and writes how the owner took part", async () => {
@@ -111,6 +113,31 @@ describe("Community events (D98)", () => {
     expect(wrong.text).toContain("Choose how you took part.");
     const { data } = await call("community_events_get", { id: made.data.id });
     expect(data).toMatchObject({ part: "speaker", role: "Attendee" });
+  });
+
+  it("reads and writes the certificate, and says what never to guess", async () => {
+    const { call, client } = await connectAs(db, ALL);
+    const certificate = {
+      url: "https://example.com/paper.jpg",
+      width: 1800,
+      height: 1260,
+      title: "Certificate of Participation",
+      shown: true,
+    };
+    const made = await call("community_events_create", {
+      data: { ...event, part: "speaker", certificate },
+    });
+    expect(made.error, made.text).toBe(false);
+    const { data } = await call("community_events_get", { id: made.data.id });
+    expect(data.certificate).toEqual(certificate);
+    const wrong = await call("community_events_update", {
+      id: made.data.id,
+      data: { certificate: { ...certificate, number: "PLANTED" } },
+    });
+    expect(wrong.error).toBe(true);
+    const list = JSON.stringify(await client.listTools());
+    expect(list).toContain("whose private parts");
+    expect(list).toContain("never guess `as`");
   });
 
   it("never lets an agent say that a person agreed", async () => {

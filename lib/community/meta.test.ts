@@ -40,6 +40,7 @@ const event = (
   video: null,
   story: null,
   people: [],
+  certificate: null,
   album: null,
   ...more,
 });
@@ -75,6 +76,29 @@ describe("the share picture", () => {
       /upload\/c_crop,g_north_west,h_1575,w_3000,x_0,y_0\/.*w_1200/,
     );
     expect(shareImage(event())).toBeNull();
+  });
+});
+
+describe("a certificate", () => {
+  it("is never the share picture, nor in a description or structured data", () => {
+    const only = event({
+      certificate: {
+        url: "https://res.cloudinary.com/x/image/upload/v1/paper.jpg",
+        width: 1800,
+        height: 1260,
+        title: "Certificate of Participation",
+        as: "volunteer",
+        issuer: "Example Meetup",
+        date: "October 2026",
+        word: { x: 0.5, y: 0.6, width: 0.12, height: 0.04 },
+      },
+    });
+    expect(shareImage(only)).toBeNull();
+    expect(eventDescription(only, "en")).toBe(eventDescription(event(), "en"));
+    expect(eventJsonLd(only, "en")).toEqual(eventJsonLd(event(), "en"));
+    expect(homeJsonLd([only], { seoDescription: "" }, "en")).toEqual(
+      homeJsonLd([event()], { seoDescription: "" }, "en"),
+    );
   });
 });
 

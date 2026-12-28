@@ -583,6 +583,7 @@ community_events
   video_poster      jsonb                     -- { url, width, height }
   story             text                      -- ≤ 3000, plain text
   people            jsonb not null default '[]'   -- up to 12, below
+  certificate       jsonb                     -- one, below; null = none (migration 0021, D100)
   order_index       integer
   is_published      boolean not null default false   -- unlike the other tables
   translations      jsonb not null default '{}'
@@ -613,10 +614,19 @@ people[]    { id,                             -- random, made by the server, kep
               link?,                          -- https
               agreed }                        -- false by default
 
+certificate { url, width, height,             -- the covered picture, rule 9
+              title,                          -- ≤ 60, as printed
+              as?, asFr?,                     -- ≤ 30, what it says the owner was, 'volunteer'
+              issuer?,                        -- ≤ 80
+              date?, dateFr?,                 -- ≤ 30, 'October 2026'
+              word?: { x, y, width, height }, -- 0 to 1: centre and size of the word to circle
+              shown }                         -- on for a new one
+
 community_settings                              -- one row (id = 1); may not exist yet
   hero_image        jsonb                     -- { url, width, height, alt, altFr?, focusX, focusY }
   hero_points       jsonb not null default '[]'   -- up to 40 { x, y }, 0 to 1
-  intro, wall_title, wall_text, invite_title, invite_text, seo_description   text
+  intro, wall_title, wall_text, certificates_title,
+  certificates_text, invite_title, invite_text, seo_description   text
   marquee_words     text[] not null default '{}'  -- up to 12 of ≤ 24
   translations      jsonb not null default '{}'
 ```
@@ -624,8 +634,8 @@ community_settings                              -- one row (id = 1); may not exi
 **Rules the server enforces**, for the admin and for agents alike:
 
 1. **Dates.** At least one of `start_date` and `date_label`. Never invented from each other.
-2. **Publishing.** `is_published` can be true only when the event has a screen, a video or
-   a story, and every picture has alt text. The check runs on the row **as it will be
+2. **Publishing.** `is_published` can be true only when the event has a screen, a video,
+   a story or a shown certificate, and every picture has alt text. The check runs on the row **as it will be
    saved**, so emptying a published event is refused too. A draft may lack all of them,
    and its badge name and role may be blank; publishing asks for the badge name, and for
    a `part` or a `role`. The site gets the ribbon as one field, its word in the page's
@@ -646,6 +656,19 @@ community_settings                              -- one row (id = 1); may not exi
    `vimeo.com`, over https. The player's address is built from the id, never from the
    typed text.
 7. **Text is plain text**, escaped on output. `*stars*` and empty lines are the only marks.
+
+8. **A certificate that is not shown never leaves the server for the public site.** Only
+   `shown = true` is a yes. `toPublicEvent()` drops any other, so it is in no page, page
+   data, count, label, description or sitemap. Tests compare the pages and their data with
+   those of an event that never had one, then show it and hide it again. A shown one
+   reaches the site without `shown`. It is never an event's share picture and never in the
+   structured data. `as` comes from the paper, never from `part`, nor the other way.
+9. **Covers are burned in before upload.** What is private on a certificate (its number, a
+   QR code or link, email addresses, signatures) is painted over in the owner's browser,
+   in the pixels of a new picture, and that picture alone is uploaded. The original file
+   goes neither to Cloudinary nor to the server, and nothing is drawn on top when the page
+   is shown (`design.md` §14.31). A test reads the uploaded file's pixels, and that nothing
+   is sent before "Use this picture".
 
 **Drafts.** A draft is read only through the admin session (list, editor, preview). Its
 public address answers 404.

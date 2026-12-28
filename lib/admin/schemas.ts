@@ -875,6 +875,34 @@ const communityPerson = z
   })
   .strict();
 
+const WORD = "The word's place is four numbers from 0 to 1.";
+const wordShare = z.number({ error: WORD }).min(0, WORD).max(1, WORD);
+
+const communityCertificate = z
+  .object({
+    ...pictureSize,
+    title: text("title", 60),
+    as: itemText("text", 30),
+    asFr: itemText("French text", 30),
+    issuer: itemText("name", 80),
+    date: itemText("date", 30),
+    dateFr: itemText("French date", 30),
+    word: z.preprocess(
+      (value) => value ?? undefined,
+      z
+        .object({
+          x: wordShare,
+          y: wordShare,
+          width: wordShare.positive(WORD),
+          height: wordShare.positive(WORD),
+        })
+        .strict()
+        .optional(),
+    ),
+    shown: z.boolean({ error: "Show it on the site must be on or off." }),
+  })
+  .strict();
+
 const communityEventBase = z
   .object({
     title: text("name", 120),
@@ -938,6 +966,7 @@ const communityEventBase = z
         COMMUNITY_LIMITS.people,
         `Add at most ${COMMUNITY_LIMITS.people} people.`,
       ),
+    certificate: z.preprocess(clean, communityCertificate.nullable()),
     isPublished: published,
   })
   .strict();
@@ -966,6 +995,8 @@ const communitySettingsBase = z
     marqueeWords: tagList("name", 12, 24),
     wallTitle: longText("title", 40),
     wallText: longText("line", 120),
+    certificatesTitle: longText("title", 40),
+    certificatesText: longText("line", 120),
     inviteTitle: longText("title", 40),
     inviteText: longText("line", 200),
     seoDescription: longText("description", 200),

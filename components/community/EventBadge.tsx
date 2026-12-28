@@ -9,7 +9,7 @@ import { focusPosition } from "@/lib/community/focus";
 import { resizedUrl } from "@/lib/cloudinary";
 import { BADGE_WIDTH } from "@/lib/community/imageWidths";
 import { cn } from "@/lib/cn";
-import { weave } from "./marks";
+import { Seal, weave } from "./marks";
 
 // An event's badge (design.md §13.77): the card, with its strap and clip when it hangs.
 // It fills the width it is given and everything on it scales with that width. The fonts
@@ -135,6 +135,7 @@ export function EventBadge({
   badge,
   strap = 0,
   mini = false,
+  seal = false,
   width = BADGE_WIDTH,
   className,
 }: {
@@ -143,6 +144,8 @@ export function EventBadge({
   strap?: number;
   /** For a list: no words, they would be too small to read. */
   mini?: boolean;
+  /** Its event has a certificate on the site. */
+  seal?: boolean;
   /** The picture's width when the badge is drawn large: it loads over the usual one. */
   width?: number;
   className?: string;
@@ -239,6 +242,7 @@ export function EventBadge({
             </>
           )}
         </div>
+        {seal && !mini && <Seal />}
       </div>
     </div>
   );

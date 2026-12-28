@@ -25,7 +25,7 @@ before the phase starts.
 | 11 | Languages (English and French) | 11a design done (PR #110); 11b.1 done (PR #112); 11b.2 done (PR #114); 11b.3 done (PR #116); 11b.4 done (PR #118); 11b.5 done (PR #120); 11b.6 done (PR #124) | Decided 2026-10-10 (D89) |
 | 12 | Loading states and not-found pages | 12a design done (PR #122); 12b.1 done (PR #126); 12b.2 done (PR #128); 12b.3 done (PR #130); 12b.4 done (PR #132) | Decided 2026-10-11 (D91) |
 | 13 | MCP server | 13a design done (PR #122); 13b.1 done (PR #134); 13b.2 done (PR #136); 13b.3 done (PR #138); 13b.4 done (PR #140); 13b.5 done (PR #166); 13b.6 done (PR #167); the draft-sharing tools followed as S.4 (D93, PR #169) | Decided 2026-10-11 (D92) |
-| 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 done (PR #216); 14c.1 done (PR #221); 14c.2 done (PR #223); 14c.3 done (PR #227); 14c.4 done (PR #229); 14c.5 in review | Decided 2026-12-26 (D98) |
+| 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 done (PR #216); 14c.1 done (PR #221); 14c.2 done (PR #223); 14c.3 done (PR #227); 14c.4 done (PR #229); 14c.5 done (PR #231); 14c.6 in review | Decided 2026-12-26 (D98) |
 
 The main site ships first (Phases 1–8). The blog and creatives site follow on
 the same foundation.
@@ -414,7 +414,7 @@ scope is refused; a revoked token stops working; every call is in the Activity s
 
 **Goal:** a fourth public site at `community.chestlyace.me` for the tech events the owner
 showed up for, each one a badge, and the admin screens to add them from a phone.
-Specs: `design.md` §13.76–13.87 and §14.29–14.32, `content-schema.md` §5a.
+Specs: `design.md` §13.76–13.88 and §14.29–14.32, `content-schema.md` §5a.
 
 **14a — Design (docs only).** The specs, D98, these rows, and the status of earlier
 steps corrected.
@@ -444,7 +444,8 @@ one issue and one pull request per step, each started after the one before it is
 | 14c.2 The photo screens | Brackets sized for each picture, a slider for that size in the admin and in the agent tools, larger long headings | Done (PR #223) |
 | 14c.3 Black and yellow, photos in grey until in focus | Greens become black and yellows stay; photos in grey that turn to colour in the brackets, on an event's screens, on the wall and on the contact sheet; new share pictures (D99) | Done (PR #227) |
 | 14c.4 Framing the faces | Up to three chosen faces of a picture on the wall, brackets no badge hides, a row of faces above the title on a phone, larger brackets, a view apart from the focus point, still brackets with reduced motion | Done (PR #229) |
-| 14c.5 How I took part | A ribbon under the badge (Volunteer, Attendee, Ambassador, Speaker, Organiser) with its own French, on the rack, in the hand, on an event's first screen, in the admin and in the agent tools (D100) | In review (issue #230) |
+| 14c.5 How I took part | A ribbon under the badge (Volunteer, Attendee, Ambassador, Speaker, Organiser) with its own French, on the rack, in the hand, on an event's first screen, in the admin and in the agent tools (D100) | Done (PR #231) |
+| 14c.6 The certificates | One certificate per event, covered in the browser before it is uploaded: a seal on the badge, a tab in the hand, its own screen, a line on the home page and a large view to read it (D100) | In review (issue #232) |
 
 **Every step:** no real event, name or photo in the code, seeds, tests or docs. The owner
 adds them in the admin.

@@ -5,6 +5,7 @@ export type Holding = {
   videoUrl: string | null;
   story: string | null;
   people: readonly unknown[];
+  certificate: { shown: boolean } | null;
   photoEventId: number | null;
 };
 
@@ -24,6 +25,9 @@ export function holds(event: Holding): string {
       : []),
     ...(event.videoUrl ? ["a video"] : []),
     ...(event.story ? ["a story"] : []),
+    ...(event.certificate
+      ? [event.certificate.shown ? "a certificate" : "a hidden certificate"]
+      : []),
   ]);
   return [
     inside ? inside[0].toUpperCase() + inside.slice(1) : "Nothing added yet",

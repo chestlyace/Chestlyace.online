@@ -44,6 +44,7 @@ sites from leaking into each other (see §3).
 | Creatives content | Headless CMS | CMS choice open — Q1 |
 | Cover art and share cards | Stable Image Ultra on Stability AI's own API, called with `fetch` and a multipart form, the key as a bearer token (no SDK); share cards drawn with `next/og` (part of Next, no new dependency) | Decided (D95; provider D96) |
 | AI translation | Claude on Amazon Bedrock (the `bedrock-mantle` Messages API) through `@anthropic-ai/bedrock-sdk`, the Bedrock package of Anthropic's official SDK; drafts the French in the admin, the owner reviews (`i18n.md` §14) | Decided (D97); the model and the sign-in are proposals of `i18n.md` §14.10 |
+| PDFs in the admin | `pdfjs-dist`, **in the admin only**: it draws the first page of a certificate on a canvas in the owner's browser (`design.md` §14.31). It is loaded when a PDF is chosen, and its worker is served from this site. It has no code that evaluates what a PDF holds (from version 6 its `isEvalSupported` switch is gone; a test checks) | Decided (D100) |
 | Hosting | AWS EC2 `t3.small` running Ubuntu 24.04: Node 24 under systemd, Caddy for HTTPS, deploys from GitHub Actions (`hosting.md`) | Decided (D94, replaces D2's Vercel) |
 | Package manager | pnpm 10 (pinned in `packageManager`; newest major Vercel supports) | Decided (D16) |
 | Lint / format | ESLint (`eslint-config-next`) + Prettier (Markdown excluded) | Decided |

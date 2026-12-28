@@ -529,7 +529,23 @@ describe("the camera focus (design.md §13.79)", () => {
 
 describe("what is inside a badge (design.md §13.80)", () => {
   const en = getMessages("en").community.inside;
-  const none = { screens: [], video: null, story: null, people: [] };
+  const none = {
+    screens: [],
+    video: null,
+    story: null,
+    people: [],
+    certificate: null,
+  };
+  const certificate = {
+    url: "https://res.cloudinary.com/x/image/upload/v1/paper.jpg",
+    width: 1800,
+    height: 1260,
+    title: "Certificate of Participation",
+    as: "volunteer",
+    issuer: "Example Meetup",
+    date: "October 2026",
+    word: { x: 0.5, y: 0.6, width: 0.12, height: 0.04 },
+  };
   const video = {
     provider: "youtube" as const,
     id: "aaaaaaaaaaa",
@@ -551,6 +567,11 @@ describe("what is inside a badge (design.md §13.80)", () => {
       "2 photos, a video and a story",
     ],
     [
+      { ...none, screens: Array(3).fill(screen()), certificate },
+      "3 photos and a certificate",
+    ],
+    [{ ...none, certificate }, "A certificate inside"],
+    [
       { ...none, story: "x", people: [person("Example Person")] },
       "A story, plus meeting Example",
     ],
@@ -566,6 +587,8 @@ describe("what is inside a badge (design.md §13.80)", () => {
     expect(opensOn({ ...none, screens: [screen()], video })).toBe("stepInside");
     expect(opensOn({ ...none, video, story: "x" })).toBe("watchIt");
     expect(opensOn({ ...none, story: "x" })).toBe("readIt");
+    expect(opensOn({ ...none, story: "x", certificate })).toBe("readIt");
+    expect(opensOn({ ...none, certificate })).toBe("lookInside");
   });
 });
 

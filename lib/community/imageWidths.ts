@@ -11,6 +11,8 @@ export const HELD_BADGE_WIDTH = 1100;
 export const POSTER_WIDTH = 1100;
 /** Someone the owner met (§13.82). */
 export const PERSON_WIDTH = 480;
+/** A certificate (§13.88): on the home's line, on its own screen, read large. */
+export const CERTIFICATE_WIDTHS = [480, 900, 1800] as const;
 /** A frame of the contact sheet (§13.83). */
 export const FRAME_WIDTH = 480;
 /** A frame of the wall (§13.86). */

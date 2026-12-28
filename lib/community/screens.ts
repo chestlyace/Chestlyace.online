@@ -2,6 +2,7 @@ import type { Messages } from "@/content/messages";
 import type { Lang } from "@/lib/i18n";
 import { format } from "@/lib/i18n/format";
 import { frameImage } from "./crop";
+import { certificateView, type CertificateView } from "./certificate";
 import { FRAME_WIDTH } from "./imageWidths";
 import type { Ribbon } from "./badgeLook";
 import { fullDate } from "./dates";
@@ -67,6 +68,8 @@ export type EventScreen = {
       /** Only ever true in the owner's preview: the site never gets such a person. */
       hidden: boolean;
     }
+  /** The last one. It is no photo: not counted with them, nor on the contact sheet. */
+  | { kind: "certificate"; certificate: CertificateView }
 );
 
 export type Frame = { src: string; position: string; label: string };
@@ -189,6 +192,14 @@ export function eventPage(
       person: { name, who, how, photo, link },
       initials: initials(name),
       hidden: agreed === false,
+    });
+  const certificate = certificateView(event, lang, words);
+  if (certificate)
+    screens.push({
+      kind: "certificate",
+      label: words.certificate.name,
+      opening: null,
+      certificate,
     });
 
   return {

@@ -569,6 +569,7 @@ Use the [contact form]({contact}) on my main site.
     dateRange: "{from} to {to}",
     /** The name of a badge on the rack. */
     openBadge: "{title}, {did}. Open badge",
+    openBadgeCertificate: "{title}, {did}. Has a certificate. Open badge",
     /** On the ribbon under a badge (design.md §13.77). */
     parts: {
       volunteer: "Volunteer",
@@ -592,6 +593,7 @@ Use the [contact form]({contact}) on my main site.
       stepInside: "Step inside",
       watchIt: "Watch it",
       readIt: "Read it",
+      lookInside: "Look inside",
       album: "See the album, {n} photos",
       albumOne: "See the album, 1 photo",
     },
@@ -601,12 +603,24 @@ Use the [contact form]({contact}) on my main site.
       photo: "1 photo",
       video: "a video",
       story: "a story",
+      certificate: "a certificate",
       and: "{first} and {last}",
       only: "{thing} inside",
       meeting: "{inside}, plus meeting {name}",
       met: "{inside}, plus {n} people I met",
     },
     openEvent: "Open {title}",
+    /** An event's certificate (design.md §13.88). */
+    certificate: {
+      name: "Certificate",
+      see: "See the certificate",
+      readLarge: "Read it large",
+      as: "As {as}.",
+      from: "from {issuer}",
+      close: "Close",
+      stepInside: "Step inside",
+      seeEvent: "See the event",
+    },
     invite: {
       yourEvent: "Your event",
       placeholder: "Write it here",
@@ -647,6 +661,8 @@ Use the [contact form]({contact}) on my main site.
       "Every badge is an event I showed up for, most of the time as a volunteer with a camera. Swing one, then tap it.",
     wallTitle: "The people in the room",
     wallText: "Tap a face to go back to the event it comes from.",
+    certificatesTitle: "The certificates",
+    certificatesText: "Hung up to dry next to the photos. Tap one to read it.",
     inviteTitle: "Hang the next one here",
     inviteText:
       "Running a meetup, a hackathon or a conference? Write its name on the badge and send it to me.",
