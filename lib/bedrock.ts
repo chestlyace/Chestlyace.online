@@ -19,11 +19,19 @@ export function translationModel(env: Env): string {
   return env.BEDROCK_TRANSLATION_MODEL?.trim() || DEFAULT_TRANSLATION_MODEL;
 }
 
+/** The Bedrock model id that drafts (`BEDROCK_DRAFT_MODEL`, else the one that translates). */
+export function draftModel(env: Env): string {
+  return env.BEDROCK_DRAFT_MODEL?.trim() || translationModel(env);
+}
+
+/** A piece of a request that holds pictures: some text, or a JPEG. */
+export type ModelPart = { text: string } | { jpeg: Uint8Array };
+
 export type ModelRequest = {
   /** The fixed instruction. */
   system: string;
-  /** The request's own text. */
-  user: string;
+  /** The request's own text, or its text and pictures in order. */
+  user: string | readonly ModelPart[];
   /** A JSON schema the answer must follow (structured outputs); plain text without. */
   schema?: Record<string, unknown>;
   maxTokens: number;
@@ -52,11 +60,28 @@ function client(region: string): AnthropicBedrockMantle {
   return found;
 }
 
+// The endpoint takes a picture as bytes only, not as an address.
+const contentOf = (parts: readonly ModelPart[]) =>
+  parts.map((part) =>
+    "text" in part
+      ? { type: "text" as const, text: part.text }
+      : {
+          type: "image" as const,
+          source: {
+            type: "base64" as const,
+            media_type: "image/jpeg" as const,
+            data: Buffer.from(part.jpeg).toString("base64"),
+          },
+        },
+  );
+
 /** The model on Bedrock, or null when `BEDROCK_REGION` is not set. */
-export function bedrockModel(env: Env): AskModel | null {
+export function bedrockModel(
+  env: Env,
+  model: string = translationModel(env),
+): AskModel | null {
   const region = bedrockRegion(env);
   if (!region) return null;
-  const model = translationModel(env);
 
   return async ({ system, user, schema, maxTokens, signal }) => {
     // Streamed, so a long answer never runs into an HTTP timeout.
@@ -65,7 +90,12 @@ export function bedrockModel(env: Env): AskModel | null {
         model,
         max_tokens: maxTokens,
         system,
-        messages: [{ role: "user", content: user }],
+        messages: [
+          {
+            role: "user",
+            content: typeof user === "string" ? user : contentOf(user),
+          },
+        ],
         thinking: { type: "adaptive" },
         output_config: {
           effort: "medium",

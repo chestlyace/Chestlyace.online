@@ -883,3 +883,33 @@ export const translationRuns = pgTable(
     index("translation_runs_created_at_idx").on(t.createdAt),
   ],
 );
+
+// One row per press of "Draft with AI" in the Community editor (docs/content-schema.md §5b,
+// D101): what enforces COMMUNITY_DRAFT_DAILY_LIMIT and shows what was spent. Never the
+// words, the pictures, their addresses or the faces. `event_id` is null before the event's
+// first save; no foreign key, so the row stays when the event goes.
+export const communityDraftRuns = pgTable(
+  "community_draft_runs",
+  {
+    id: serial("id").primaryKey(),
+    eventId: integer("event_id"),
+    kind: text("kind").notNull(),
+    pictures: integer("pictures").notNull(),
+    facesCalls: integer("faces_calls").notNull().default(0),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    status: text("status").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check("community_draft_runs_kind", sql`${t.kind} IN ('event', 'picture')`),
+    check(
+      "community_draft_runs_status",
+      sql`${t.status} IN ('ok', 'declined', 'too_long', 'failed')`,
+    ),
+    index("community_draft_runs_created_at_idx").on(t.createdAt),
+  ],
+);

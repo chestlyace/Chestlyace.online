@@ -711,13 +711,14 @@ POST /api/admin/community/draft
 { eventId?, title, dates?, place?, part?, role?,
   words?,                                     // ≤ 1500, what the owner told
   asStory,                                    // use them as the story
-  keep,                                       // 3–30, new pictures to choose
+  keep,                                       // 0–30, new pictures to choose; the panel offers 3 to 30,
+                                              // or the room left in the event
   pictures: [{ id, url, width, height, note?, inEvent,
                alt?, heading?, line?, tag?, caption? }],           // 1–60
   only? }                                     // one id: Draft again
 → 200 { pictures: [{ id, alt?, heading?, line?, tag?, wall? }],    // in order
         badge?: id, story?: string,
-        check: [{ id?, why, text? }] }
+        check: [{ id?, why, field?, text? }] }
 
 GET /api/admin/community/draft → { faces, drafting, limit, left }
 ```
@@ -725,6 +726,11 @@ GET /api/admin/community/draft → { faces, drafting, limit, left }
 `id` is made by the page for one request ("P07") and means nothing elsewhere. `note` says
 how good a picture is for its faces: how many, how sharp, smiling or not, eyes open or not.
 **It holds no position.** `wall` is only the hint "Good for the wall".
+
+`why` is one of: `child` (someone may be under 18), `child-close` (the same, close up: the
+picture was left out), `fact` and `long` (`field` was left empty; `text` is what it said),
+`unsure` (the model's own doubt, in `text` unless it names someone), `unread` (the picture
+could not be read) and `story` (a word was changed, so the story is as it was typed).
 
 A picture that was refused or could not be read is left out of the answer. No permission in
 AWS, or a region without Rekognition, is `not-configured` too.
@@ -778,7 +784,10 @@ that tries to break it:
    tag that is in neither the owner's words nor the event's own fields nor that picture's
    Creatives text empties that field. `check` says so and quotes it, and the owner may type
    it. The model lists the numbers, dates and names it used, and the server also looks for
-   them itself. A text in quotation marks counts as a quote, and is emptied too.
+   them itself: the model writes its texts without the first capital, so any capital is a
+   name, and the server puts the first one back. When in doubt the field is emptied; a
+   number in words counts, so the model does not count people. A text in quotation marks
+   counts as a quote, and is emptied too.
 5. **It chooses only from the pictures it was given.** Unknown and repeated ids are
    dropped, and it never chooses more than `keep`.
 6. **Children.** A picture where someone may be under 18 is not chosen as a close-up or for
@@ -809,8 +818,10 @@ community_draft_runs
   created_at     timestamptz not null default now()
 ```
 
-**Never the words, the pictures, their addresses or the faces.** A cancelled press that had
-reached the model is a row too, as `failed`.
+`faces_calls` counts the pictures that came with a note. **Never the words, the pictures,
+their addresses or the faces.** A cancelled press that had reached the model is a row too, as
+`failed`; one that had not is none, and uses no draft. An answer cut off by its length
+(`too_long`) is `failed` to the page.
 
 **Tests** use a fake model, a fake face finder and drawn pictures. No test calls AWS.
 
