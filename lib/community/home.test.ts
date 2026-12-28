@@ -16,7 +16,7 @@ import {
   swingingIn,
 } from "./pendulum";
 import type { PublicPerson, PublicScreen } from "./public";
-import { CARD_RATIO, MIN_CARD, rackLayout } from "./rack";
+import { CARD_RATIO, MIN_CARD, RIBBON, rackLayout } from "./rack";
 import { wallRows, wallTiles } from "./wall";
 import { bracketSize, freePoints, nextLocks, stillLocks } from "./camera";
 
@@ -46,6 +46,14 @@ const person = (name: string): PublicPerson => ({
   photo: null,
   link: null,
 });
+
+/** Card width, opening height and the last badge's top, before there were ribbons. */
+const BEFORE: Record<number, number[]> = {
+  1: [117, 844, 84],
+  5: [117, 844, 304.3578],
+  8: [117, 844, 432.4728],
+  12: [100.31825100318252, 844, 517.5353535353536],
+};
 
 describe("the rack (design.md §13.78)", () => {
   const screens = [
@@ -140,6 +148,61 @@ describe("the rack (design.md §13.78)", () => {
     // A roomy phone keeps its rows as far apart as before.
     const roomy = at(915);
     expect(roomy.apart).toBeCloseTo(roomy.card.height * (1.25 - 0.03));
+  });
+
+  describe("with ribbons", () => {
+    const lay = (
+      [width, height, title]: number[],
+      events: number,
+      ribbons: boolean,
+    ) =>
+      rackLayout({ wide: width >= 760, width, height, title, events, ribbons });
+
+    it.each([1, 5, 8, 12])("fits %i events", (events) => {
+      for (const at of screens) {
+        const [width, height, title] = at;
+        const { card, spots, ribbon, ...more } = lay(at, events, true);
+        expect(ribbon).toBeCloseTo(card.width * RIBBON);
+        expect(card.width).toBeGreaterThanOrEqual(MIN_CARD);
+        expect(more.height).toBeGreaterThanOrEqual(height);
+        const lowest = Math.max(...spots.map(({ top }) => top));
+        const free = more.height - title - lowest - card.height - ribbon;
+        if (width >= 760) {
+          expect(free).toBeGreaterThanOrEqual(-0.01);
+          continue;
+        }
+        // The faces keep their row above the title, and the rows are apart.
+        expect(free).toBeGreaterThan(bracketSize(more.height));
+        for (let i = 3; i < spots.length; i++)
+          expect(spots[i].top - spots[i - 3].top).toBeGreaterThan(
+            0.94 * (card.height + ribbon),
+          );
+      }
+    });
+
+    it.each([1, 5, 8, 12])(
+      "changes nothing for %i events without one",
+      (events) => {
+        for (const at of screens) {
+          const none = lay(at, events, false);
+          expect(none.ribbon).toBe(0);
+          expect(
+            rackLayout({
+              wide: at[0] >= 760,
+              width: at[0],
+              height: at[1],
+              title: at[2],
+              events,
+            }),
+          ).toEqual(none);
+        }
+        // As measured before there were ribbons.
+        const { card, height, spots } = lay([390, 844, 180], events, false);
+        expect([card.width, height, spots.at(-1)!.top]).toEqual(
+          BEFORE[events].map((n) => expect.closeTo(n, 6)),
+        );
+      },
+    );
   });
 
   it("uses the blank badge on a phone only to fill a gap", () => {

@@ -4,6 +4,7 @@ import { ArrowUpRight, Images } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLang } from "@/components/shared/LangProvider";
 import type { Messages } from "@/content/messages";
+import { ribbonColours } from "@/lib/community/badgeLook";
 import type { EventPage, Opening } from "@/lib/community/screens";
 import { NEW_TAB } from "@/lib/i18n/ui";
 import { cn } from "@/lib/cn";
@@ -95,7 +96,36 @@ export function AlbumLink({
   );
 }
 
-/** The event's title, and its date and place, on the screen that opens it. */
+/** How the owner took part, in the ribbon's colours, and what they did there. */
+export function TookPart({
+  took,
+  ground = "",
+}: {
+  took: Opening["took"];
+  /** The colour behind it, where that is not black. */
+  ground?: string;
+}) {
+  return (
+    took && (
+      <p className="flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[17px] leading-[1.2] font-bold">
+        <span
+          className="event-took px-3 pt-[7px] pb-1 font-display text-2xl leading-none font-normal tracking-[0.02em] uppercase"
+          style={ribbonColours(took.ribbon.kind, ground)}
+        >
+          {took.ribbon.text}
+        </span>
+        {took.role && (
+          <span className="min-w-0 break-words">
+            <span className="sr-only">, </span>
+            {took.role}
+          </span>
+        )}
+      </p>
+    )
+  );
+}
+
+/** The event's title, how the owner took part, and its date and place, on the screen that opens it. */
 export function OpeningWords({
   opening,
   heading = null,
@@ -121,6 +151,7 @@ export function OpeningWords({
           {opening.title}
         </Heading>
       )}
+      <TookPart took={opening.took} />
       {words && <Line>{words}</Line>}
     </>
   );

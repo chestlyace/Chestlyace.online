@@ -17,6 +17,7 @@ import {
   settingsBody,
   settingsFormFromRow,
   settingsProblems,
+  withPart,
   withPictures,
   withTitle,
   type CommunityForm,
@@ -44,6 +45,8 @@ const row: AdminRow = {
   badgeName: "Example",
   badgeNote: null,
   role: "Volunteer",
+  part: "speaker",
+  partFr: "Intervenant",
   startDate: "2026-03-07",
   endDate: null,
   dateLabel: null,
@@ -227,6 +230,45 @@ describe("problems", () => {
       "people.0.photo.alt",
       "screens.0.alt",
     ]);
+    // How I took part is enough without what I did.
+    for (const [part, problems] of [
+      ["attendee", []],
+      [null, ["role"]],
+    ] as const)
+      expect(
+        Object.keys(
+          communityProblems({
+            ...ready,
+            role: "",
+            part,
+            have: { ...ready.have, photos: false, people: false, story: true },
+            story: "One day.",
+          }),
+        ),
+      ).toEqual(problems);
+  });
+});
+
+describe("the ribbon", () => {
+  it("starts off, shows on the badge at once and keeps its French with its word", () => {
+    expect(emptyCommunityEvent().part).toBeNull();
+    const speaker = communityFormFromRow(row);
+    expect(formBadge(speaker, "en").ribbon?.text).toBe("Speaker");
+    expect(formBadge(speaker, "fr").ribbon?.text).toBe("Intervenant");
+    expect(withPart(speaker, "speaker")).toBe(speaker);
+    const volunteer = withPart(speaker, "volunteer");
+    expect(formBadge(volunteer, "fr").ribbon?.text).toBe("Bénévole");
+    expect(communityBody(volunteer)).toMatchObject({
+      part: "volunteer",
+      partFr: null,
+    });
+    expect(formBadge(withPart(speaker, null), "en").ribbon).toBeNull();
+  });
+
+  it("says where French that is too long is", () => {
+    const long = form({ part: "speaker", partFr: "x".repeat(17) });
+    expect(Object.keys(communityProblems(long))).toEqual(["partFr"]);
+    expect(isFrenchPlace("partFr")).toBe(true);
   });
 });
 

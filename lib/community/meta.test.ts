@@ -35,6 +35,7 @@ const event = (
   dateLabel: null,
   place: "Example City",
   role: "Attendee",
+  ribbon: null,
   screens: [],
   video: null,
   story: null,
@@ -61,6 +62,10 @@ describe("an event's description", () => {
     expect(eventDescription(event(), "en")).toBe(
       "Attendee · 3 March 2027 · Example City",
     );
+    const ribbon = { kind: "volunteer" as const, text: "Volunteer" };
+    expect(
+      eventDescription(event({ ribbon, role: "Tech Photographer" }), "en"),
+    ).toBe("Volunteer, Tech Photographer · 3 March 2027 · Example City");
   });
 });
 

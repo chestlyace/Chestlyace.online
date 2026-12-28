@@ -8,6 +8,8 @@ import type {
 } from "@/db/schema";
 import type { Lang } from "@/lib/i18n";
 import { localize, localizeSiblings } from "@/lib/i18n/localize";
+import type { Ribbon } from "./badgeLook";
+import { ribbonOf } from "./ribbon";
 import { parseVideoUrl, type Video } from "./video";
 
 // What the public Community site may know about an event (docs/content-schema.md §5a,
@@ -63,6 +65,7 @@ export type PublicCommunityEvent = {
   dateLabel: string | null;
   place: string | null;
   role: string;
+  ribbon: Ribbon | null;
   screens: PublicScreen[];
   video: (Video & { line: string | null; poster: VideoPoster | null }) | null;
   story: string | null;
@@ -133,6 +136,7 @@ export function toPublicEvent(
     dateLabel: row.dateLabel,
     place: row.place,
     role: row.role,
+    ribbon: ribbonOf(row, lang),
     screens: localizeSiblings(row.screens, lang, [
       "alt",
       "tag",

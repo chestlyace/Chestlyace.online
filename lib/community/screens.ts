@@ -3,6 +3,7 @@ import type { Lang } from "@/lib/i18n";
 import { format } from "@/lib/i18n/format";
 import { frameImage } from "./crop";
 import { FRAME_WIDTH } from "./imageWidths";
+import type { Ribbon } from "./badgeLook";
 import { fullDate } from "./dates";
 import type {
   PublicCommunityEvent,
@@ -11,6 +12,7 @@ import type {
   PublicScreen,
 } from "./public";
 import { albumLink } from "./rackBadge";
+import { roleBeside } from "./ribbon";
 import { storyScreens, type StoryPart } from "./story";
 import type { Video } from "./video";
 
@@ -18,7 +20,12 @@ import type { Video } from "./video";
 // first one carries the event: its title, its date and place, its album. Pure.
 
 /** The event's own name and facts, on whichever screen opens it. */
-export type Opening = { title: string; facts: string };
+export type Opening = {
+  title: string;
+  /** How the owner took part, and what they did there when that says more. */
+  took: { ribbon: Ribbon; role: string } | null;
+  facts: string;
+};
 
 type Picture = PublicPicture &
   Pick<PublicScreen, "focusX" | "focusY" | "focusSize" | "viewX" | "viewY">;
@@ -110,7 +117,12 @@ export function eventPage(
   const join = (...facts: (string | null)[]) =>
     facts.filter(Boolean).join(" · ");
   const when = fullDate(event, lang);
-  const opening = { title: event.title, facts: join(when, event.place) };
+  const { ribbon } = event;
+  const opening: Opening = {
+    title: event.title,
+    took: ribbon && { ribbon, role: roleBeside(ribbon, event.role) },
+    facts: join(when, event.place),
+  };
   const screens: EventScreen[] = [];
 
   pictures.forEach((screen, index) => {
@@ -156,7 +168,9 @@ export function eventPage(
     screens.push({
       kind: "title",
       label: event.title,
-      opening: { ...opening, facts: join(when, event.place, event.role) },
+      opening: ribbon
+        ? opening
+        : { ...opening, facts: join(when, event.place, event.role) },
       note: event.badgeNote,
     });
   story.forEach((screen, index) =>

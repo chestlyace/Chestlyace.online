@@ -1,5 +1,5 @@
 import type { BadgeImage } from "@/db/schema";
-import type { Badge } from "./badgeLook";
+import type { Badge, Ribbon } from "./badgeLook";
 import { badgeDate, type EventDates } from "./dates";
 import type { Lang } from "@/lib/i18n";
 
@@ -14,6 +14,7 @@ export type BadgeSource = EventDates & {
   badgeStyle: number;
   badgeImage: BadgeImage | null;
   screens: readonly BadgeImage[];
+  ribbon: Ribbon | null;
 };
 
 export function badgeOf(event: BadgeSource, lang: Lang = "en"): Badge {
@@ -33,5 +34,6 @@ export function badgeOf(event: BadgeSource, lang: Lang = "en"): Badge {
     style: event.badgeStyle,
     picture,
     note: picture ? null : event.badgeNote,
+    ribbon: event.ribbon,
   };
 }

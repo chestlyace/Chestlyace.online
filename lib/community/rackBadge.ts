@@ -7,6 +7,7 @@ import { fullDate } from "./dates";
 import { insideLine, opensOn } from "./inside";
 import { eventPath } from "./paths";
 import type { PublicCommunityEvent } from "./public";
+import { tookPart } from "./ribbon";
 
 // What the home page's browser code gets of an event: its badge and the words on the
 // badge's back (design.md §13.80), in the page's language. Pure.
@@ -14,10 +15,11 @@ import type { PublicCommunityEvent } from "./public";
 export type RackBadge = {
   slug: string;
   href: string;
-  /** "<title>, <role>. Open badge" */
+  /** "<title>, Volunteer, <role>. Open badge" */
   label: string;
   badge: Badge;
   title: string;
+  /** What the owner did there, else how they took part. */
   role: string;
   when: string;
   where: string | null;
@@ -50,14 +52,14 @@ export function rackBadge(
   lang: Lang,
   words: Messages["community"],
 ): RackBadge {
-  const { title, role } = event;
+  const { title } = event;
   return {
     slug: event.slug,
     href: localizedPath(eventPath(event.slug), lang),
-    label: format(words.openBadge, { title, role }),
+    label: format(words.openBadge, { title, did: tookPart(event) }),
     badge: badgeOf(event, lang),
     title,
-    role,
+    role: event.role || (event.ribbon?.text ?? ""),
     when: fullDate(event, lang),
     where: event.place,
     inside: insideLine(event, words.inside),

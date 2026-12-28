@@ -10,6 +10,7 @@ import { timelineDates } from "@/lib/timeline";
 import { SERVICE_ICONS } from "./serviceIcons";
 import { badgeOf, type Badge, type BadgeSource } from "@/lib/community/badge";
 import { fullDate } from "@/lib/community/dates";
+import { ribbonOf, tookPart } from "@/lib/community/ribbon";
 import { holds, type Holding } from "@/lib/community/holds";
 import type { CommunityId, CreativesId, ResourceId } from "./resources";
 import {
@@ -1022,6 +1023,9 @@ const creativesSettings: AdminConfig = {
 // Events have their own editor (components/admin/community); this gives their list its
 // badge and its lines.
 
+const ribbonOfRow = (item: AdminRow) =>
+  ribbonOf(item as unknown as Parameters<typeof ribbonOf>[0], "en");
+
 const communityEvents: AdminConfig = {
   id: "community-events",
   noun: "event",
@@ -1029,10 +1033,18 @@ const communityEvents: AdminConfig = {
   hasPublished: true,
   defaults: {},
   groups: [],
-  badge: (item) => badgeOf(item as unknown as BadgeSource),
+  badge: (item) =>
+    badgeOf({
+      ...(item as unknown as BadgeSource),
+      ribbon: ribbonOfRow(item),
+    }),
   row: (item) => ({
     title: String(item.title),
-    subtitle: [fullDate(item as unknown as BadgeSource), item.role]
+    // The ribbon is too small to read in a list.
+    subtitle: [
+      fullDate(item as unknown as BadgeSource),
+      tookPart({ ribbon: ribbonOfRow(item), role: String(item.role ?? "") }),
+    ]
       .filter(Boolean)
       .join(" · "),
     detail: holds(item as unknown as Holding),

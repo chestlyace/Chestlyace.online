@@ -267,7 +267,7 @@ describe("publishing", () => {
     });
   });
 
-  it("needs a description on every picture, a badge name and a role", async () => {
+  it("needs a description on every picture, a badge name and a role or a part", async () => {
     const { id } = await add({
       ...draft,
       screens: [pic("a"), pic("b", { alt: "" })],
@@ -280,6 +280,71 @@ describe("publishing", () => {
         badgeName: expect.any(String),
         role: expect.any(String),
       },
+    });
+    await change(id, { part: "attendee" });
+    const still = await change(id, { isPublished: true });
+    expect(still).toMatchObject({ fields: { badgeName: expect.any(String) } });
+    expect(still).not.toHaveProperty("fields.role");
+  });
+});
+
+describe("the ribbon", () => {
+  it("is one of five words or nothing, for the server and the database", async () => {
+    const { id, part } = await add(draft);
+    expect(part).toBeNull();
+    for (const wrong of [{ part: "boss" }, { partFr: "x".repeat(17) }])
+      expect(await change(id, wrong)).toMatchObject({ ok: false });
+    expect(await change(id, { part: "" })).toMatchObject({ ok: true });
+    await expect(
+      db.execute(`UPDATE community_events SET part = 'boss' WHERE id = ${id}`),
+    ).rejects.toThrow();
+  });
+
+  it("reaches the site as a word in the page's language", async () => {
+    const { id } = await add({ ...ready, isPublished: true });
+    const shown = async (lang: "en" | "fr") =>
+      (await listPublishedCommunityEvents(db, lang))[0];
+    expect((await shown("en")).ribbon).toBeNull();
+    await change(id, { part: "organiser", partFr: "Organisatrice" });
+    expect((await shown("en")).ribbon).toEqual({
+      kind: "organiser",
+      text: "Organiser",
+    });
+    const french = await shown("fr");
+    expect(french.ribbon?.text).toBe("Organisatrice");
+    expect(french).not.toHaveProperty("part");
+    expect(french).not.toHaveProperty("partFr");
+    await change(id, { partFr: null });
+    expect((await shown("fr")).ribbon?.text).toBe("Organiser");
+  });
+
+  it("is in the badge's label, before what I did there", async () => {
+    const { rackBadge } = await import("./rackBadge");
+    const { getMessages } = await import("@/content/messages");
+    const { id } = await add({
+      ...ready,
+      role: "Tech Photographer",
+      isPublished: true,
+    });
+    const badge = async () =>
+      rackBadge(
+        (await listPublishedCommunityEvents(db))[0],
+        "en",
+        getMessages("en").community,
+      );
+    expect((await badge()).label).toBe(
+      "Example Meetup, Tech Photographer. Open badge",
+    );
+    await change(id, { part: "volunteer" });
+    expect(await badge()).toMatchObject({
+      label: "Example Meetup, Volunteer, Tech Photographer. Open badge",
+      role: "Tech Photographer",
+    });
+    // Nothing else to say: the ribbon's word is the large one on the back.
+    await change(id, { role: "" });
+    expect(await badge()).toMatchObject({
+      label: "Example Meetup, Volunteer. Open badge",
+      role: "Volunteer",
     });
   });
 });

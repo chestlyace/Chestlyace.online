@@ -170,6 +170,11 @@ describe("messages", () => {
     "community.event.back",
     "community.event.frameBare",
     "community.invite.whatsapp",
+    // English until the owner writes an event's own (content-schema.md §5a).
+    "community.parts.attendee",
+    "community.parts.ambassador",
+    "community.parts.speaker",
+    "community.parts.organiser",
     "language.names.en",
     "language.names.fr",
     "chrome.siteNames.main",

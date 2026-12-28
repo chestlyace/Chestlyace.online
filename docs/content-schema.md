@@ -569,7 +569,11 @@ community_events
   end_date          date                      -- needs start_date, not before it
   date_label        text                      -- ≤ 30, '2019 or 2020'; shown instead of the dates
   place             text                      -- ≤ 80
-  role              text not null             -- ≤ 40, free text
+  part              text                      -- volunteer | attendee | ambassador | speaker |
+                                              --   organiser: the ribbon under the badge;
+                                              --   null = no ribbon (migration 0020, D100)
+  part_fr           text                      -- ≤ 16, the ribbon in French
+  role              text not null             -- ≤ 40, free text: what the owner did there
   badge_style       integer not null default 1   -- 1–9 (design.md §13.77)
   badge_image       jsonb                     -- { url, width, height, focusX, focusY }
   photo_event_id    integer references photo_events on delete set null
@@ -623,7 +627,9 @@ community_settings                              -- one row (id = 1); may not exi
 2. **Publishing.** `is_published` can be true only when the event has a screen, a video or
    a story, and every picture has alt text. The check runs on the row **as it will be
    saved**, so emptying a published event is refused too. A draft may lack all of them,
-   and its badge name and role may be blank; publishing asks for those two as well.
+   and its badge name and role may be blank; publishing asks for the badge name, and for
+   a `part` or a `role`. The site gets the ribbon as one field, its word in the page's
+   language, never `part` and `part_fr`.
 3. **A person whose `agreed` is not `true` never leaves the server for the public site.**
    `toPublicEvent()` (`lib/community/public.ts`) is the only way a row reaches the public
    site. It drops those people before anything is cached and removes `agreed` and `id`

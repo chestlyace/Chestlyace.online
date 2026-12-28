@@ -12,7 +12,7 @@ import type { EventScreen, EventPage } from "@/lib/community/screens";
 import { placeholderUrl } from "@/lib/cloudinary";
 import { cn } from "@/lib/cn";
 import { FocusBrackets } from "../marks";
-import { AlbumLink, Heading, Line, OpeningWords, Tag } from "./parts";
+import { AlbumLink, Heading, Line, OpeningWords, Tag, TookPart } from "./parts";
 
 // The photo and quote screens (design.md §13.82).
 
@@ -287,6 +287,7 @@ export function QuoteScreen({
             {opening.title}
           </h1>
         )}
+        {opening && <TookPart took={opening.took} ground="#ffc928" />}
         {tag && (
           <p className="w-fit rounded-[7px] bg-ink px-3 py-2 text-[15px] leading-none font-extrabold text-white">
             {tag}

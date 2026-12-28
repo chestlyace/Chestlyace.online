@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BADGE_SETS, badgeColours, badgeOf } from "./badge";
+import { BADGE_SETS, badgeColours, badgeOf, ribbonColours } from "./badge";
+import { COMMUNITY_PARTS, ribbonOf, roleBeside, tookPart } from "./ribbon";
 import { focusPosition, movedByKey, pointText } from "./focus";
 import { holds } from "./holds";
 
@@ -19,6 +20,7 @@ const event = {
   endDate: null,
   dateLabel: "2019 or 2020",
   screens: [],
+  ribbon: null,
 };
 
 const luminance = (hex: string) => {
@@ -55,6 +57,47 @@ describe("the badge", () => {
       expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
     }
     expect(badgeColours(99)).toEqual(badgeColours(1));
+  });
+});
+
+describe("the ribbon", () => {
+  it("says it in the page's language, the owner's French first", () => {
+    expect(ribbonOf({ part: null, partFr: "Bénévole" }, "fr")).toBeNull();
+    expect(ribbonOf({ part: "volunteer", partFr: "x" }, "en")?.text).toBe(
+      "Volunteer",
+    );
+    const fr = (part: "volunteer" | "speaker", partFr: string | null) =>
+      ribbonOf({ part, partFr }, "fr")?.text;
+    expect(fr("volunteer", null)).toBe("Bénévole");
+    expect(fr("volunteer", "Volontaire")).toBe("Volontaire");
+    expect(fr("speaker", null)).toBe("Speaker");
+    expect(fr("speaker", " ")).toBe("Speaker");
+    expect(fr("speaker", "Intervenant")).toBe("Intervenant");
+  });
+
+  it("is yellow for a volunteer, black on a yellow card, white for the others", () => {
+    BADGE_SETS.forEach(([, , , card], index) => {
+      const yellow = [1, 6].includes(index + 1);
+      expect(ribbonColours("volunteer", card)).toEqual(
+        yellow
+          ? { background: "#141414", color: "#ffc928" }
+          : { background: "#ffc928", color: "#141414" },
+      );
+      for (const kind of COMMUNITY_PARTS.slice(1))
+        expect(ribbonColours(kind, card).background).toBe("#ffffff");
+    });
+  });
+
+  it("leaves out a role that is the ribbon's own word", () => {
+    const volunteer = ribbonOf({ part: "volunteer" }, "fr");
+    expect(tookPart({ ribbon: volunteer, role: "Photographe" })).toBe(
+      "Bénévole, Photographe",
+    );
+    // The role may have no French yet.
+    for (const role of ["bénévole", "Volunteer"])
+      expect(roleBeside(volunteer, role)).toBe("");
+    expect(tookPart({ ribbon: null, role: "Volunteer" })).toBe("Volunteer");
+    expect(tookPart({ ribbon: volunteer, role: "" })).toBe("Bénévole");
   });
 });
 

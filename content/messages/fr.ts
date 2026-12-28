@@ -535,7 +535,15 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
   // Le site Communauté.
   community: {
     dateRange: "{from} au {to}",
-    openBadge: "{title}, {role}. Ouvrir le badge",
+    openBadge: "{title}, {did}. Ouvrir le badge",
+    // Le mot anglais reste quand Chestly n’a pas écrit le sien pour l’événement.
+    parts: {
+      volunteer: "Bénévole",
+      attendee: "Attendee",
+      ambassador: "Ambassador",
+      speaker: "Speaker",
+      organiser: "Organiser",
+    },
     events: "Événements",
     blank: {
       text: "Votre événement ici ?",
@@ -599,7 +607,7 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
   // Le texte de l’accueil Communauté tel qu’écrit au départ (voir `communityDefaults` en anglais).
   communityDefaults: {
     intro:
-      "Chaque badge est un événement où j’étais, le plus souvent avec un appareil photo. Balancez-en un, puis touchez-le.",
+      "Chaque badge est un événement où j’étais, le plus souvent comme bénévole avec un appareil photo. Balancez-en un, puis touchez-le.",
     wallTitle: "Les gens dans la salle",
     wallText: "Touchez un visage pour retrouver l’événement d’où il vient.",
     inviteTitle: "Accrochez le prochain ici",

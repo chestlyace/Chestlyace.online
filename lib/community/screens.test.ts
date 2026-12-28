@@ -39,6 +39,7 @@ const event: PublicCommunityEvent = {
   dateLabel: null,
   place: "Example City",
   role: "Attendee",
+  ribbon: null,
   screens: [],
   video: null,
   story: null,
@@ -55,6 +56,38 @@ const page = (over: Partial<PublicCommunityEvent>, lang: "en" | "fr" = "en") =>
   eventPage({ ...event, ...over }, lang, getMessages(lang).community, null);
 const kinds = (over: Partial<PublicCommunityEvent>) =>
   page(over).screens.map((screen) => screen.kind);
+
+describe("how the owner took part, on the first screen", () => {
+  const ribbon = { kind: "volunteer" as const, text: "Volunteer" };
+  const opening = (over: Partial<PublicCommunityEvent>) =>
+    page(over).screens[0].opening;
+
+  it("is said whichever screen comes first", () => {
+    for (const over of [
+      { screens: [picture()] },
+      { screens: [picture({ quote: "Words" })] },
+      { video },
+      { story: "One." },
+    ])
+      expect(opening({ ...over, ribbon, role: "Photographer" })).toEqual({
+        title: "Example Meetup",
+        took: { ribbon, role: "Photographer" },
+        facts: "7 March 2026 · Example City",
+      });
+    expect(opening({ ribbon, role: "volunteer" })?.took?.role).toBe("");
+  });
+
+  it("is as before without a ribbon", () => {
+    expect(opening({ screens: [picture()] })).toEqual({
+      title: "Example Meetup",
+      took: null,
+      facts: "7 March 2026 · Example City",
+    });
+    expect(opening({ story: "One." })?.facts).toBe(
+      "7 March 2026 · Example City · Attendee",
+    );
+  });
+});
 
 describe("an event's screens (design.md §14.30)", () => {
   it("come in order, and an empty part is not there", () => {
@@ -84,17 +117,17 @@ describe("an event's screens (design.md §14.30)", () => {
     const openings = (over: Partial<PublicCommunityEvent>) =>
       page(over).screens.map((screen) => screen.opening);
     expect(openings({ screens: [picture(), picture()], video })).toEqual([
-      { title, facts },
+      { title, took: null, facts },
       null,
       null,
     ]);
     expect(openings({ video, story: "One." })).toEqual([
-      { title, facts },
+      { title, took: null, facts },
       null,
     ]);
     // With words only, what they did there is said too.
     expect(openings({ story: "One." })).toEqual([
-      { title, facts: `${facts} · Attendee` },
+      { title, took: null, facts: `${facts} · Attendee` },
       null,
     ]);
     expect(

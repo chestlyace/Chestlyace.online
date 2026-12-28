@@ -1,4 +1,4 @@
-import type { BadgeImage } from "@/db/schema";
+import type { BadgeImage, CommunityPart } from "@/db/schema";
 
 // A badge's colours and what is on it (design.md §13.77). Apart from badge.ts, which knows
 // both languages' words, so the home page's browser code stays small. Pure.
@@ -30,6 +30,20 @@ export function badgeColours(style: number): BadgeColours {
   return { strap, diamonds, centres, card, text };
 }
 
+/** How the owner took part, in the page's language. */
+export type Ribbon = { kind: CommunityPart; text: string };
+
+const SUN = "#ffc928";
+const INK = "#141414";
+
+/** On a card that is yellow itself, or on a yellow page, the yellow one is black. */
+export function ribbonColours(kind: Ribbon["kind"], behind: string) {
+  if (kind !== "volunteer") return { background: "#ffffff", color: INK };
+  return behind === SUN
+    ? { background: INK, color: SUN }
+    : { background: SUN, color: INK };
+}
+
 export type Badge = {
   name: string;
   date: string;
@@ -38,4 +52,5 @@ export type Badge = {
   picture: BadgeImage | null;
   /** Handwritten where the picture would be; null when there is one. */
   note: string | null;
+  ribbon: Ribbon | null;
 };

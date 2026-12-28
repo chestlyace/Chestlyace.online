@@ -7,9 +7,10 @@ import {
 import { badgeOf, type Badge } from "@/lib/community/badge";
 import { COMMUNITY_TEXT_FIELDS } from "@/lib/community/copy";
 import type { Point } from "@/lib/community/focus";
+import { ribbonOf } from "@/lib/community/ribbon";
 import { eventProblems, type EventToCheck } from "@/lib/community/rules";
 import type { Lang } from "@/lib/i18n";
-import type { WallFace } from "@/db/schema";
+import type { CommunityPart, WallFace } from "@/db/schema";
 import { slugify } from "./order";
 
 // The Community editors' forms (design.md §14.31–14.32), apart from React: a database row
@@ -86,6 +87,9 @@ export type FrenchText = (typeof FRENCH_TEXTS)[number];
 
 export type CommunityForm = Record<EventText, string> & {
   french: Record<FrenchText, string>;
+  /** How the owner took part; null has no ribbon. */
+  part: CommunityPart | null;
+  partFr: string;
   /** "I don't know the exact day": the date in words is used. */
   undated: boolean;
   /** What the owner has from this event. Off: hidden, and left out when saving. */
@@ -191,6 +195,8 @@ export const newPerson = (from: object = {}): PersonForm => {
 export const emptyCommunityEvent = (): CommunityForm => ({
   ...blankTexts(EVENT_TEXTS),
   french: blankTexts(FRENCH_TEXTS),
+  part: null,
+  partFr: "",
   undated: false,
   have: { photos: false, video: false, story: false, people: false },
   photoEventId: null,
@@ -215,6 +221,8 @@ export function communityFormFromRow(row: AdminRow): CommunityForm {
     french: Object.fromEntries(
       FRENCH_TEXTS.map((name) => [name, text(fr[name])]),
     ) as Record<FrenchText, string>,
+    part: (row.part as CommunityPart | null) ?? null,
+    partFr: text(row.partFr),
     undated: texts.dateLabel !== "",
     have: {
       photos: screens.length > 0,
@@ -308,6 +316,8 @@ export function communityBody(form: CommunityForm): Body {
     badgeName: form.badgeName.trim(),
     badgeNote: orNull(form.badgeNote),
     role: form.role.trim(),
+    part: form.part,
+    partFr: form.part ? orNull(form.partFr) : null,
     startDate: undated ? null : orNull(form.startDate),
     endDate: undated ? null : orNull(form.endDate),
     dateLabel: undated ? orNull(form.dateLabel) : null,
@@ -378,10 +388,17 @@ export function formBadge(form: CommunityForm, lang: Lang): Badge {
       endDate: null,
       dateLabel: form.undated ? own("dateLabel") || null : null,
       screens: form.have.photos ? form.screens : [],
+      ribbon: ribbonOf(form, lang),
     },
     lang,
   );
 }
+
+/** Another way of taking part. The French written for the one before goes with it. */
+export const withPart = (
+  form: CommunityForm,
+  part: CommunityPart | null,
+): CommunityForm => (part === form.part ? form : { ...form, part, partFr: "" });
 
 // ---- the title fills the address and the badge -------------------------------------
 
@@ -576,7 +593,7 @@ export function communityProblems(form: CommunityForm): Record<string, string> {
 
 /** Is the problem in the French half of the form? */
 export const isFrenchPlace = (key: string) =>
-  key.startsWith("fr:") || key.endsWith("Fr");
+  key === "partFr" || key.startsWith("fr:") || key.endsWith("Fr");
 
 // ---- the settings --------------------------------------------------------------------
 

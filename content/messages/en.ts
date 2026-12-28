@@ -568,7 +568,15 @@ Use the [contact form]({contact}) on my main site.
   community: {
     dateRange: "{from} to {to}",
     /** The name of a badge on the rack. */
-    openBadge: "{title}, {role}. Open badge",
+    openBadge: "{title}, {did}. Open badge",
+    /** On the ribbon under a badge (design.md §13.77). */
+    parts: {
+      volunteer: "Volunteer",
+      attendee: "Attendee",
+      ambassador: "Ambassador",
+      speaker: "Speaker",
+      organiser: "Organiser",
+    },
     events: "Events",
     blank: {
       text: "Your event here?",
@@ -636,7 +644,7 @@ Use the [contact form]({contact}) on my main site.
   // (admin → Community → Settings, design.md §14.32).
   communityDefaults: {
     intro:
-      "Every badge is an event I showed up for, most of the time with a camera. Swing one, then tap it.",
+      "Every badge is an event I showed up for, most of the time as a volunteer with a camera. Swing one, then tap it.",
     wallTitle: "The people in the room",
     wallText: "Tap a face to go back to the event it comes from.",
     inviteTitle: "Hang the next one here",

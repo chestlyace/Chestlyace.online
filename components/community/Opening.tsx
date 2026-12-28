@@ -126,9 +126,10 @@ export function Opening({
     return () => observer.disconnect();
   }, []);
 
+  const ribbons = badges.some(({ badge }) => badge.ribbon);
   const layout = useMemo(
-    () => size && rackLayout({ ...size, events: badges.length }),
-    [size, badges.length],
+    () => size && rackLayout({ ...size, events: badges.length, ribbons }),
+    [size, badges.length, ribbons],
   );
 
   // The physics, over the elements React has placed.
@@ -276,7 +277,7 @@ export function Opening({
                 width: size.width * (1 + 2 * SPARE),
                 height: layout.height,
               }}
-              behind={obstacles(layout, size)}
+              behind={obstacles(layout, size, badges)}
               running={onScreen && held === null}
               still={still}
             />
@@ -430,16 +431,17 @@ const cardOf = (rack: HTMLElement | null, slug: string) =>
 
 /** What hides a point of the photo, from the photo's own left edge. */
 function obstacles(
-  { card, spots, height }: RackLayout,
+  { card, ribbon, spots, height }: RackLayout,
   size: { width: number; title: number },
+  badges: readonly RackBadge[],
 ) {
   const spare = size.width * SPARE;
   return {
-    cards: spots.map(({ x, top }) => ({
+    cards: spots.map(({ x, top }, index) => ({
       left: spare + x - card.width / 2,
       right: spare + x + card.width / 2,
       top,
-      bottom: top + card.height,
+      bottom: top + card.height + (badges[index]?.badge.ribbon ? ribbon : 0),
     })),
     title: height - size.title,
     left: spare,

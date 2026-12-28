@@ -6,7 +6,8 @@ import type {
   PersonForm,
   ScreenForm,
 } from "@/lib/admin/communityForm";
-import { isUsed, rowKey } from "@/lib/admin/communityDraft";
+import { RIBBON_KEY, isUsed, rowKey } from "@/lib/admin/communityDraft";
+import { ribbonOf } from "@/lib/community/ribbon";
 import { thumbnailUrl } from "@/lib/cloudinary";
 import { replaced } from "../blog/formParts";
 import type { FrenchDraft } from "../useFrenchDraft";
@@ -19,7 +20,7 @@ const EVENT: [name: FrenchText, label: string, max: number][] = [
   ["title", "Event name", 300],
   ["badgeName", "Name on the badge", 28],
   ["badgeNote", "Note on the badge", 30],
-  ["role", "Your role", 300],
+  ["role", "What I did there", 300],
   ["dateLabel", "Date to show", 30],
   ["place", "Place", 300],
   ["videoLine", "Line under the video", 300],
@@ -57,6 +58,7 @@ export function EventFrench({
     english: string,
     value: string,
     set: (value: string) => void,
+    helper = EMPTY_FRENCH,
   ) =>
     // Nothing to translate, nothing to fill in.
     english.trim() || value.trim() ? (
@@ -67,7 +69,7 @@ export function EventFrench({
         label={label}
         max={max}
         optional
-        helper={EMPTY_FRENCH}
+        helper={helper}
         placeholder={hint(english)}
         value={value}
         errors={errors}
@@ -103,6 +105,23 @@ export function EventFrench({
           onForm((f) => ({ ...f, french: { ...f.french, [name]: value } })),
       ),
   );
+
+  // Beside the role, as in English. The hint is the word the French site shows without it.
+  if (form.part)
+    texts.splice(
+      EVENT.findIndex(([name]) => name === "role"),
+      0,
+      field(
+        RIBBON_KEY,
+        "partFr",
+        "The ribbon in French",
+        16,
+        ribbonOf({ part: form.part }, "fr")!.text,
+        form.partFr,
+        (partFr) => onForm((f) => ({ ...f, partFr })),
+        form.part === "volunteer" ? "Empty: “Bénévole” is shown." : undefined,
+      ),
+    );
 
   return (
     <div lang="fr" className="flex flex-col gap-6">

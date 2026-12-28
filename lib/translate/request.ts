@@ -55,6 +55,17 @@ export const LISTS = {
       quoteSource: short("who said the quote (at most 80 characters)"),
     },
   },
+  // One at most: the word on the event's badge, whose French is a column of its own.
+  ribbon: {
+    item: "badge",
+    most: 1,
+    of: ["community-events"],
+    parts: {
+      part: short(
+        "how Chestly took part in the event, the word on the ribbon under the badge (at most 16 characters). Volunteer is Bénévole",
+      ),
+    },
+  },
   people: {
     item: "person",
     most: 12,

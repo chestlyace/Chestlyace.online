@@ -125,6 +125,9 @@ the agent can act on (field → message, like the admin's 422).
   than the one the brackets frame. `wallFaces`, up to 3 of `{ x, y, size }`, are the faces
   it gives the home page's wall, used instead of `wall`. An update replaces the whole
   `screens` list, so send every screen back.
+- `part` is how the owner took part (`volunteer`, `attendee`, `ambassador`, `speaker`,
+  `organiser` or null), the ribbon under the badge; `partFr` its French, 16 letters at
+  most, which goes with that `part`. `role` is what the owner did there (D100).
 - Pictures: `media_upload_*` with the `community` use, or an address already used by a
   Creatives event.
 

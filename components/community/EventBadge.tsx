@@ -1,7 +1,9 @@
 import {
   badgeColours,
+  ribbonColours,
   type Badge,
   type BadgeColours,
+  type Ribbon as RibbonWord,
 } from "@/lib/community/badgeLook";
 import { focusPosition } from "@/lib/community/focus";
 import { resizedUrl } from "@/lib/cloudinary";
@@ -72,6 +74,60 @@ export function BlankBadge({ text, next }: { text: string; next: string }) {
   );
 }
 
+// The pinked lower edge: twelve and a half teeth.
+const PINKED = `polygon(0 0, 100% 0, ${Array.from(
+  { length: 25 },
+  (_, i) => `${100 - i * 4}% ${i % 2 ? 100 : 86}%`,
+).join(", ")}, 0 100%)`;
+
+/**
+ * How the owner took part (design.md §13.77), hanging from under a card. It goes before
+ * the card in a box with the card's width, `@container`, and leaves the card's bottom.
+ */
+export function Ribbon({
+  ribbon: { kind, text },
+  card,
+  mini = false,
+}: {
+  ribbon: RibbonWord;
+  /** The card's colour. */
+  card: string;
+  mini?: boolean;
+}) {
+  // Bebas is about 0.42em a letter, and 82% of the card is for the word. An accent on a
+  // capital needs some height too, or it goes under the card.
+  const accented = /[À-ÿ]/.test(text);
+  const size =
+    text.length > 9 || accented
+      ? Math.min(16.1, 82 / (text.length * 0.42))
+      : 19;
+  const { background, color } = ribbonColours(kind, card);
+  return (
+    <span
+      aria-hidden="true"
+      data-ribbon=""
+      className="absolute top-[calc(100%-4.2cqw)] left-1/2 grid h-[24.2cqw] w-max min-w-[88cqw] -translate-x-1/2 justify-items-center px-[2cqw] font-display tracking-[0.02em] whitespace-nowrap uppercase"
+      style={{
+        background: `linear-gradient(180deg, rgb(0 0 0 / 0.42), transparent 32%), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 3px), ${background}`,
+        color,
+        clipPath: PINKED,
+      }}
+    >
+      {!mini && (
+        <span
+          className={cn(
+            "grid items-center leading-none",
+            accented ? "h-[30.6cqw]" : "h-[28.6cqw]",
+          )}
+          style={{ fontSize: `max(13px, ${size.toFixed(1)}cqw)` }}
+        >
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** The picture half of a card that is 1 : 1.46. */
 const PICTURE_RATIO = 1 / 0.73;
 
@@ -104,72 +160,78 @@ export function EventBadge({
           <Strap length={strap} colours={colours} />
         </div>
       )}
-      <div
-        className={cn(
-          "@container relative aspect-[1/1.46] w-full overflow-hidden",
-          // The hairline: a white card on a white page.
-          mini
-            ? "rounded-[5px] ring-1 ring-border"
-            : "rounded-[12px] shadow-float-lifted ring-1 ring-black/8",
+      {/* The ribbon hangs out of the card, so the card's own box is one further in. */}
+      <div className="@container relative aspect-[1/1.46] w-full">
+        {badge.ribbon && (
+          <Ribbon ribbon={badge.ribbon} card={colours.card} mini={mini} />
         )}
-        style={{ background: colours.card, color: colours.text }}
-      >
         <div
           className={cn(
-            "absolute inset-x-0 top-0 grid place-items-center overflow-hidden",
-            "bottom-1/2",
+            "absolute inset-0 overflow-hidden",
+            // The hairline: a white card on a white page.
+            mini
+              ? "rounded-[5px] ring-1 ring-border"
+              : "rounded-[12px] shadow-float-lifted ring-1 ring-black/8",
           )}
-          style={pattern(mini ? 14 : 32)}
+          style={{ background: colours.card, color: colours.text }}
         >
-          {picture
-            ? [
-                mini ? 160 : BADGE_WIDTH,
-                ...(width > BADGE_WIDTH ? [width] : []),
-              ]
-                .map((size) => resizedUrl(picture.url, size))
-                .map((src, index) => (
-                  // eslint-disable-next-line @next/next/no-img-element -- Cloudinary, already sized
-                  <img
-                    key={src}
-                    src={src}
-                    alt=""
-                    draggable={false}
-                    loading={index === 0 ? "lazy" : "eager"}
-                    className="absolute inset-0 size-full object-cover"
-                    style={{
-                      objectPosition: focusPosition(picture, PICTURE_RATIO),
-                    }}
-                  />
-                ))
-            : badge.note &&
-              !mini && (
-                <span className="max-w-[86%] -rotate-4 bg-white px-[5cqw] pt-[2cqw] pb-[1cqw] text-center font-(family-name:--font-caveat-brush) text-[max(24px,15cqw)] leading-none break-words text-[#d8412b]">
-                  {badge.note}
-                </span>
-              )}
-        </div>
-        {!mini && (
-          <>
-            <Slot />
-            <div className="absolute inset-x-0 top-1/2 bottom-0 flex flex-col justify-between overflow-hidden px-[8cqw] pt-[8cqw] pb-[7px]">
-              <span
-                className={cn(
-                  "min-h-0 overflow-hidden font-display leading-[0.88] break-words uppercase",
-                  badge.name.length > 22 || longest > 11
-                    ? "text-[15cqw]"
-                    : badge.name.length > 16 || longest > 9
-                      ? "text-[16cqw]"
-                      : "text-[22cqw]",
+          <div
+            className={cn(
+              "absolute inset-x-0 top-0 grid place-items-center overflow-hidden",
+              "bottom-1/2",
+            )}
+            style={pattern(mini ? 14 : 32)}
+          >
+            {picture
+              ? [
+                  mini ? 160 : BADGE_WIDTH,
+                  ...(width > BADGE_WIDTH ? [width] : []),
+                ]
+                  .map((size) => resizedUrl(picture.url, size))
+                  .map((src, index) => (
+                    // eslint-disable-next-line @next/next/no-img-element -- Cloudinary, already sized
+                    <img
+                      key={src}
+                      src={src}
+                      alt=""
+                      draggable={false}
+                      loading={index === 0 ? "lazy" : "eager"}
+                      className="absolute inset-0 size-full object-cover"
+                      style={{
+                        objectPosition: focusPosition(picture, PICTURE_RATIO),
+                      }}
+                    />
+                  ))
+              : badge.note &&
+                !mini && (
+                  <span className="max-w-[86%] -rotate-4 bg-white px-[5cqw] pt-[2cqw] pb-[1cqw] text-center font-(family-name:--font-caveat-brush) text-[max(24px,15cqw)] leading-none break-words text-[#d8412b]">
+                    {badge.note}
+                  </span>
                 )}
-              >
-                {badge.name}
-              </span>
-              <span className="line-clamp-2 shrink-0 font-(family-name:--font-figtree) text-[max(13px,8cqw)] leading-[1.15] font-bold">
-                {badge.date}
-              </span>
-            </div>
-          </>
-        )}
+          </div>
+          {!mini && (
+            <>
+              <Slot />
+              <div className="absolute inset-x-0 top-1/2 bottom-0 flex flex-col justify-between overflow-hidden px-[8cqw] pt-[8cqw] pb-[7px]">
+                <span
+                  className={cn(
+                    "min-h-0 overflow-hidden font-display leading-[0.88] break-words uppercase",
+                    badge.name.length > 22 || longest > 11
+                      ? "text-[15cqw]"
+                      : badge.name.length > 16 || longest > 9
+                        ? "text-[16cqw]"
+                        : "text-[22cqw]",
+                  )}
+                >
+                  {badge.name}
+                </span>
+                <span className="line-clamp-2 shrink-0 font-(family-name:--font-figtree) text-[max(13px,8cqw)] leading-[1.15] font-bold">
+                  {badge.date}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

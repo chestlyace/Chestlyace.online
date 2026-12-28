@@ -13,6 +13,7 @@ import { Wall } from "./Wall";
 // Without JavaScript the badges are a plain list of links over the photo.
 const NO_SCRIPT = `
 .rack[data-waiting] { visibility: visible; position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 96px 18px 24px; }
+.rack[data-waiting]:has([data-ribbon]) { row-gap: 44px; padding-bottom: 52px; }
 .rack[data-waiting] > li { position: static; width: 132px; }
 .rack[data-waiting] a { position: relative; }
 .rack-title { position: relative; }

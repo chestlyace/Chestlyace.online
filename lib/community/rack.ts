@@ -9,6 +9,9 @@ export const MIN_CARD = 96;
 /** The strap ends this far above the screen, so a swing never shows its end. */
 export const ABOVE = 12;
 
+/** How far a ribbon hangs under its card, in widths of the card. */
+export const RIBBON = 0.2;
+
 const LARGEST = { wide: 176, phone: 132 };
 const PHONE_TOP = 84;
 const EDGE = 12;
@@ -27,6 +30,8 @@ export type Spot = {
 };
 export type RackLayout = {
   card: { width: number; height: number };
+  /** How far a ribbon hangs under a card; 0 when no event has one. */
+  ribbon: number;
   /** Of the whole opening: the screen's, or more when the badges need it. */
   height: number;
   /** One for each event, then the blank badge's when it is shown. */
@@ -40,6 +45,7 @@ export function rackLayout({
   height,
   title,
   events,
+  ribbons = false,
 }: {
   /** From 760px, as the page's styles measure it: with the scrollbar. */
   wide: boolean;
@@ -49,10 +55,12 @@ export function rackLayout({
   /** How much the title and intro take at the bottom. */
   title: number;
   events: number;
+  /** Any event has a ribbon: every card gets the room for one. */
+  ribbons?: boolean;
 }): RackLayout {
   return laptop
-    ? wide(width, height, title, events + 1)
-    : phone(width, height, title, events);
+    ? wide(width, height, title, events + 1, ribbons)
+    : phone(width, height, title, events, ribbons);
 }
 
 function wide(
@@ -60,6 +68,7 @@ function wide(
   height: number,
   title: number,
   count: number,
+  ribbons: boolean,
 ): RackLayout {
   const top = Math.max(PHONE_TOP - 6, height * 0.13);
   const largest = Math.min(LARGEST.wide, height * 0.24);
@@ -78,12 +87,13 @@ function wide(
     rows += 1;
   }
   const cardHeight = card * CARD_RATIO;
+  const ribbon = ribbons ? card * RIBBON : 0;
   const across = Math.ceil(count / rows);
   // A row needs its badges' height and some drop between them.
-  const rowHeight = cardHeight * 1.3;
+  const rowHeight = cardHeight * 1.3 + ribbon;
   const grown = Math.max(height, top + rows * rowHeight + title);
   const zone = (grown - title - top) / rows;
-  const drop = zone - cardHeight;
+  const drop = zone - cardHeight - ribbon;
   const spots = Array.from({ length: count }, (_, index) => {
     const row = Math.floor(index / across);
     const place = index % across;
@@ -98,6 +108,7 @@ function wide(
   });
   return {
     card: { width: card, height: cardHeight },
+    ribbon,
     height: grown,
     spots,
     blank: true,
@@ -109,26 +120,35 @@ function phone(
   height: number,
   title: number,
   events: number,
+  ribbons: boolean,
 ): RackLayout {
   // The blank badge only fills a gap, or an empty rack.
   const blank = events % 3 !== 0 || events === 0;
   const count = events + (blank ? 1 : 0);
   const rows = Math.ceil(count / 3);
-  const step = 0.96;
+  const step = ribbons ? 0.99 : 0.96;
   const tall = 1 + step * (rows - 1) + 0.08;
-  const fits = (height - title - PHONE_TOP) / tall / CARD_RATIO;
+  const ratio = CARD_RATIO + (ribbons ? RIBBON : 0);
+  // Ribbons take the room the faces above the title had, so they get their own.
+  const kept = (opening: number) => (ribbons ? bracketSize(opening) + 20 : 0);
+  const fits = (height - title - PHONE_TOP - kept(height)) / tall / ratio;
   const card = Math.max(MIN_CARD, Math.min(LARGEST.phone, width * 0.3, fits));
   const cardHeight = card * CARD_RATIO;
-  const grown = Math.max(height, PHONE_TOP + cardHeight * tall + title);
-  const room = grown - title - PHONE_TOP - cardHeight;
+  /** With its ribbon. */
+  const full = card * ratio;
+  const needs = PHONE_TOP + full * tall + title;
+  let grown = Math.max(height, needs + kept(height));
+  // A taller opening has a larger photo, and so larger brackets.
+  if (ribbons) grown = Math.max(height, needs + kept(grown * 1.01));
+  const room = grown - title - PHONE_TOP - full;
   const gaps = Math.max(1, rows - 1);
   // Close enough to read as one rack, and off the title by a row of faces with their
   // brackets, unless that would put the rows on top of each other.
   const faces = bracketSize(grown) + 20 + 0.04 * cardHeight;
   const between = Math.min(
     room / gaps,
-    1.25 * cardHeight,
-    Math.max(1.02 * cardHeight, (room - faces) / gaps),
+    ribbons ? 1.2 * full : 1.25 * cardHeight,
+    Math.max(ribbons ? step * full : 1.02 * cardHeight, (room - faces) / gaps),
   );
   const columns = count === 1 ? [0.5] : count === 2 ? [0.3, 0.7] : PHONE_X;
   const spots = Array.from({ length: count }, (_, index) => {
@@ -141,6 +161,7 @@ function phone(
   });
   return {
     card: { width: card, height: cardHeight },
+    ribbon: full - cardHeight,
     height: grown,
     spots,
     blank,
