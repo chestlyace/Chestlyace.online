@@ -51,7 +51,7 @@ A French version of each under `/fr`. Drafts are previewed on the admin host onl
 | `/tags` | All tags with counts |
 | `/tags/[tag]` | Posts with a tag |
 | `/rss.xml` | RSS feed |
-| `/privacy` | What the blog stores about readers (accounts, comments, likes, newsletter) |
+| `/privacy` | What the blog stores about readers (accounts, comments, likes, newsletter), and how photos from events are handled (D101) |
 | `/newsletter/confirm` | Where the emailed confirmation link lands |
 | `/drafts/[token]` | A shared draft (D93, `design.md` §14.27): private, never indexed or listed; a published post's link answers 307 to the post |
 | `/sitemap.xml`, `/robots.txt` | Generated |
@@ -205,7 +205,8 @@ dropped; the Sites chip replaces it.
 ### Header and footer — Community
 
 Its own (D98, `design.md` §14.29): brand, EN | FR and the Sites button, no key links and no
-theme toggle; a footer without particles. Inside an event the header gives way to "Badges"
+theme toggle; a footer without particles, with a **Privacy** link to the blog's `/privacy`
+in the page's language (D101). Inside an event the header gives way to "Badges"
 and the contact sheet. From step 14b.5 the Sites menu everywhere reads **Dev · Creatives ·
 Community · Blog**.
 

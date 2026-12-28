@@ -333,6 +333,65 @@ On your own machine the role does not exist: translation stays off unless you se
 `BEDROCK_REGION` in `.env.local` and have AWS credentials of your own in the
 environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`).
 
+## 4d. Draft with AI: finding faces (D101)
+
+Only needed for "Draft with AI" and "Centre on faces" (`design.md` §13.89). Without it the
+drafting still works and pictures stay centred on their middle. No key is stored: it uses
+the same role as §4c.
+
+- [ ] **Do §4c first**, unless Translate from English already works on the live admin. The
+      model, the role and `BEDROCK_REGION` are then done.
+- [ ] IAM → **Roles** → `chestlyace-server` → its inline policy → **Edit** (JSON). Add this
+      statement to the `Statement` list, after a comma, and leave the first one as it is:
+
+```json
+{
+  "Sid": "FindFacesInPictures",
+  "Effect": "Allow",
+  "Action": "rekognition:DetectFaces",
+  "Resource": "*"
+}
+```
+
+      AWS does not let this action be narrowed to one resource. It allows finding faces in a
+      picture that is sent to it, and nothing that recognises a person.
+- [ ] Check the region. Rekognition is not in every region: AWS lists them under
+      "Amazon Rekognition endpoints". If `BEDROCK_REGION` is not there, add this to the
+      environment file (`sudoedit /srv/chestlyace/shared/env`):
+
+```
+REKOGNITION_REGION=us-east-1
+# optional:
+# BEDROCK_DRAFT_MODEL=<a Bedrock model id, if not the one translation uses>
+# COMMUNITY_DRAFT_DAILY_LIMIT=20
+```
+
+- [ ] If you changed the environment file, deploy (§6): a restart is not enough. The
+      permission alone needs no deploy.
+- [ ] **Recommended: opt out of AWS using the pictures.** `DetectFaces` itself keeps
+      nothing, but AWS's FAQ for Rekognition says it may store and use pictures to improve
+      the service unless the account opts out. AWS Organizations → **Policies** → **AI
+      services opt-out policies** → "Opt out from all services", from the management
+      account. An account that is not in an organization creates one first (free).
+- [ ] Optional: AWS Budgets → a small monthly budget with an email alert (one from §4c
+      covers this too).
+- [ ] Check it: admin → Community → an event with pictures → **Centre on faces**. If it
+      says it couldn't, the app's log (`sudo journalctl -u chestlyace -n 50`) says why;
+      "AccessDenied" means the statement is missing.
+
+**What it costs**, estimated from prices read on 2026-12-26; the real numbers are in
+`community_draft_runs` after the first drafts, and this table is then corrected. Prices of
+the models on Bedrock are on AWS's own list.
+
+| One event | 40 pictures | 60 pictures |
+|---|---|---|
+| Finding faces, $0.001 a picture | $0.04 | $0.06 |
+| Pictures and text sent, about 35,000 or 50,000 tokens at $4.40 a million | $0.15 | $0.22 |
+| Thinking and writing, about 12,000 tokens at $22 a million | $0.26 | $0.26 |
+| **About** | **$0.45** | **$0.55** |
+
+At the limit of 20 a day that is $11 at most.
+
 ## 5. GitHub: the deploy key and secrets
 
 - [ ] On your machine, make a key only GitHub Actions will use:

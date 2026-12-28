@@ -523,7 +523,8 @@ write is in [`blog-markdown.md`](./blog-markdown.md).
 [Video and person screens](#1385-video-and-person-screens) ·
 [Wall and invitation](#1386-wall-and-invitation) ·
 [Focus-point control](#1387-focus-point-control-admin) ·
-[Certificate](#1388-certificate) (§13.76–13.88).
+[Certificate](#1388-certificate) ·
+[Draft with AI](#1389-draft-with-ai) (admin, D101) (§13.76–13.89).
 
 **Core components (Phase 5a.2):** [Button](#131-button) ·
 [Icon button](#132-icon-button) · [Text link](#133-text-link) ·
@@ -4018,6 +4019,8 @@ returns both the point and the size.
 The opening photo (§14.32) uses the same control with **several points**: tap adds one,
 tapping one selects it, Delete removes it, 40 at most.
 
+**Centre on faces** (§13.89, D101) sets the points for the owner where none was placed.
+
 **Faces for the wall** (owner, 2026-12-27) use it too, three at most, numbered. The chosen
 one has its own "How much to frame" slider, from 10% to 100% of the picture's height (35%
 until it is set). The brackets show the square the wall will cut, and each face has a square
@@ -4069,6 +4072,123 @@ missing. Everything works by keyboard; the zoom has a button.
 
 **Reduced motion.** In colour at once, the line drawn, the brackets still and `sun`, no
 growing. **Without JavaScript** it is in colour with its line, and the links work.
+
+### 13.89 Draft with AI
+
+**Purpose.** Drafts a Community event from its pictures and a few sentences, so the owner
+corrects a first version instead of starting from nothing (D101). It chooses the pictures,
+centres each on its faces, writes the words and marks the story. **It drafts, the owner
+decides: nothing is saved or published by it.** English only; the French comes from
+Translate from English (§13.75) afterwards.
+
+**References.** The owner's request (2026-12-28). A sibling of the Translate button: its
+button, busy state, "AI draft" mark, result line and Undo are §13.75's, and the panel is
+built from the admin's existing parts (D72). No new reference images.
+
+**Where.** A panel in the event editor (§14.31), above Photos and Story, on the English
+side only. It shows whichever sections are open; a draft opens Photos, and Story when it
+fills one.
+
+**Anatomy.**
+
+1. **Pictures to choose from**: a grid of small tiles, all ticked at first. All the
+   pictures of the chosen Creatives event (its cover included), those already in this
+   event, and new uploads through the uploader of §13.22. **60 at most.** With more, the
+   button is disabled and says "Untick 7 pictures. 60 is the most it can read." None is
+   dropped silently. A picture already in the event is marked "In this event" and stays in
+   it whether ticked or not. The certificate and the pictures of people met are never in
+   the grid and never sent.
+2. **Tell me about the day**: a text box of 1,500 characters with its count. Above it, one
+   `sm` `muted` line with what the AI is also given: the event's name, dates, place, ribbon
+   and what the owner did there. The phone keyboard's own dictation works in it.
+3. **Use my words as the story**: a tick box under it, on by default, with "Off: the AI
+   reads them, but they stay out of the story." Shown disabled, with "The story already has
+   text.", when the Story field is not empty.
+4. **How many pictures to keep**: a number from 3 to 30, 15 by default, never more than the
+   room left in the event (30 less those already there). With no room left, the draft only
+   fills the empty words and focus points of the pictures already there, and says so.
+5. **Draft with AI**: a primary Button (§13.1), Lucide `sparkles`, with "18 drafts left
+   today" beside it in `sm` `muted`.
+
+**What it fills: empty fields only.**
+
+| It fills | When |
+|---|---|
+| New pictures, in order, after those already there | Up to the number to keep and the event's 30 |
+| Each picture's description, heading, line and tag | Each on its own, when it is empty. A picture from Creatives keeps the description and caption that came with it |
+| Each picture's focus point | When it is still at the default centre |
+| How much to frame | When it was never set |
+| The badge picture | When there is none |
+| The story | When "Use my words as the story" is on, something was typed and the field is empty |
+
+It never fills or changes: people met, "They said yes to being shown", the name, the dates,
+the place, the ribbon, what the owner did there, the address, the video, the certificate,
+the wall choice and its faces, a quote, anything in French, or Published.
+
+**When it finishes.** The form is filled and unsaved (§13.25):
+
+- every filled field has the "AI draft" mark (§13.75), a focus point beside its control.
+  It goes when the field is edited or the event is saved;
+- **the result line**: "15 pictures chosen and written. Read them, then save." with
+  **Undo**, which puts back everything the form held before the press. It stays until the
+  form is saved, discarded or drafted again;
+- **Please check (3)**, open when it has something: one line each, naming the picture as a
+  link that scrolls to it. For example "Picture 7: a child may be in close-up." or
+  "Picture 12: I left the heading empty. It said '…', which is not in what you wrote.";
+- **Not picked (27)**, closed at first: the other ticked pictures as small tiles, each with
+  **Add**, which puts it last with its focus point and no words;
+- "Good for the wall", an outlined chip beside a picture. The wall stays off until the
+  owner turns it on.
+
+Please check and Not picked live in the page and are gone once it is left. An uploaded
+picture that was not picked stays in Cloudinary, but the admin does not list it
+(owner, 2026-12-28).
+
+**Draft again**: a small text button on each picture of the event, beside its heading. It
+rewrites that picture's description, heading, line and tag, also when they have text, with
+its own Undo. It uses one of the day's drafts.
+
+**Centre on faces**: a secondary `sm` Button, Lucide `scan-face`, at the top of the Photos
+section. It sets the focus point, and how much to frame, of every picture still at the
+default centre, and nothing else. The result line reads "8 pictures centred, no face found in 2." with
+Undo. It writes nothing and uses no draft. The same button is in Settings for the opening
+photo's points (§14.32).
+
+**States.**
+
+| State | Treatment |
+|---|---|
+| Ready | As above |
+| Nothing to work with | Disabled: "Choose at least 3 pictures." or, for Centre on faces, "Every picture already has its focus point." |
+| Working | The button is busy (§13.66) with a **Cancel** text button beside it, and says what it does: "Finding faces in 42 pictures", then "Choosing and writing". Usually one to two minutes. The rest of the form stays usable; a field the owner fills meanwhile is no longer empty and is left alone |
+| Done | As above |
+| Cancelled | Nothing is filled; back to Ready |
+| Failed | `danger` text: "Couldn't draft. Try again." with a "Try again" text button. Nothing is filled |
+| Some pictures couldn't be read | The draft goes on without them, and Please check names them |
+| Faces couldn't be found | The draft goes on; focus points stay at the centre, and Please check says so |
+| Declined by the model | `danger` text: "The model declined to write about these pictures." |
+| Daily limit reached | Disabled: "The limit of 20 drafts a day is used up. Try again later." Centre on faces still works |
+| No Bedrock | Disabled: "Drafting isn't set up (no Bedrock access)." Centre on faces still works |
+| No Rekognition | Drafting works; Centre on faces is disabled: "Finding faces isn't set up." |
+| Neither | The panel and the buttons are not shown: the editor is exactly as without this feature |
+
+**Visual values.** The panel is a section of the editor's form like the others. Tiles are
+96px squares, radius `sm`, three or more to a row, with a 44px tap area for the tick.
+Helper, result and error lines, marks and chips as §13.75. No new token.
+
+**Motion.** Filled text and marks fade in (200ms). Reduced motion: no fade.
+
+**Responsive behaviour.** From 360px, one column: the buttons are full width, the number
+field and the tick box are 48px high, text is 16px so nothing zooms, and nothing scrolls
+sideways. Cancel stays in view while it works.
+
+**Accessibility.** Everything works by keyboard. The grid is a group of labelled tick
+boxes ("Picture 7, <its description or file number>"). The busy button has
+`aria-busy="true"`, and each step, the result and any error are announced politely. Focus
+stays on the button; the links of Please check move it to the picture. Marks are text, not
+colour alone.
+
+**Approved in:** the Phase 15a PR (issue #234).
 
 ## 14. Page and section specs
 
@@ -5143,6 +5263,20 @@ newsletter addresses), why, who sees it (the name, picture and comments are
 public; the email never is), how long, how to delete the account and its data, and
 how to ask a question.
 
+**Photos from events** (owner, 2026-12-28, D101): a section after "Who sees it", for the
+people in the Community site's pictures. It is on the site before any picture is sent.
+
+| English | French |
+|---|---|
+| Before I publish photos from an event, I may send small copies to Amazon's AI services, to find where the faces are and to help me write the descriptions. They are never used to work out who someone is. If you are in a photo and want it removed, ask me. | Avant de publier les photos d’un événement, il m’arrive d’en envoyer de petites copies aux services d’IA d’Amazon, pour trouver où sont les visages et m’aider à écrire les descriptions. Elles ne servent jamais à savoir qui est quelqu’un. Si vous êtes sur une photo et souhaitez qu’elle soit retirée, écrivez-moi. |
+
+With it, the sentence that says the site runs on Vercel is corrected (D94): "The site and
+its database run on a server I rent from Amazon Web Services, and the email service Resend
+sends the emails; they handle this data for me." / « Le site et sa base de données
+fonctionnent sur un serveur que je loue à Amazon Web Services, et le service d’e-mail Resend
+envoie les e-mails ; ils traitent ces données pour moi. » "Last updated" changes with it.
+Community's footer links here (§14.29).
+
 **Accessibility.** One `<h1>`; headings in order.
 
 **Approved in:** the Phase 9a PR (issue #61).
@@ -5531,7 +5665,8 @@ and a `sun` **Sites** button opening the list Dev · Creatives · Community · B
 language suggestion (§13.62) stays.
 
 **Footer.** The mockup's: on `night`, the sites, the socials whose "Show on" includes
-Community, EN | FR and the © line, under a still, giant "CHESTLY ACE" in `sun`. No
+Community, a **Privacy** link to the blog's `/privacy` in the page's language (§14.18, D101),
+EN | FR and the © line, under a still, giant "CHESTLY ACE" in `sun`. No
 particles (§13.61) here.
 
 **The other sites' menus.** Community joins the Sites menu (§13.7) and the footer's Sites
@@ -5606,6 +5741,7 @@ beside it from `lg`, above it on a phone:
 | Part | Content |
 |---|---|
 | Language | English \| Français (§13.63); from 14b.5 also Translate from English (§13.75) |
+| **Draft with AI** | Above Photos and Story: chooses pictures, centres them and writes a first version from what the owner tells it (§13.89, D101) |
 | **Start from a Creatives event** | A select of the photography events, drafts included. Choosing one opens a grid of its pictures (cover included): tick the ones to bring, 30 at most, with "Select the first 30" and a count. It fills only empty fields (title, first day, place, role, and their French) and adds the ticked pictures with their descriptions and captions. Pictures already here are skipped. **Nothing is uploaded again.** It is a copy: later changes there do not follow. "None" removes the link and keeps the pictures |
 | Name | Event name (120), address (from the name), name on the badge (28), note where a picture would go (30, optional) |
 | **How I took part** | Six buttons: Volunteer, Attendee, Ambassador, Speaker, Organiser, No ribbon (a new event's). It is the badge's ribbon (§13.77) and shows on the live badge at once. In French: **The ribbon in French**, 16 letters, with "Bénévole" or the English word as the hint; changing the button clears it |
@@ -5653,6 +5789,12 @@ form, `/community/settings`, English and French:
 
 An empty text shows the built-in wording below; an empty photo shows the pattern; no city
 names, no marquee.
+
+**Centre on faces** (§13.89, D101) sits under the opening photo's points. With no point
+placed, it puts one on each face it finds, the largest 40. With points already there it is
+replaced by **Replace my points**, which does the same after asking once ("Replace your 12
+points with the faces found?"). Both leave the form unsaved, with "31 faces found. Look at
+them, then save." and Undo. With no face found, nothing changes and it says so.
 
 **Built-in wording** (the mockup's, for the owner to change here):
 

@@ -44,6 +44,7 @@ sites from leaking into each other (see §3).
 | Creatives content | Headless CMS | CMS choice open — Q1 |
 | Cover art and share cards | Stable Image Ultra on Stability AI's own API, called with `fetch` and a multipart form, the key as a bearer token (no SDK); share cards drawn with `next/og` (part of Next, no new dependency) | Decided (D95; provider D96) |
 | AI translation | Claude on Amazon Bedrock (the `bedrock-mantle` Messages API) through `@anthropic-ai/bedrock-sdk`, the Bedrock package of Anthropic's official SDK; drafts the French in the admin, the owner reviews (`i18n.md` §14) | Decided (D97); the model and the sign-in are proposals of `i18n.md` §14.10 |
+| Draft with AI (Community) | Faces: Amazon Rekognition `DetectFaces` through `@aws-sdk/client-rekognition`, on the server only. Words and choices: Claude on Bedrock, through `lib/bedrock.ts` as AI translation, which also sends pictures for it. It drafts in the event editor, the owner reviews (`design.md` §13.89, `content-schema.md` §5b) | Decided (D101) |
 | PDFs in the admin | `pdfjs-dist`, **in the admin only**: it draws the first page of a certificate on a canvas in the owner's browser (`design.md` §14.31). It is loaded when a PDF is chosen, and its worker is served from this site. It has no code that evaluates what a PDF holds (from version 6 its `isEvalSupported` switch is gone; a test checks) | Decided (D100) |
 | Hosting | AWS EC2 `t3.small` running Ubuntu 24.04: Node 24 under systemd, Caddy for HTTPS, deploys from GitHub Actions (`hosting.md`) | Decided (D94, replaces D2's Vercel) |
 | Package manager | pnpm 10 (pinned in `packageManager`; newest major Vercel supports) | Decided (D16) |
@@ -189,6 +190,8 @@ chestlyace.me/
 │  ├─ translate/                   # the instruction, request builder, structure check, limit and log (D97)
 │  ├─ cms.ts                       # creatives CMS client
 │  ├─ community/                   # cached reads, toPublicEvent, dates, story screens, video links (D98)
+│  ├─ rekognition.ts               # finds faces in a picture, recognises nobody (D101)
+│  ├─ draft/                       # Draft with AI: focus from faces, the instruction, the checks, limit and log (D101)
 │  └─ blog/                        # markdown parsing/rendering, DEV client, session parser
 ├─ public/                         # brand/logo.png, favicons, resume, OG images
 ├─ deploy/                         # the server's files (hosting.md, D94): deploy.sh,
@@ -274,7 +277,8 @@ Full schema and endpoints: `content-schema.md`.
 - Lives at `admin.chestlyace.me` (Q21, D71): its own site key, root layout and
   host; `noindex` (meta and `X-Robots-Tag`) and `robots.txt` disallows everything.
   Screens: `design.md` §13.18–13.26 and §14.11.
-- Manages the Community events and settings (D98, `design.md` §14.31–14.32).
+- Manages the Community events and settings (D98, `design.md` §14.31–14.32), with a first
+  draft by AI on request (D101, `design.md` §13.89). It saves and publishes nothing itself.
 - Manages the **main site's data and the blog** (posts, comments, imports);
   creatives content is edited in the CMS's own studio.
 - **Auth** (replaces the old shared password compared with `===` and a JWT in
@@ -311,6 +315,9 @@ Full schema and endpoints: `content-schema.md`.
 | `BEDROCK_REGION` | AI translation (D97) | The AWS region to call Bedrock in, e.g. `us-east-1` (`hosting.md` §4c). Unset: translation is off and the button says so. The AWS credentials are not a variable on the server: they come from the instance's IAM role |
 | `BEDROCK_TRANSLATION_MODEL` | AI translation | Optional. The Bedrock model id; default `anthropic.claude-opus-5-5` (`i18n.md` §14.3) |
 | `TRANSLATION_DAILY_LIMIT` | AI translation | Presses per 24 hours; default 50 (`content-schema.md` §3b) |
+| `BEDROCK_DRAFT_MODEL` | Draft with AI (D101) | Optional. The Bedrock model id; by default the one translation uses. With no `BEDROCK_REGION`, drafting is off |
+| `REKOGNITION_REGION` | finding faces (D101) | Optional. By default `BEDROCK_REGION`; set it when that region has no Rekognition (`hosting.md` §4d). With neither, finding faces is off |
+| `COMMUNITY_DRAFT_DAILY_LIMIT` | Draft with AI | Drafts per 24 hours; default 20 (`content-schema.md` §5b) |
 | `CMS_*` | creatives | Depends on the CMS chosen |
 | `REVALIDATE_SECRET` | `/api/revalidate` | Shared with the CMS webhook |
 | `NEXT_PUBLIC_MAIN_URL`, `NEXT_PUBLIC_CREATIVES_URL`, `NEXT_PUBLIC_BLOG_URL`, `NEXT_PUBLIC_COMMUNITY_URL` | cross-site links | Override `lib/sites.ts` per environment |

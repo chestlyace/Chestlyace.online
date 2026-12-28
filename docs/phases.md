@@ -25,7 +25,8 @@ before the phase starts.
 | 11 | Languages (English and French) | 11a design done (PR #110); 11b.1 done (PR #112); 11b.2 done (PR #114); 11b.3 done (PR #116); 11b.4 done (PR #118); 11b.5 done (PR #120); 11b.6 done (PR #124) | Decided 2026-10-10 (D89) |
 | 12 | Loading states and not-found pages | 12a design done (PR #122); 12b.1 done (PR #126); 12b.2 done (PR #128); 12b.3 done (PR #130); 12b.4 done (PR #132) | Decided 2026-10-11 (D91) |
 | 13 | MCP server | 13a design done (PR #122); 13b.1 done (PR #134); 13b.2 done (PR #136); 13b.3 done (PR #138); 13b.4 done (PR #140); 13b.5 done (PR #166); 13b.6 done (PR #167); the draft-sharing tools followed as S.4 (D93, PR #169) | Decided 2026-10-11 (D92) |
-| 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 done (PR #216); 14c.1 done (PR #221); 14c.2 done (PR #223); 14c.3 done (PR #227); 14c.4 done (PR #229); 14c.5 done (PR #231); 14c.6 in review | Decided 2026-12-26 (D98) |
+| 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 done (PR #216); 14c.1 done (PR #221); 14c.2 done (PR #223); 14c.3 done (PR #227); 14c.4 done (PR #229); 14c.5 done (PR #231); 14c.6 done (PR #233) | Decided 2026-12-26 (D98) |
+| 15 | Draft with AI | 15a design in review (issue #234) | Decided 2026-12-28 (D101) |
 
 The main site ships first (Phases 1–8). The blog and creatives site follow on
 the same foundation.
@@ -432,8 +433,8 @@ owner has merged the one before** (`instructions.md` §1, §5):
 | 14b.5 The rest | Translate from English in the Community editors, the French read through, titles, share pictures, structured data, sitemap and hreflang, loading, not-found and error pages, the agent tools, the link from Volunteering, `COMMUNITY_PUBLIC` on (menus and search engines), `launch.md` §8c checked | Done (PR #216) |
 
 After it: issue #176 (event images ready in every size), whose code never reached `main`,
-as a small pull request that covers Community's pictures too (owner, 2026-12-26). In
-review.
+as a small pull request that covers Community's pictures too (owner, 2026-12-26). Done
+(PR #217).
 
 **14c — Closer to the mockup** (owner, 2026-12-27, after comparing the live site with it),
 one issue and one pull request per step, each started after the one before it is merged:
@@ -445,7 +446,7 @@ one issue and one pull request per step, each started after the one before it is
 | 14c.3 Black and yellow, photos in grey until in focus | Greens become black and yellows stay; photos in grey that turn to colour in the brackets, on an event's screens, on the wall and on the contact sheet; new share pictures (D99) | Done (PR #227) |
 | 14c.4 Framing the faces | Up to three chosen faces of a picture on the wall, brackets no badge hides, a row of faces above the title on a phone, larger brackets, a view apart from the focus point, still brackets with reduced motion | Done (PR #229) |
 | 14c.5 How I took part | A ribbon under the badge (Volunteer, Attendee, Ambassador, Speaker, Organiser) with its own French, on the rack, in the hand, on an event's first screen, in the admin and in the agent tools (D100) | Done (PR #231) |
-| 14c.6 The certificates | One certificate per event, covered in the browser before it is uploaded: a seal on the badge, a tab in the hand, its own screen, a line on the home page and a large view to read it (D100) | In review (issue #232) |
+| 14c.6 The certificates | One certificate per event, covered in the browser before it is uploaded: a seal on the badge, a tab in the hand, its own screen, a line on the home page and a large view to read it (D100) | Done (PR #233) |
 
 **Every step:** no real event, name or photo in the code, seeds, tests or docs. The owner
 adds them in the admin.
@@ -455,6 +456,33 @@ with an uncertain date; a person who has not agreed is nowhere on the public sit
 by tests on the server's output; the home is under 600 KB on a phone; everything works by
 keyboard and with reduced motion, at 360px and on a short landscape phone; and the site is
 in the Sites menu in English and French.
+
+---
+
+## Phase 15 — Draft with AI (owner request, 2026-12-28; D101)
+
+**Goal:** the owner gives a Community event an album and a few sentences, and gets a first
+version to correct: pictures chosen and centred on the faces, words written, the story
+marked. Specs: `design.md` §13.89, §14.18, §14.31, §14.32; `content-schema.md` §5b;
+`architecture.md` §2, §4, §8; `hosting.md` §4d; `launch.md` §8d.
+
+One issue and one pull request per step, **each started only after the owner has merged the
+one before**:
+
+| Step | Content | Status |
+|---|---|---|
+| 15a Design | The specs, the rules, the AWS checklist, D101, this plan; Phase 14 closed. Docs only | In review (issue #234) |
+| 15b.1 Faces | `@aws-sdk/client-rekognition`, `lib/rekognition.ts`, the focus function, the `faces` route, "Centre on faces" in the event editor and for the opening photo, the privacy page's section and its corrected line in both languages, Community's footer link, `.env.example`, tests | Not started |
+| 15b.2 The drafting on the server | `lib/bedrock.ts` sends pictures (Translate unchanged), the instruction, the `draft` route, every check of §5b, the migration (`community_draft_runs`), the daily limit, the log, tests | Not started |
+| 15b.3 The button | The panel with every state of §13.89, Undo, Draft again, Not picked, Please check; checked at 360px and on a laptop, light and dark, by keyboard; tests | Not started |
+
+**Every step:** no real event, name or photo in the code, seeds, tests or docs, and no call
+to AWS in the tests. The owner's first press on the server is the test of the permissions.
+
+**Done when:** on an event with an album and a few sentences, one press fills the pictures,
+their focus points and words, and the story, all marked and unsaved; Undo puts back what was
+there; each rule of §5b holds against an answer that tries to break it; and with no AWS
+set-up, or when AWS fails, the editor works exactly as before.
 
 ---
 

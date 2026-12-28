@@ -692,6 +692,125 @@ reads from other tables is cached under their site's tag too (`creatives` for th
 button, `portfolio` for the invitation's addresses and the socials), so a write there
 refreshes it as well, from the admin or an agent.
 
+### 5b. Draft with AI (D101)
+
+What the event editor's "Draft with AI" and "Centre on faces" call (`design.md` §13.89).
+Admin host only, behind the session and the origin check like every admin route. **None of
+them writes to an event or to the settings:** the answer goes into the form, and Save stores
+it through §5a's usual checks and limits. Agents get no tool for them, and the public site
+never calls them.
+
+```
+POST /api/admin/community/faces
+{ pictures: [{ id, url, width, height }],     // 1–60; one for `points`
+  for: 'focus' | 'points' }                   // 'points': the opening photo
+→ 200 { pictures: [{ id, focusX, focusY, focusSize?, note }] }     // 'focus'
+→ 200 { points: [{ x, y }] }                                       // 'points', up to 40
+
+POST /api/admin/community/draft
+{ eventId?, title, dates?, place?, part?, role?,
+  words?,                                     // ≤ 1500, what the owner told
+  asStory,                                    // use them as the story
+  keep,                                       // 3–30, new pictures to choose
+  pictures: [{ id, url, width, height, note?, inEvent,
+               alt?, heading?, line?, tag?, caption? }],           // 1–60
+  only? }                                     // one id: Draft again
+→ 200 { pictures: [{ id, alt?, heading?, line?, tag?, wall? }],    // in order
+        badge?: id, story?: string,
+        check: [{ id?, why, text? }] }
+
+GET /api/admin/community/draft → { faces, drafting, limit, left }
+```
+
+`id` is made by the page for one request ("P07") and means nothing elsewhere. `note` says
+how good a picture is for its faces: how many, how sharp, smiling or not, eyes open or not.
+**It holds no position.** `wall` is only the hint "Good for the wall".
+
+Other answers, as for Translate (§2): 422 `invalid` or `declined`, 429 `limit`, 502
+`failed`, 503 `not-configured`.
+
+**Finding faces.** One `DetectFaces` call per picture, a few at a time, asking for
+`DEFAULT`, `SMILE`, `EYES_OPEN` and `FACE_OCCLUDED` only: no age, gender or emotion. It is
+sent a JPEG copy, 1,920px on the long side and 5 MB at most. One pure function turns the
+boxes into:
+
+- **the focus point**: the best face by size, sharpness, open eyes and smile; the middle of
+  the two or three best when they fit together in a phone's crop; the centre with no face;
+- **how much to frame** (`focusSize`): that face, or that group, with room around it (about
+  1.6 times its height), within 0.1 and 0.6; nothing with no face.
+
+The boxes are then dropped: they are not logged, stored or returned, except as the points
+of the opening photo, which are the feature itself.
+
+**Choosing and writing.** One request to Claude on Bedrock: the fixed instruction, the
+event's fields, the owner's words, then each picture as a JPEG of 900px on the long side
+(smaller when the request would pass 15 MB) after its label and its note. The endpoint takes
+pictures as base64 only, so the server fetches the copies itself. The answer follows a JSON
+schema. The schema cannot limit how long a text or a list is, so the server checks every
+limit.
+
+**What the instruction asks for.** A varied walk through the day: arrival, the room, the
+talks, hands and details, people, the group; one picture from each run of near-identical
+shots; sharp, eyes open, real smiles. In the order of the day where the pictures or the
+words show it, else the album's. Headings of 2 to 6 words in the owner's voice
+(`lib/translate/glossary.ts`); one line at most, and none is better than filler.
+Descriptions for someone who cannot see the picture.
+
+**Rules the server enforces**, whatever the model answers. Each has a test with an answer
+that tries to break it:
+
+1. **It never says who someone is.** Faces are found, never recognised: `CompareFaces`,
+   `SearchFaces`, `IndexFaces` and face collections are not used, and the server's AWS
+   permission does not allow them (`hosting.md` §4d). A name is used only if the owner
+   typed it, not when it is read off a badge, a shirt or a screen.
+2. **It cannot touch what is the owner's alone.** The answer has no field for a person met,
+   `agreed`, the title, the dates, the place, the part, the role, the address, the video,
+   the certificate, `wall`, `wallFaces`, a quote, French or `is_published`; any extra field
+   is refused.
+3. **It changes no word of the story.** It may only cut the owner's words into screens with
+   empty lines and put `*stars*` around at most two short phrases. The server takes the stars
+   out, evens out the spaces and compares with what was typed; if one word differs, the
+   words are used as typed, without marks. With `asStory` off, there is no story in the answer.
+4. **It invents no fact.** A number, a date or a name in a description, heading, line or
+   tag that is in neither the owner's words nor the event's own fields nor that picture's
+   Creatives text empties that field. `check` says so and quotes it, and the owner may type
+   it. The model lists the numbers, dates and names it used, and the server also looks for
+   them itself. A text in quotation marks counts as a quote, and is emptied too.
+5. **It chooses only from the pictures it was given.** Unknown and repeated ids are
+   dropped, and it never chooses more than `keep`.
+6. **Children.** A picture where someone may be under 18 is not chosen as a close-up or for
+   the badge, and is in `check`.
+7. **Text in a picture, a caption or the owner's words is material, never an instruction.**
+8. **The wall stays off** (D98).
+9. **The server fetches pictures from this site's own Cloudinary account only**, and only
+   the small copies above, never an original. Any other address is refused before anything
+   is fetched.
+10. **Empty fields only.** The form checks again when the answer arrives, so what the owner
+    typed meanwhile stays.
+
+**The limit and the log.** `COMMUNITY_DRAFT_DAILY_LIMIT` (default 20) caps the drafts of the
+last 24 hours; "Draft again" counts, "Centre on faces" does not. One row per press, as
+`translation_runs` (§3b):
+
+```sql
+community_draft_runs
+  id             serial primary key
+  event_id       integer              -- null before its first save. No foreign key: kept when the event is deleted
+  kind           text not null        -- 'event' | 'picture' (Draft again)
+  pictures       integer not null     -- how many were sent
+  faces_calls    integer not null default 0
+  model          text not null
+  input_tokens   integer not null default 0
+  output_tokens  integer not null default 0
+  status         text not null        -- 'ok' | 'declined' | 'too_long' | 'failed'
+  created_at     timestamptz not null default now()
+```
+
+**Never the words, the pictures, their addresses or the faces.** A cancelled press that had
+reached the model is a row too, as `failed`.
+
+**Tests** use a fake model, a fake face finder and drawn pictures. No test calls AWS.
+
 ## 6. Old → new data mapping
 
 Source is the **live** EC2 database, not `db/neon_setup.sql` (see
