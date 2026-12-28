@@ -315,7 +315,7 @@
     text-shadow: 0 1px 12px rgb(10 10 10 / 0.9);
   }
 
-  .event-words :is(.pill, .bg-sun) {
+  .event-words :is(.pill, .bg-sun, .event-took) {
     text-shadow: none;
   }
 

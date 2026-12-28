@@ -15,13 +15,13 @@ import type { Messages } from "@/content/messages";
 import { badgeColours } from "@/lib/community/badgeLook";
 import { HELD_BADGE_WIDTH } from "@/lib/community/imageWidths";
 import { atRest } from "@/lib/community/pendulum";
-import { CARD_RATIO } from "@/lib/community/rack";
+import { CARD_RATIO, RIBBON } from "@/lib/community/rack";
 import { eventPath } from "@/lib/community/paths";
 import type { RackBadge } from "@/lib/community/rackBadge";
 import { localizeHref } from "@/lib/i18n";
 import { NEW_TAB } from "@/lib/i18n/ui";
 import { cn } from "@/lib/cn";
-import { EventBadge, Slot, Strap } from "./EventBadge";
+import { EventBadge, Ribbon, Slot, Strap } from "./EventBadge";
 import { weave } from "./marks";
 import { useShutter } from "./Shutter";
 import { startSwinging, type Swinging } from "./swinging";
@@ -44,22 +44,23 @@ type Frame = {
   short: boolean;
 };
 
-/** The largest badge that leaves room for its strap and for the buttons. */
-function frameFor(album: boolean): Frame {
+/** The largest badge that leaves room for its strap, its ribbon and the buttons. */
+function frameFor({ album, badge }: RackBadge): Frame {
   const { innerWidth, innerHeight } = window;
   const short = innerHeight < 480;
+  const ribbon = badge.ribbon ? RIBBON : 0;
   const buttons = short ? 0 : album ? 144 : 86;
   const width = Math.min(
     300,
     innerWidth * 0.76,
-    (innerHeight - buttons - 62) / CARD_RATIO,
+    (innerHeight - buttons - 62) / (CARD_RATIO + ribbon),
   );
   const height = width * CARD_RATIO;
   return {
     width,
     height,
     center: innerWidth * (short ? 0.28 : 0.5),
-    top: Math.max(50, (innerHeight - height - buttons) / 2),
+    top: Math.max(50, (innerHeight - height - width * ribbon - buttons) / 2),
     short,
   };
 }
@@ -86,14 +87,14 @@ export function HeldBadge({
   const flight = useRef<HTMLDivElement>(null);
   const hang = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
-  const [frame, setFrame] = useState(() => frameFor(entry.album !== null));
+  const [frame, setFrame] = useState(() => frameFor(entry));
   const [back, setBack] = useState(still);
 
   useEffect(() => {
     const element = dialog.current!;
     if (!element.open) element.showModal();
     element.focus({ preventScroll: true });
-    const onResize = () => setFrame(frameFor(entry.album !== null));
+    const onResize = () => setFrame(frameFor(entry));
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [entry]);
@@ -101,7 +102,7 @@ export function HeldBadge({
   // From its place on the rack to the middle, then over to its back.
   useEffect(() => {
     if (still || !flight.current) return;
-    const { width, top, center } = frameFor(entry.album !== null);
+    const { width, top, center } = frameFor(entry);
     const scale = from.width / width;
     const x = from.left + from.width / 2 - center;
     const animation = flight.current.animate(
@@ -194,7 +195,10 @@ export function HeldBadge({
               type="button"
               aria-label={words.flip}
               onClick={() => setBack(!back)}
-              className="absolute inset-0 cursor-pointer rounded-[12px]"
+              className="absolute inset-x-0 top-0 cursor-pointer rounded-[12px]"
+              style={{
+                bottom: entry.badge.ribbon ? -RIBBON * frame.width : 0,
+              }}
             />
           </div>
         </div>
@@ -292,60 +296,68 @@ function Back({
   return (
     <div
       inert={!shown}
-      className="absolute inset-0 [transform:rotateY(180deg)] overflow-hidden rounded-[12px] bg-white text-ink shadow-float-lifted [backface-visibility:hidden]"
+      className="@container absolute inset-0 [transform:rotateY(180deg)] text-ink [backface-visibility:hidden]"
     >
-      <Slot />
-      <div
-        ref={box}
-        className={cn(
-          "absolute inset-x-0 top-6 bottom-[22px] flex flex-col overflow-hidden px-5 pt-2.5 pb-3 break-words",
-          frame.short ? "gap-1.5" : "gap-3",
-        )}
-      >
-        <h2
-          className="font-display leading-[0.92] uppercase"
-          style={{
-            fontSize: `max(16px, calc(var(--fit) * ${frame.width * 0.092}px))`,
-          }}
+      {entry.badge.ribbon && (
+        <Ribbon
+          ribbon={entry.badge.ribbon}
+          card={badgeColours(entry.badge.style).card}
+        />
+      )}
+      <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-white shadow-float-lifted">
+        <Slot />
+        <div
+          ref={box}
+          className={cn(
+            "absolute inset-x-0 top-6 bottom-[22px] flex flex-col overflow-hidden px-5 pt-2.5 pb-3 break-words",
+            frame.short ? "gap-1.5" : "gap-3",
+          )}
         >
-          {entry.title}
-        </h2>
-        <p
-          className="origin-left -rotate-3 py-1 font-hand leading-[0.88] text-red"
-          style={{
-            fontSize: `max(24px, calc(var(--fit) * ${frame.width * 0.165}px))`,
-          }}
-        >
-          {entry.role}
-        </p>
-        {!frame.short && (
-          <dl
-            className="grid gap-[0.5em] leading-tight"
-            style={{ fontSize: "max(13px, calc(var(--fit) * 17px))" }}
+          <h2
+            className="font-display leading-[0.92] uppercase"
+            style={{
+              fontSize: `max(16px, calc(var(--fit) * ${frame.width * 0.092}px))`,
+            }}
           >
-            {facts.map(([term, value]) => (
-              <div key={term}>
-                <dt className="font-bold text-ash">{term}</dt>
-                <dd className="font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {entry.inside && (
+            {entry.title}
+          </h2>
           <p
-            className="mt-auto flex items-center gap-2 leading-tight font-bold"
-            style={{ fontSize: "max(13px, calc(var(--fit) * 16px))" }}
+            className="origin-left -rotate-3 py-1 font-hand leading-[0.88] text-red"
+            style={{
+              fontSize: `max(24px, calc(var(--fit) * ${frame.width * 0.165}px))`,
+            }}
           >
-            {children}
-            <span className="min-w-0">{entry.inside}</span>
+            {entry.role}
           </p>
-        )}
+          {!frame.short && (
+            <dl
+              className="grid gap-[0.5em] leading-tight"
+              style={{ fontSize: "max(13px, calc(var(--fit) * 17px))" }}
+            >
+              {facts.map(([term, value]) => (
+                <div key={term}>
+                  <dt className="font-bold text-ash">{term}</dt>
+                  <dd className="font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {entry.inside && (
+            <p
+              className="mt-auto flex items-center gap-2 leading-tight font-bold"
+              style={{ fontSize: "max(13px, calc(var(--fit) * 16px))" }}
+            >
+              {children}
+              <span className="min-w-0">{entry.inside}</span>
+            </p>
+          )}
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-[22px]"
+          style={weave(...PATTERN, 22)}
+        />
       </div>
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-[22px]"
-        style={weave(...PATTERN, 22)}
-      />
     </div>
   );
 }

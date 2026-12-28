@@ -3710,6 +3710,14 @@ word over 11, so 28 fit with a two-line date) and the date (bold, 13px or more).
   is handwritten in `red` on a white slip turned −4°. The note never covers a picture.
 - **Date.** "Sep 2026" from the start date, or the date text as typed, on two lines at
   most.
+- **Ribbon** (D100): how the owner took part, one word: Volunteer, Attendee, Ambassador,
+  Speaker or Organiser. It hangs from under the card and swings with it, on both faces:
+  88% of the card's width, 0.2 of it below the card, with a pinked lower edge and a soft
+  shadow where it leaves the card. Bebas on one line, never under 13px, smaller from 10
+  letters so 16 fit, and on a word with an accent, so the accent stays below the card.
+  Volunteer is `sun` with `ink`, or `ink` with `sun` on a `#FFC928` card (sets 1 and 6);
+  every other word is `#FFFFFF` with `ink`. An event without one has a badge without one,
+  as the blank badge.
 
 **Colour sets.** The owner picks one of nine per event (strap, pattern diamonds, pattern
 centres, card, text):
@@ -3733,7 +3741,8 @@ passes 4.5:1 (4.85 instead of 4.46). *Proposed.*
 invitation (§13.86).
 
 **Accessibility.** A button (on the rack, a link to the event, so it works without
-JavaScript) named "<title>, <role>. Open badge". The picture is decorative here.
+JavaScript) named "<title>, <ribbon>, <role>. Open badge", without the one that is missing. The
+picture and the ribbon are decorative here.
 
 ### 13.78 Badge rack
 
@@ -3751,6 +3760,11 @@ JavaScript) named "<title>, <role>. Open badge". The picture is decorative here.
   enough a second row hangs lower. The opening section grows taller than the screen
   instead of shrinking its badges.
 - With one badge it hangs in the middle; with no event, only the blank one does.
+- **Ribbons** (D100). As soon as one event has a ribbon, every card gets the room for one:
+  1.46 + 0.2 times its width. On phones the rows are then at least 0.99 times that apart,
+  and spread up to 1.2 times when the screen is tall. The 96px minimum stays and the
+  opening grows, the free row of faces above the title is kept, and brackets never land on
+  a ribbon. With no ribbon the rack is exactly as without this rule.
 
 **Physics.** Each badge is a small pendulum with a second, looser swing for the card on
 its clip. One `requestAnimationFrame` loop, `transform` only, which stops when
@@ -3812,7 +3826,9 @@ again; dragging swings it.
 (owner, 2026-12-27).
 
 **The back:** title (Bebas), role (handwritten in `red`, −3°), **When**, **Where**, and a
-last line with what is inside. An empty place shows no "Where".
+last line with what is inside. An empty place shows no "Where". With no role, the
+ribbon's word is the handwritten one. The ribbon hangs from the back too, and the badge is
+sized to leave room for it above the buttons (D100).
 
 - *What is inside:* "15 photos", "A video inside", "A story inside", joined when there
   are several ("15 photos and a story"), then "plus meeting <first name>" or "plus <n>
@@ -3878,7 +3894,9 @@ picture on top (left half from 760px) and the quote in Bebas with its source und
   current picture and the next one load; with `Save-Data` or a slow connection nothing
   over 1100.
 - **The first screen** carries the event: the heading defaults to the event's title and
-  the line to its date and place, in larger `sun` type, with the album button.
+  the line to its date and place, in larger `sun` type, with the album button. Under the
+  title, on a first screen of any kind: a chip with the ribbon's word in its colours (§13.77;
+  `ink` on a quote's `sun`), then the role in bold, left out when it is the same word (D100).
 
 **Reduced motion.** No drift, thirds or lock; the picture opens on its point, in colour,
 with still brackets in `sun`.
@@ -5501,7 +5519,7 @@ keep the words readable above the picture's fade.
 
 **Search and sharing.** Title "<title> — Community — Chestly Ace". Description: the first
 non-empty of the first screen's line, the video's line, the story's first sentence, then
-the role, date and place. Share picture: the first screen's, cropped 1200×630 around its
+the ribbon and role, date and place ("Volunteer, Tech Photographer · …"). Share picture: the first screen's, cropped 1200×630 around its
 focus point, else the site's. A person who has not agreed is in none of these.
 
 **Reduced motion.** No snapping animation, drift, thirds, lights or word by word.
@@ -5525,7 +5543,8 @@ beside it from `lg`, above it on a phone:
 | Language | English \| Français (§13.63); from 14b.5 also Translate from English (§13.75) |
 | **Start from a Creatives event** | A select of the photography events, drafts included. Choosing one opens a grid of its pictures (cover included): tick the ones to bring, 30 at most, with "Select the first 30" and a count. It fills only empty fields (title, first day, place, role, and their French) and adds the ticked pictures with their descriptions and captions. Pictures already here are skipped. **Nothing is uploaded again.** It is a copy: later changes there do not follow. "None" removes the link and keeps the pictures |
 | Name | Event name (120), address (from the name), name on the badge (28), note where a picture would go (30, optional) |
-| Your role | A text field with five suggestions as chips: Attendee, Tech Photographer, Volunteer, Ambassador, Speaker |
+| **How I took part** | Six buttons: Volunteer, Attendee, Ambassador, Speaker, Organiser, No ribbon (a new event's). It is the badge's ribbon (§13.77) and shows on the live badge at once. In French: **The ribbon in French**, 16 letters, with "Bénévole" or the English word as the hint; changing the button clears it |
+| What I did there | A text field with one suggestion, Tech Photographer. Optional once a ribbon is chosen |
 | When | First day and last day (optional). **"I don't know the exact day"** swaps them for "Date to show" ("2019 or 2020") |
 | Where | Place, optional |
 | **What do you have from this one?** | Four toggles: Photos, Video, Story, People I met. Each opens its section. Turning one off hides the section and keeps what was typed until you save; if it held something the save bar says so ("Saving removes 12 photos") |
@@ -5545,7 +5564,7 @@ link. People who have not agreed appear with their mark.
 
 **Saving.** A draft can be saved with only a name and a date. Problems show at the field
 and the first one is scrolled to. **Publishing** needs a picture, a video or a story, and
-a description on every picture.
+a description on every picture, and a ribbon or what you did there.
 
 **On a phone** (360px and up): one column, 48px fields, 16px text so nothing zooms, no
 sideways scroll, the save bar above the keyboard, the up and down buttons beside every

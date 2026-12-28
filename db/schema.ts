@@ -681,6 +681,10 @@ export type CommunityPerson = {
 export type BadgeImage = Omit<CommunityPicture, "alt" | "altFr"> & FocusPoint;
 export type VideoPoster = Omit<CommunityPicture, "alt" | "altFr">;
 
+/** How the owner took part, on the ribbon under the badge (design.md §13.77). */
+export type CommunityPart =
+  "volunteer" | "attendee" | "ambassador" | "speaker" | "organiser";
+
 export const communityEvents = pgTable(
   "community_events",
   {
@@ -694,6 +698,8 @@ export const communityEvents = pgTable(
     dateLabel: text("date_label"),
     place: text("place"),
     role: text("role").notNull(),
+    part: text("part").$type<CommunityPart>(),
+    partFr: text("part_fr"),
     badgeStyle: integer("badge_style").notNull().default(1),
     badgeImage: jsonb("badge_image").$type<BadgeImage>(),
     photoEventId: integer("photo_event_id").references(() => photoEvents.id, {
@@ -726,6 +732,10 @@ export const communityEvents = pgTable(
       sql`${t.endDate} IS NULL OR (${t.startDate} IS NOT NULL AND ${t.endDate} >= ${t.startDate})`,
     ),
     check("community_events_badge_style", sql`${t.badgeStyle} BETWEEN 1 AND 9`),
+    check(
+      "community_events_part",
+      sql`${t.part} IN ('volunteer', 'attendee', 'ambassador', 'speaker', 'organiser')`,
+    ),
   ],
 );
 

@@ -1,4 +1,5 @@
 import { COMMUNITY_TEXT_FIELDS } from "@/lib/community/copy";
+import { ribbonOf } from "@/lib/community/ribbon";
 import type { ListName } from "@/lib/translate/request";
 import {
   FRENCH_TEXTS,
@@ -42,6 +43,9 @@ const line = (
   at: { list, item, part },
 });
 
+/** The ribbon's word, which has one place in an event. */
+export const RIBBON_KEY = rowKey("ribbon", "badge", "part");
+
 /** Whether a text is part of the event as it stands: a part that is off is not saved. */
 export const isUsed = (form: CommunityForm, name: FrenchText) =>
   (name !== "dateLabel" || form.undated) &&
@@ -57,6 +61,17 @@ export function eventLines(form: CommunityForm): Line[] {
       (name) => form[name as FrenchText],
       (name) => form.french[name as FrenchText],
     ),
+    ...(form.part
+      ? [
+          line(
+            "ribbon",
+            "badge",
+            "part",
+            ribbonOf(form, "en")!.text,
+            form.partFr,
+          ),
+        ]
+      : []),
     ...(form.have.photos ? form.screens : []).flatMap((screen) =>
       SCREEN_PARTS.filter(
         (part) => screen.isQuote || !part.startsWith("quote"),
@@ -90,6 +105,7 @@ export function fillEvent(form: CommunityForm, filled: Filled): CommunityForm {
   return {
     ...form,
     french,
+    partFr: own(RIBBON_KEY) ?? form.partFr,
     screens: form.screens.map((screen) => {
       const next: ScreenForm = { ...screen };
       for (const part of SCREEN_PARTS)

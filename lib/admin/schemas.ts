@@ -1,5 +1,6 @@
 import { FACE_SIZE, FOCUS_SIZE } from "@/lib/community/focus";
 import { z } from "zod";
+import { COMMUNITY_PARTS } from "@/lib/community/ribbon";
 import { parseVideoUrl } from "@/lib/community/video";
 import {
   FRENCH_FIELD_LIMITS,
@@ -852,6 +853,8 @@ const httpsAddress = httpUrl.refine(
   URL_MESSAGE,
 );
 
+const PART_MESSAGE = "Choose how you took part.";
+
 const communityPerson = z
   .object({
     id: z.string().max(60).optional(),
@@ -883,6 +886,11 @@ const communityEventBase = z
     dateLabel: longText("date", 30),
     place: longText("place", 80),
     role: draftText("role", 40),
+    part: z.preprocess(
+      clean,
+      z.enum(COMMUNITY_PARTS, { error: PART_MESSAGE }).nullable(),
+    ),
+    partFr: longText("ribbon in French", 16),
     badgeStyle: z
       .number({ error: "Choose a badge." })
       .int("Choose a badge.")

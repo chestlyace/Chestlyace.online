@@ -7,6 +7,7 @@ import type { CommunityPerson, CommunityScreen } from "@/db/schema";
 export type EventToCheck = {
   badgeName?: string | null;
   role?: string | null;
+  part?: string | null;
   startDate?: string | null;
   endDate?: string | null;
   dateLabel?: string | null;
@@ -31,7 +32,9 @@ export function eventProblems(event: EventToCheck): Record<string, string> {
   const { screens = [], people = [] } = event;
   if (!event.badgeName)
     problems.badgeName = "Enter the name on the badge before publishing.";
-  if (!event.role) problems.role = "Enter your role before publishing.";
+  if (!event.role && !event.part)
+    problems.role =
+      "Choose how you took part, or say what you did there, before publishing.";
   if (screens.length === 0 && !event.videoUrl && !event.story)
     problems.isPublished =
       "Add a picture, a video or a story before publishing.";

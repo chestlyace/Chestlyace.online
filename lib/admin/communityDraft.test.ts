@@ -27,6 +27,7 @@ const event = () =>
     title: "Example Meetup",
     badgeName: "Example",
     role: "Attendee",
+    part: "speaker",
     dateLabel: "2019 or 2020",
     videoUrl: "https://youtu.be/abcdefghijk",
     videoLine: "Watch",
@@ -63,6 +64,7 @@ describe("an event's French", () => {
         story: "It rained.",
       },
       context: { role: "Dans la salle" },
+      ribbon: [{ part: "Speaker" }],
       screens: [
         { alt: "Alt a" },
         { alt: "Alt b", quote: "Ship it", quoteSource: "A speaker" },
@@ -77,6 +79,7 @@ describe("an event's French", () => {
       "videoLine",
       "story",
       "screens",
+      "ribbon",
       "people",
     ]);
     // No name and no answer about agreeing goes to the model.
@@ -91,6 +94,7 @@ describe("an event's French", () => {
     const form = event();
     form.have = { photos: false, video: false, story: false, people: false };
     form.undated = false;
+    form.part = null;
     expect(eventLines(form).map(({ key }) => key)).toEqual([
       "title",
       "badgeName",
@@ -106,6 +110,7 @@ describe("an event's French", () => {
     const { read } = pressOf("community-events", 4, lines, keysToFill(lines));
     const filled = read({
       fr: { title: "Rencontre" },
+      ribbon: [{ part: "Intervenant" }],
       screens: [{ alt: "A fr" }, { alt: "B fr", quote: "Livrez" }],
       people: [{ who: "Une amie" }, { how: "Au déjeuner", alt: "C fr" }],
     });
@@ -117,6 +122,7 @@ describe("an event's French", () => {
       ["B fr", "Livrez"],
       ["A fr", ""],
     ]);
+    expect(next.partFr).toBe("Intervenant");
     expect(next.screens[1].headingFr).toBe("Le matin");
     expect(next.people).toHaveLength(1);
     expect(next.people[0]).toMatchObject({

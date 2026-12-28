@@ -98,6 +98,21 @@ describe("Community events (D98)", () => {
     expect(empty.text).toMatch(/Add a picture, a video or a story/);
   });
 
+  it("reads and writes how the owner took part", async () => {
+    const { call } = await connectAs(db, ALL);
+    const made = await call("community_events_create", {
+      data: { ...event, part: "speaker", partFr: "Intervenant" },
+    });
+    expect(made.data).toMatchObject({ part: "speaker", partFr: "Intervenant" });
+    const wrong = await call("community_events_update", {
+      id: made.data.id,
+      data: { part: "boss" },
+    });
+    expect(wrong.text).toContain("Choose how you took part.");
+    const { data } = await call("community_events_get", { id: made.data.id });
+    expect(data).toMatchObject({ part: "speaker", role: "Attendee" });
+  });
+
   it("never lets an agent say that a person agreed", async () => {
     const { call } = await connectAs(db, ALL);
     for (const agreed of [true, false]) {

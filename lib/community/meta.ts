@@ -7,6 +7,7 @@ import { cropBox } from "./crop";
 import { fullDate } from "./dates";
 import { eventPath } from "./paths";
 import type { PublicCommunityEvent } from "./public";
+import { tookPart } from "./ribbon";
 import { firstSentence } from "./story";
 
 // What search engines and link previews get of the Community site (design.md §14.30,
@@ -23,7 +24,9 @@ export const eventDescription = (event: PublicCommunityEvent, lang: Lang) =>
   event.screens[0]?.line ||
   event.video?.line ||
   firstSentence(event.story) ||
-  [event.role, fullDate(event, lang), event.place].filter(Boolean).join(" · ");
+  [tookPart(event), fullDate(event, lang), event.place]
+    .filter(Boolean)
+    .join(" · ");
 
 export const SHARE = { width: 1200, height: 630 } as const;
 

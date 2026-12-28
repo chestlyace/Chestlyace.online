@@ -396,7 +396,13 @@ function Row({
         <GripVertical className="size-5" aria-hidden="true" />
       </button>
 
-      {badge && <EventBadge badge={badge} mini className="w-9 shrink-0" />}
+      {badge && (
+        <EventBadge
+          badge={badge}
+          mini
+          className="w-9 shrink-0 [&:has([data-ribbon])]:drop-shadow-[0_0_1px_rgb(0_0_0/0.45)]"
+        />
+      )}
       {thumb && (
         // eslint-disable-next-line @next/next/no-img-element -- Cloudinary thumbnail
         <img

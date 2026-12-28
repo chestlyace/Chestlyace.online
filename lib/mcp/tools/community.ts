@@ -59,7 +59,7 @@ export const communityTools: AnyTool[] = [
     alwaysDraft: true,
     listed: withoutPeople,
     about:
-      "Leave `agreed` out of every person: only the owner can say, in the admin, that a person agreed to be shown. Send each person's `id` back to keep them; one whose name, text, picture or link changes goes back to not agreed.",
+      "`part` is how the owner took part (`volunteer`, `attendee`, `ambassador`, `speaker`, `organiser`, or null) and hangs as a ribbon under the badge; `partFr` is its French, 16 characters at most, which `volunteer` does not need. When `part` changes, send the `partFr` that goes with it, or null. `role` is what the owner did there; publishing needs a `part` or a `role`. Leave `agreed` out of every person: only the owner can say, in the admin, that a person agreed to be shown. Send each person's `id` back to keep them; one whose name, text, picture or link changes goes back to not agreed.",
   }),
   settingsGet,
   settingsUpdate,

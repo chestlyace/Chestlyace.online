@@ -14,6 +14,7 @@ import {
   keptForm,
   communityFormFromRow,
   removedBySaving,
+  withPart,
   withTitle,
   type CommunityForm,
   type CreativesEvent,
@@ -23,6 +24,7 @@ import {
 import { eventLines, fillEvent } from "@/lib/admin/communityDraft";
 import type { AdminRow } from "@/lib/admin/config";
 import { BADGE_SETS } from "@/lib/community/badge";
+import { COMMUNITY_PARTS, ribbonOf } from "@/lib/community/ribbon";
 import { eventPath } from "@/lib/community/paths";
 import { storyScreens } from "@/lib/community/story";
 import { localizedPath } from "@/lib/i18n";
@@ -48,13 +50,7 @@ import { OnePicture, useRunningUploads } from "./uploads";
 // The editor of a Community event (design.md §14.31), made for a phone first: what the
 // badge says, what there is from the event, and the badge as it will hang.
 
-const ROLES = [
-  "Attendee",
-  "Tech Photographer",
-  "Volunteer",
-  "Ambassador",
-  "Speaker",
-];
+const ROLES = ["Tech Photographer"];
 
 const PART_NAMES: Record<Part, [label: string, helper: string]> = {
   photos: ["Photos", "Up to 30, each on its own screen."],
@@ -74,6 +70,32 @@ const SET_NAMES = [
   "Dark strap, green card",
   "Cream strap, green card",
 ];
+
+function Chip({
+  pressed,
+  onClick,
+  children,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        "h-11 rounded-full px-4 text-sm font-medium transition-colors duration-150",
+        pressed
+          ? "bg-primary text-primary-foreground"
+          : "bg-surface text-foreground hover:bg-tile-hover",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
 
 const HREF = "/community/events";
 
@@ -204,8 +226,9 @@ export function EventEditor({
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,45rem)_9rem] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_12rem]">
-      <div className="mb-8 lg:order-2 lg:mb-0">
-        <div className="mx-auto w-32 lg:sticky lg:top-0 lg:w-full">
+      <div className={cn("lg:order-2 lg:mb-0", form.part ? "mb-14" : "mb-8")}>
+        {/* The outline is for a white ribbon, on this page's white. */}
+        <div className="mx-auto w-32 lg:sticky lg:top-0 lg:w-full [&:has([data-ribbon])]:drop-shadow-[0_0_1px_rgb(0_0_0/0.45)]">
           <EventBadge badge={formBadge(form, lang)} strap={40} />
         </div>
       </div>
@@ -258,28 +281,48 @@ export function EventEditor({
                 helper:
                   "Goes on the badge where a picture would, until it has one.",
               })}
+              <div className="grid gap-3">
+                <p className="text-sm font-medium text-foreground">
+                  How I took part
+                </p>
+                <div
+                  role="group"
+                  aria-label="How I took part"
+                  className="flex flex-wrap gap-2"
+                >
+                  {[...COMMUNITY_PARTS, null].map((part) => (
+                    <Chip
+                      key={part ?? ""}
+                      pressed={form.part === part}
+                      onClick={() =>
+                        setForm((current) => withPart(current, part))
+                      }
+                    >
+                      {ribbonOf({ part }, "en")?.text ?? "No ribbon"}
+                    </Chip>
+                  ))}
+                </div>
+                <p className="text-sm text-muted">
+                  Hangs as a ribbon under the badge.
+                </p>
+              </div>
               <div>
-                {text("role", "Your role", 40)}
+                {text("role", "What I did there", 40, {
+                  optional: form.part !== null,
+                })}
                 <div
                   role="group"
                   aria-label="Suggested roles"
                   className="mt-3 flex flex-wrap gap-2"
                 >
                   {ROLES.map((role) => (
-                    <button
+                    <Chip
                       key={role}
-                      type="button"
-                      aria-pressed={form.role === role}
+                      pressed={form.role === role}
                       onClick={() => set({ role })}
-                      className={cn(
-                        "h-10 rounded-full px-4 text-sm font-medium transition-colors duration-150",
-                        form.role === role
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-surface text-foreground hover:bg-tile-hover",
-                      )}
                     >
                       {role}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               </div>
@@ -454,6 +497,7 @@ export function EventEditor({
                             style,
                             picture: null,
                             note: null,
+                            ribbon: null,
                           }}
                         />
                       </label>
