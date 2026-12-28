@@ -21,7 +21,7 @@ vi.mock("@anthropic-ai/bedrock-sdk", () => ({
   },
 }));
 
-const { bedrockModel, bedrockRegion, translationModel } =
+const { bedrockModel, bedrockRegion, draftModel, translationModel } =
   await import("./bedrock");
 
 const message = (stop_reason: string, text = "Bonjour") => ({
@@ -49,6 +49,13 @@ describe("the settings", () => {
       }),
     ).toBe("anthropic.claude-opus-4-8");
     expect(bedrockModel({})).toBeNull();
+    // Drafting uses the same model, unless it has its own.
+    const env = { BEDROCK_TRANSLATION_MODEL: "anthropic.a" };
+    expect(draftModel({})).toBe("anthropic.claude-opus-5-5");
+    expect(draftModel(env)).toBe("anthropic.a");
+    expect(draftModel({ ...env, BEDROCK_DRAFT_MODEL: "anthropic.b" })).toBe(
+      "anthropic.b",
+    );
   });
 });
 
@@ -91,6 +98,34 @@ describe("bedrockModel", () => {
     expect(
       (sent[1].body.output_config as Record<string, unknown>).format,
     ).toBeUndefined();
+  });
+
+  it("sends pictures as bytes, between texts, to the model it is given", async () => {
+    answer = message("end_turn");
+    await bedrockModel(env, "anthropic.b")!({
+      system: "",
+      user: [{ text: "Picture P01" }, { jpeg: new Uint8Array([1, 2, 3]) }],
+      maxTokens: 10,
+    });
+    expect(sent[0].body).toMatchObject({
+      model: "anthropic.b",
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: "Picture P01" },
+            {
+              type: "image",
+              source: {
+                type: "base64",
+                media_type: "image/jpeg",
+                data: "AQID",
+              },
+            },
+          ],
+        },
+      ],
+    });
   });
 
   it("says how each answer ended", async () => {

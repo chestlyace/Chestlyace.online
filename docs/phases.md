@@ -26,7 +26,7 @@ before the phase starts.
 | 12 | Loading states and not-found pages | 12a design done (PR #122); 12b.1 done (PR #126); 12b.2 done (PR #128); 12b.3 done (PR #130); 12b.4 done (PR #132) | Decided 2026-10-11 (D91) |
 | 13 | MCP server | 13a design done (PR #122); 13b.1 done (PR #134); 13b.2 done (PR #136); 13b.3 done (PR #138); 13b.4 done (PR #140); 13b.5 done (PR #166); 13b.6 done (PR #167); the draft-sharing tools followed as S.4 (D93, PR #169) | Decided 2026-10-11 (D92) |
 | 14 | Community site | 14a done (PR #202); 14b.1 done (PR #204); 14b.2 done (PR #206); 14b.3 done (PR #208); 14b.4 done (PR #212); 14b.5 done (PR #216); 14c.1 done (PR #221); 14c.2 done (PR #223); 14c.3 done (PR #227); 14c.4 done (PR #229); 14c.5 done (PR #231); 14c.6 done (PR #233) | Decided 2026-12-26 (D98) |
-| 15 | Draft with AI | 15a design done (PR #235); 15b.1 in review (issue #236) | Decided 2026-12-28 (D101) |
+| 15 | Draft with AI | 15a design done (PR #235); 15b.1 done (PR #237); 15b.2 in review (issue #238) | Decided 2026-12-28 (D101) |
 
 The main site ships first (Phases 1–8). The blog and creatives site follow on
 the same foundation.
@@ -472,8 +472,8 @@ one before**:
 | Step | Content | Status |
 |---|---|---|
 | 15a Design | The specs, the rules, the AWS checklist, D101, this plan; Phase 14 closed. Docs only | Done (PR #235) |
-| 15b.1 Faces | `@aws-sdk/client-rekognition`, `lib/rekognition.ts`, the focus function, the `faces` route, "Centre on faces" in the event editor and for the opening photo, the privacy page's section and its corrected line in both languages, Community's footer link, `.env.example`, tests | In review (issue #236) |
-| 15b.2 The drafting on the server | `lib/bedrock.ts` sends pictures (Translate unchanged), the instruction, the `draft` route, every check of §5b, the migration (`community_draft_runs`), the daily limit, the log, tests | Not started |
+| 15b.1 Faces | `@aws-sdk/client-rekognition`, `lib/rekognition.ts`, the focus function, the `faces` route, "Centre on faces" in the event editor and for the opening photo, the privacy page's section and its corrected line in both languages, Community's footer link, `.env.example`, tests | Done (PR #237) |
+| 15b.2 The drafting on the server | `lib/bedrock.ts` sends pictures (Translate unchanged), the instruction, the `draft` route, every check of §5b, the migration (`community_draft_runs`), the daily limit, the log, tests | In review (issue #238) |
 | 15b.3 The button | The panel with every state of §13.89, Undo, Draft again, Not picked, Please check; checked at 360px and on a laptop, light and dark, by keyboard; tests | Not started |
 
 **Every step:** no real event, name or photo in the code, seeds, tests or docs, and no call

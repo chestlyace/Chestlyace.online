@@ -59,6 +59,7 @@ describe("migrations", () => {
       "blog_likes",
       "blog_posts",
       "certifications",
+      "community_draft_runs",
       "community_events",
       "community_settings",
       "cover_generations",
