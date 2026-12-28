@@ -726,6 +726,9 @@ GET /api/admin/community/draft → { faces, drafting, limit, left }
 how good a picture is for its faces: how many, how sharp, smiling or not, eyes open or not.
 **It holds no position.** `wall` is only the hint "Good for the wall".
 
+A picture that was refused or could not be read is left out of the answer. No permission in
+AWS, or a region without Rekognition, is `not-configured` too.
+
 Other answers, as for Translate (§2): 422 `invalid` or `declined`, 429 `limit`, 502
 `failed`, 503 `not-configured`.
 

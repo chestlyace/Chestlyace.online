@@ -1,9 +1,10 @@
 import { getMessages } from "@/content/messages";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
-import type { Lang } from "@/lib/i18n";
+import { localizedPath, type Lang } from "@/lib/i18n";
 import { format } from "@/lib/i18n/format";
 import { languageLabels } from "@/lib/i18n/labels";
 import { NEW_TAB } from "@/lib/i18n/ui";
+import { siteUrl } from "@/lib/sites";
 import type { SiteEntry } from "./sites";
 
 export type FooterSocial = { platform: string; url: string };
@@ -12,7 +13,7 @@ const LINK =
   "inline-flex min-h-11 items-center font-bold text-sun underline-offset-4 hover:underline";
 
 // The Community footer (design.md §14.29): the giant name, still, the sites, the socials
-// shown on Community, the language and the © line.
+// shown on Community, the privacy page (the blog's), the language and the © line.
 export function CommunityFooter({
   lang,
   sites,
@@ -68,6 +69,12 @@ export function CommunityFooter({
           <p className="text-muted">
             {format(m.footer.copyright, { year: new Date().getFullYear() })}
           </p>
+          <a
+            href={siteUrl("blog", localizedPath("/privacy", lang))}
+            className={LINK}
+          >
+            {getMessages(lang).blog.footer.privacy}
+          </a>
           <LanguageSwitcher labels={languageLabels(lang)} className="-mx-2" />
         </div>
       </div>

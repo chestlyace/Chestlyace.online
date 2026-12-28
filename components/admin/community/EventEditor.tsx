@@ -33,6 +33,7 @@ import { cn } from "@/lib/cn";
 import { SaveBar } from "../SaveBar";
 import { Switch } from "../Switch";
 import { useFrenchDraft } from "../useFrenchDraft";
+import { useCentredPhotos } from "./CentreOnFaces";
 import { CertificateField } from "./CertificateField";
 import { CreativesPicker } from "./CreativesPicker";
 import { EventFrench } from "./EventFrench";
@@ -104,10 +105,13 @@ const HREF = "/community/events";
 export function EventEditor({
   row,
   creatives,
+  faces = false,
 }: {
   /** The event being edited; none for a new one. */
   row?: AdminRow;
   creatives: CreativesEvent[];
+  /** Whether the server can find faces (design.md §13.89). */
+  faces?: boolean;
 }) {
   const router = useRouter();
   const uploads = useRunningUploads();
@@ -148,10 +152,15 @@ export function EventEditor({
     lines: eventLines(form),
     onFill: (filled) => setForm((current) => fillEvent(current, filled)),
   });
+  const onScreens = (
+    change: (screens: CommunityForm["screens"]) => CommunityForm["screens"],
+  ) => setForm((current) => ({ ...current, screens: change(current.screens) }));
+  // Finds the faces and puts the camera on them, unsaved (design.md §13.89).
+  const centre = useCentredPhotos({ screens: form.screens, onScreens });
   const save = async (message: string) => {
-    const settled = draft.saving();
+    const settled = [draft.saving(), centre.saving()];
     const saved = await saveForm(message);
-    if (saved) settled();
+    if (saved) settled.forEach((done) => done());
     return saved;
   };
 
@@ -399,13 +408,11 @@ export function EventEditor({
               >
                 <PhotosField
                   screens={form.screens}
-                  onScreens={(change) =>
-                    setForm((current) => ({
-                      ...current,
-                      screens: change(current.screens),
-                    }))
-                  }
+                  onScreens={onScreens}
                   errors={errors}
+                  centre={faces && centre.button}
+                  centred={centre.centred}
+                  onPlaced={centre.placed}
                 />
               </Section>
             </div>
