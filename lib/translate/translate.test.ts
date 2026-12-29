@@ -293,7 +293,7 @@ describe("translate", () => {
       resource: "projects",
       targetId: 3,
       fields: ["title", "summary"],
-      model: "anthropic.claude-opus-5-5",
+      model: "eu.anthropic.claude-sonnet-4-6",
       inputTokens: 100,
       outputTokens: 40,
       status: "ok",

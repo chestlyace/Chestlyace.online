@@ -43,7 +43,7 @@ sites from leaking into each other (see §3).
 | Blog | Posts in Postgres, written in the admin's block editor as custom markdown; rendered on the server (unified/remark/rehype + Shiki), cached with the `blog` tag | Decided (D83, supersedes D7) |
 | Creatives content | Headless CMS | CMS choice open — Q1 |
 | Cover art and share cards | Stable Image Ultra on Stability AI's own API, called with `fetch` and a multipart form, the key as a bearer token (no SDK); share cards drawn with `next/og` (part of Next, no new dependency) | Decided (D95; provider D96) |
-| AI translation | Claude on Amazon Bedrock (the `bedrock-mantle` Messages API) through `@anthropic-ai/bedrock-sdk`, the Bedrock package of Anthropic's official SDK; drafts the French in the admin, the owner reviews (`i18n.md` §14) | Decided (D97); the model and the sign-in are proposals of `i18n.md` §14.10 |
+| AI translation | Claude on Amazon Bedrock (the Messages API on `bedrock-runtime`, D102) through `@anthropic-ai/bedrock-sdk`, the Bedrock package of Anthropic's official SDK; drafts the French in the admin, the owner reviews (`i18n.md` §14) | Decided (D97); the model and the sign-in are proposals of `i18n.md` §14.10 |
 | Draft with AI (Community) | Faces: Amazon Rekognition `DetectFaces` through `@aws-sdk/client-rekognition`, on the server only. Words and choices: Claude on Bedrock, through `lib/bedrock.ts` as AI translation, which also sends pictures for it. It drafts in the event editor, the owner reviews (`design.md` §13.89, `content-schema.md` §5b) | Decided (D101) |
 | PDFs in the admin | `pdfjs-dist`, **in the admin only**: it draws the first page of a certificate on a canvas in the owner's browser (`design.md` §14.31). It is loaded when a PDF is chosen, and its worker is served from this site. It has no code that evaluates what a PDF holds (from version 6 its `isEvalSupported` switch is gone; a test checks) | Decided (D100) |
 | Hosting | AWS EC2 `t3.small` running Ubuntu 24.04: Node 24 under systemd, Caddy for HTTPS, deploys from GitHub Actions (`hosting.md`) | Decided (D94, replaces D2's Vercel) |
@@ -312,8 +312,8 @@ Full schema and endpoints: `content-schema.md`.
 | `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | admin uploads | |
 | `STABILITY_API_KEY` | cover generator (D95, D96) | A Stability AI API key (`hosting.md` §4b). Unset: generation is off and the button says so |
 | `COVER_DAILY_LIMIT` | cover generator | Images per 24 hours; default 20 (`content-schema.md` §3a) |
-| `BEDROCK_REGION` | AI translation (D97) | The AWS region to call Bedrock in, e.g. `us-east-1` (`hosting.md` §4c). Unset: translation is off and the button says so. The AWS credentials are not a variable on the server: they come from the instance's IAM role |
-| `BEDROCK_TRANSLATION_MODEL` | AI translation | Optional. The Bedrock model id; default `anthropic.claude-opus-5-5` (`i18n.md` §14.3) |
+| `BEDROCK_REGION` | AI translation (D97) | The AWS region to call Bedrock in, e.g. `eu-north-1` (`hosting.md` §4c). Unset: translation is off and the button says so. The AWS credentials are not a variable on the server: they come from the instance's IAM role |
+| `BEDROCK_TRANSLATION_MODEL` | AI translation | Optional. The Bedrock model id; default `eu.anthropic.claude-sonnet-4-6`, which needs an EU region (`i18n.md` §14.3) |
 | `TRANSLATION_DAILY_LIMIT` | AI translation | Presses per 24 hours; default 50 (`content-schema.md` §3b) |
 | `BEDROCK_DRAFT_MODEL` | Draft with AI (D101) | Optional. The Bedrock model id; by default the one translation uses. With no `BEDROCK_REGION`, drafting is off |
 | `REKOGNITION_REGION` | finding faces (D101) | Optional. By default `BEDROCK_REGION`; set it when that region has no Rekognition (`hosting.md` §4d). With neither, finding faces is off |
