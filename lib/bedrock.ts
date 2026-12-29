@@ -1,20 +1,21 @@
-import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
+import { AnthropicBedrock } from "@anthropic-ai/bedrock-sdk";
 
 // Claude on Amazon Bedrock (D97, docs/i18n.md §14.3): the Messages API on the
-// `bedrock-mantle` endpoint, through the Bedrock package of Anthropic's SDK. The SDK
+// `bedrock-runtime` endpoint, through the Bedrock package of Anthropic's SDK. The SDK
 // signs each request with the AWS credentials it finds by the standard chain: on the
 // server, the EC2 instance's IAM role (docs/hosting.md §4c), so no secret is stored.
 
 type Env = Record<string, string | undefined>;
 
-export const DEFAULT_TRANSLATION_MODEL = "anthropic.claude-opus-5-5";
+// An inference profile: `eu.` works from the EU regions only and keeps requests in them.
+export const DEFAULT_TRANSLATION_MODEL = "eu.anthropic.claude-sonnet-4-6";
 
 /** The AWS region to call Bedrock in, or null: setting it is what turns the AI on. */
 export function bedrockRegion(env: Env): string | null {
   return env.BEDROCK_REGION?.trim() || null;
 }
 
-/** The Bedrock model id that translates (`BEDROCK_TRANSLATION_MODEL`, else Opus 5.5). */
+/** The Bedrock model id that translates (`BEDROCK_TRANSLATION_MODEL`, else Sonnet 4.6). */
 export function translationModel(env: Env): string {
   return env.BEDROCK_TRANSLATION_MODEL?.trim() || DEFAULT_TRANSLATION_MODEL;
 }
@@ -49,12 +50,12 @@ export type ModelAnswer = {
 /** Sends one request to the model. Throws when the call itself fails. */
 export type AskModel = (request: ModelRequest) => Promise<ModelAnswer>;
 
-const clients = new Map<string, AnthropicBedrockMantle>();
+const clients = new Map<string, AnthropicBedrock>();
 
-function client(region: string): AnthropicBedrockMantle {
+function client(region: string): AnthropicBedrock {
   let found = clients.get(region);
   if (!found) {
-    found = new AnthropicBedrockMantle({ awsRegion: region });
+    found = new AnthropicBedrock({ awsRegion: region });
     clients.set(region, found);
   }
   return found;

@@ -8,7 +8,7 @@ const sent: { body: Record<string, unknown>; options: unknown }[] = [];
 let answer: Record<string, unknown> = {};
 
 vi.mock("@anthropic-ai/bedrock-sdk", () => ({
-  AnthropicBedrockMantle: class {
+  AnthropicBedrock: class {
     constructor(options: { awsRegion?: string }) {
       made.push(options);
     }
@@ -42,7 +42,7 @@ describe("the settings", () => {
     expect(bedrockRegion({})).toBeNull();
     expect(bedrockRegion({ BEDROCK_REGION: "  " })).toBeNull();
     expect(bedrockRegion({ BEDROCK_REGION: " us-east-1 " })).toBe("us-east-1");
-    expect(translationModel({})).toBe("anthropic.claude-opus-5-5");
+    expect(translationModel({})).toBe("eu.anthropic.claude-sonnet-4-6");
     expect(
       translationModel({
         BEDROCK_TRANSLATION_MODEL: "anthropic.claude-opus-4-8",
@@ -51,7 +51,7 @@ describe("the settings", () => {
     expect(bedrockModel({})).toBeNull();
     // Drafting uses the same model, unless it has its own.
     const env = { BEDROCK_TRANSLATION_MODEL: "anthropic.a" };
-    expect(draftModel({})).toBe("anthropic.claude-opus-5-5");
+    expect(draftModel({})).toBe("eu.anthropic.claude-sonnet-4-6");
     expect(draftModel(env)).toBe("anthropic.a");
     expect(draftModel({ ...env, BEDROCK_DRAFT_MODEL: "anthropic.b" })).toBe(
       "anthropic.b",
@@ -82,7 +82,7 @@ describe("bedrockModel", () => {
     });
     expect(made.at(-1)).toEqual({ awsRegion: "eu-west-1" });
     expect(sent[0].body).toMatchObject({
-      model: "anthropic.claude-opus-5-5",
+      model: "eu.anthropic.claude-sonnet-4-6",
       max_tokens: 1000,
       system: "Translate.",
       messages: [{ role: "user", content: "Hello" }],

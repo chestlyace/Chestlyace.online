@@ -274,12 +274,13 @@ Only needed for the Translate button (`design.md` §13.75, `i18n.md` §14). With
 the site works and the button says translation isn't set up. Nothing secret is stored
 for it: the server signs in to AWS with a role attached to the instance.
 
-- [ ] AWS console → Amazon Bedrock → **Model access**, in the region you will use
-      (the server's own if Bedrock lists it, else `us-east-1`): check that **Claude
-      Opus 5.5** is offered to the account and enable it. Bedrock opens each Claude
-      model account by account; if Opus 5.5 is not offered, use Claude Opus 4.8,
-      which is open to every Bedrock account, and set `BEDROCK_TRANSLATION_MODEL`
-      below. Note the price per token shown there.
+- [ ] Check that the account may use the model: AWS decides this account by account, and a
+      model listed as active can still be refused. In the console's CloudShell, in
+      `eu-north-1`:
+      `aws bedrock-runtime converse --model-id eu.anthropic.claude-sonnet-4-6 --messages '[{"role":"user","content":[{"text":"Say hi"}]}]' --inference-config maxTokens=20`.
+      On 2026-12-29 this account could use Claude Sonnet 4.6 and Haiku 4.5; Opus 5.5 and
+      Opus 4.8 were refused, and so was every Claude model on the `bedrock-mantle`
+      endpoint (D102).
 - [ ] IAM → **Roles** → create `chestlyace-server` for the **EC2** service, with one
       inline policy (JSON tab) and nothing else attached. Put your region and your
       12-digit account id in it:
@@ -289,37 +290,31 @@ for it: the server signs in to AWS with a role attached to the instance.
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "TranslateWithClaudeOnBedrock",
+      "Sid": "AskClaudeOnBedrock",
       "Effect": "Allow",
-      "Action": "bedrock-mantle:CreateInference",
-      "Resource": "arn:aws:bedrock-mantle:<region>:<account id>:project/*"
+      "Action": "bedrock:InvokeModelWithResponseStream",
+      "Resource": [
+        "arn:aws:bedrock:<region>:<account id>:inference-profile/eu.anthropic.claude-sonnet-4-6",
+        "arn:aws:bedrock:eu-*::foundation-model/anthropic.claude-sonnet-4-6"
+      ]
     }
   ]
 }
 ```
 
-      It allows one thing: asking a model for an answer through Bedrock's
-      `bedrock-mantle` endpoint (the one Claude's Messages API is served from) in
-      that region. It is the inference statement of AWS's own managed policy
-      `AmazonBedrockMantleInferenceAccess`, cut down to the one action the Translate
-      button uses. Which model is asked is set on the server
-      (`BEDROCK_TRANSLATION_MODEL`), never by a visitor.
-      **This policy was written from AWS's documentation and has not been run against
-      the account** (step T.2 was built without access to it). If the check below
-      answers "Couldn't translate" and the app's log
-      (`sudo journalctl -u chestlyace -n 50`) shows an access-denied error, attach
-      the managed policy `AmazonBedrockMantleInferenceAccess` to the role instead
-      (it also allows listing models and Bedrock's web search, which the site does
-      not use), and pass the log line on so this section is corrected.
+      It allows one thing: streamed answers from Claude Sonnet 4.6, in AWS's EU regions. The
+      `eu.` inference profile passes a request to any of them, so the policy names the
+      profile and the model behind it. Another model needs its own lines here. Tested from
+      the server on 2026-12-29.
 - [ ] EC2 → the instance → **Actions → Security → Modify IAM role** → choose
       `chestlyace-server`. No restart is needed for the role itself.
 - [ ] On the server, open the environment file (§4) with
       `sudoedit /srv/chestlyace/shared/env` and add:
 
 ```
-BEDROCK_REGION=<the region, e.g. us-east-1>
-# only if the model is not Claude Opus 5.5:
-# BEDROCK_TRANSLATION_MODEL=anthropic.claude-opus-4-8
+BEDROCK_REGION=eu-north-1
+# only if the model is not Claude Sonnet 4.6 (the role's policy must then name it too):
+# BEDROCK_TRANSLATION_MODEL=<a Bedrock model or inference profile id>
 ```
 
 - [ ] Deploy (§6): GitHub → Actions → **Deploy** → Run workflow. A restart is not
@@ -360,7 +355,7 @@ the same role as §4c.
       environment file (`sudoedit /srv/chestlyace/shared/env`):
 
 ```
-REKOGNITION_REGION=us-east-1
+REKOGNITION_REGION=eu-west-1
 # optional:
 # BEDROCK_DRAFT_MODEL=<a Bedrock model id, if not the one translation uses>
 # COMMUNITY_DRAFT_DAILY_LIMIT=20
@@ -379,7 +374,7 @@ REKOGNITION_REGION=us-east-1
       faces isn't set up." means that the statement is missing or that the region has no
       Rekognition; the app's log (`sudo journalctl -u chestlyace -n 50`) says which.
 
-**What it costs**, estimated from prices read on 2026-12-26; the real numbers are in
+**What it costs**, estimated for Claude Opus 5.5 from prices read on 2026-12-26 (Sonnet 4.6, D102, costs less); the real numbers are in
 `community_draft_runs` after the first drafts, and this table is then corrected. Prices of
 the models on Bedrock are on AWS's own list.
 
