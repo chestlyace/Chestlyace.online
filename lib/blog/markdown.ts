@@ -144,6 +144,42 @@ const rehypeFigures: Plugin<[], HastRoot> = () => (tree) => {
   });
 };
 
+// ---- rehype: tables that read well on a phone --------------------------------------
+
+/** The longest cell that still fits three columns across a phone. */
+const SHORT_CELL = 24;
+
+// A table with many columns, or three with long text, is marked `cards`: in a narrow
+// column each of its rows becomes a card, and each cell carries its column's heading
+// to show beside it (design.md §13.29). Any other table fits as it is.
+const rehypeTables: Plugin<[], HastRoot> = () => (tree) => {
+  const elements = (node: Element, ...names: string[]) =>
+    node.children.filter(
+      (child): child is Element =>
+        child.type === "element" && names.includes(child.tagName),
+    );
+  walk(tree as Node, (node) => {
+    const table = node as unknown as Element;
+    if (table.type !== "element" || table.tagName !== "table") return;
+    const rows = elements(table, "thead", "tbody").flatMap((part) =>
+      elements(part, "tr").map((row) => elements(row, "th", "td")),
+    );
+    const [header = [], ...body] = rows;
+    const text = (cell: Element) => hastText(cell as unknown as Node).trim();
+    const fits =
+      header.length <= 2 ||
+      (header.length === 3 &&
+        body.flat().every((cell) => text(cell).length <= SHORT_CELL));
+    if (fits) return;
+    table.properties["data-layout"] = "cards";
+    for (const row of body)
+      row.forEach((cell, column) => {
+        if (column > 0 && header[column])
+          cell.properties["data-label"] = text(header[column]);
+      });
+  });
+};
+
 // Shiki only calls parseMetaString for a fence that has words after its language.
 function fenceOf(meta: Record<string, unknown> | undefined) {
   return (
@@ -161,6 +197,7 @@ async function createProcessor() {
     .use(remarkBlocks)
     .use(remarkRehype)
     .use(rehypeFigures)
+    .use(rehypeTables)
     .use(rehypeSlug)
     .use(rehypeShiki, {
       themes: await codeThemes(),

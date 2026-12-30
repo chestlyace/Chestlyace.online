@@ -399,6 +399,195 @@ export function parseQuiz(body: string): Result<QuizQuestion[]> {
   return questions.length > 0 ? ok(questions) : fail("There are no questions.");
 }
 
+// ---- calculator -----------------------------------------------------------------
+
+// A cost calculator (docs/blog-markdown.md §2): one server priced two ways, by its
+// parts (EC2) and as a bundle (Lightsail). The post holds the prices, so a price
+// change is an edit to the post. The sums are in ./calculator.
+
+export type CalculatorPlan = "none" | "year1" | "year3";
+
+export type CalculatorSize = {
+  /** What the reader picks: "2 GB". */
+  label: string;
+  /** The parts service's own name for it: "t3.small". */
+  type: string;
+  /** Prices an hour: on demand, and with a commitment (null: not offered). */
+  hourly: number;
+  year1: number | null;
+  year3: number | null;
+  /** The bundle's price a month, and the disk and transfer (GB) in it. */
+  bundle: number;
+  disk: number;
+  transfer: number;
+};
+
+export type CalculatorExample = {
+  label: string;
+  /** The size's place in `sizes`. */
+  size: number;
+  hours: number;
+  out: number;
+  in: number;
+  disk: number;
+  plan: CalculatorPlan;
+};
+
+export type Calculator = {
+  title: string | null;
+  /** The names of the two services. */
+  parts: string;
+  bundle: string;
+  /** The parts service: an address an hour, a GB of disk a month, a GB out. */
+  address: number;
+  diskRate: number;
+  transferRate: number;
+  /** GB out a month before the parts service charges. */
+  freeTransfer: number;
+  /** The bundle: a GB of disk or of transfer beyond what is included. */
+  bundleDiskRate: number;
+  bundleTransferRate: number;
+  /** What a size is: the first heading of the table, like "Memory". */
+  sizeName: string;
+  sizes: CalculatorSize[];
+  /** Buttons that fill the calculator in; it opens on the first. */
+  examples: CalculatorExample[];
+  note: string | null;
+};
+
+export const CALCULATOR_RATES = [
+  ["address", "address"],
+  ["disk", "diskRate"],
+  ["transfer", "transferRate"],
+  ["free-transfer", "freeTransfer"],
+  ["bundle-disk", "bundleDiskRate"],
+  ["bundle-transfer", "bundleTransferRate"],
+] as const;
+
+export const CALCULATOR_PLANS: readonly CalculatorPlan[] = [
+  "none",
+  "year1",
+  "year3",
+];
+
+/** The hours in a month, as cloud prices count them. */
+export const MONTH_HOURS = 730;
+
+const amount = (text: string | undefined): number | null =>
+  text !== undefined && /^\d+(\.\d+)?$/.test(text) ? Number(text) : null;
+
+export function parseCalculator(body: string): Result<Calculator> {
+  const values = new Map<string, string>();
+  const examples: string[][] = [];
+  const table: string[][] = [];
+  const names = [
+    "title",
+    "parts",
+    "bundle",
+    "note",
+    ...CALCULATOR_RATES.map(([name]) => name),
+  ] as string[];
+  for (const row of lines(body)) {
+    const text = row.trim();
+    if (text === "") continue;
+    if (text.startsWith("|")) {
+      if (/^\|?[\s:|-]+\|?$/.test(text) && text.includes("-")) continue;
+      table.push(cells(text));
+      continue;
+    }
+    const setting = text.match(/^([a-z-]+):\s*(.*)$/i);
+    const name = setting?.[1].toLowerCase() ?? "";
+    if (setting && name === "example") examples.push(cells(setting[2]));
+    else if (setting && names.includes(name)) values.set(name, setting[2]);
+    else return fail(`I couldn't read this line: “${text.slice(0, 60)}”.`);
+  }
+
+  const parts = values.get("parts");
+  const bundle = values.get("bundle");
+  if (!parts || !bundle)
+    return fail("A calculator names its two services, “parts:” and “bundle:”.");
+  const rates = {} as Record<(typeof CALCULATOR_RATES)[number][1], number>;
+  for (const [name, key] of CALCULATOR_RATES) {
+    const value = amount(values.get(name));
+    if (value === null) return fail(`“${name}:” needs a number, like 0.08.`);
+    rates[key] = value;
+  }
+
+  // The first row is the headings; the columns are read by their place.
+  const sizes: CalculatorSize[] = [];
+  for (const row of table.slice(1)) {
+    const [label = "", type = "", ...rest] = row;
+    const [hourly, year1, year3, price, disk, transfer] = rest.map(amount);
+    if (
+      !label ||
+      row.length !== 8 ||
+      hourly == null ||
+      price == null ||
+      disk == null ||
+      transfer == null ||
+      (rest[1] !== "" && year1 === null) ||
+      (rest[2] !== "" && year3 === null)
+    )
+      return fail(
+        `The size “${label || "?"}” needs a name, a type and its six numbers (the two commitment prices may be empty).`,
+      );
+    if (sizes.some((size) => size.label === label))
+      return fail(`The size “${label}” is there twice.`);
+    sizes.push({
+      label,
+      type,
+      hourly,
+      year1,
+      year3,
+      bundle: price,
+      disk,
+      transfer,
+    });
+  }
+  if (sizes.length === 0) return fail("The calculator has no sizes.");
+
+  const read: CalculatorExample[] = [];
+  for (const row of examples) {
+    const [label = "", name, ...rest] = row;
+    const size = sizes.findIndex((entry) => entry.label === name);
+    const [hours, out, into, disk] = rest.slice(0, 4).map(amount);
+    const plan = rest[4] as CalculatorPlan;
+    const rate =
+      size === -1 || plan === "none" ? 0 : sizes[size][plan as "year1"];
+    if (
+      !label ||
+      row.length !== 7 ||
+      hours == null ||
+      hours > MONTH_HOURS ||
+      out == null ||
+      into == null ||
+      disk == null ||
+      !CALCULATOR_PLANS.includes(plan)
+    )
+      return fail(
+        `The example “${label || "?"}” is a name, a size, hours (up to ${MONTH_HOURS}), GB out, GB in, GB of disk, and none, year1 or year3.`,
+      );
+    if (size === -1)
+      return fail(`The example “${label}” names a size that isn't listed.`);
+    if (rate === null)
+      return fail(`The example “${label}” uses a commitment without a price.`);
+    read.push({ label, size, hours, out, in: into, disk, plan });
+  }
+  if (read.length === 0)
+    return fail("A calculator needs one example: it opens on the first.");
+
+  return ok({
+    title: values.get("title") || null,
+    parts,
+    bundle,
+    ...rates,
+    sizeName: table[0][0] || "Size",
+    sizes,
+    examples: read,
+    note: values.get("note") || null,
+  });
+}
+
 // ---- session -------------------------------------------------------------------
 
 // An agent session (docs/blog-markdown.md §2): the body is empty and the session
@@ -441,6 +630,7 @@ export const BLOCK_NAMES = [
   "terminal",
   "flow",
   "quiz",
+  "calculator",
   "session",
 ] as const;
 export type BlockName = (typeof BLOCK_NAMES)[number];
@@ -474,6 +664,8 @@ export function parseBlock(
       return parseFlow(body);
     case "quiz":
       return parseQuiz(body);
+    case "calculator":
+      return parseCalculator(body);
     case "session":
       return parseSessionBlock(meta);
   }

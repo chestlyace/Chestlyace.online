@@ -85,6 +85,22 @@ E: It points the tool at a config directory with its own login.
 export const account = process.env.CLAUDE_CONFIG_DIR;
 \`\`\`
 
+\`\`\`calculator
+title: What would it cost?
+parts: EC2
+bundle: Lightsail
+address: 0.005
+disk: 0.08
+transfer: 0.09
+free-transfer: 100
+bundle-disk: 0.1
+bundle-transfer: 0.09
+example: Always on | 2 GB | 730 | 50 | 0 | 30 | none
+note: Prices checked in December.
+| Memory | Type | Per hour | 1 year | 3 years | Bundle per month | Disk GB | Transfer GB |
+| 2 GB | t3.small | 0.0208 | 0.012 | 0.008 | 12 | 60 | 3072 |
+\`\`\`
+
 That is all.
 `;
 
@@ -170,6 +186,22 @@ E: Elle indique à l’outil un dossier de configuration qui a sa propre connexi
 \`\`\`ts title="proxy.ts"
 // Picks the account
 export const account = process.env.CLAUDE_CONFIG_DIR;
+\`\`\`
+
+\`\`\`calculator
+title: Combien cela coûterait-il ?
+parts: EC2
+bundle: Lightsail
+address: 0.005
+disk: 0.08
+transfer: 0.09
+free-transfer: 100
+bundle-disk: 0.1
+bundle-transfer: 0.09
+example: Toujours allumé | 2 Go | 730 | 50 | 0 | 30 | none
+note: Prix vérifiés en décembre.
+| Mémoire | Type | Par heure | 1 an | 3 ans | Forfait par mois | Disque (Go) | Transfert (Go) |
+| 2 Go | t3.small | 0.0208 | 0.012 | 0.008 | 12 | 60 | 3072 |
 \`\`\`
 
 C’est tout.

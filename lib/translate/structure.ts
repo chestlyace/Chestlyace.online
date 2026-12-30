@@ -6,6 +6,7 @@ import {
   isBlockName,
   parseBlock,
   type BlockName,
+  type Calculator,
   type Compare,
   type Flow,
   type QuizQuestion,
@@ -136,6 +137,19 @@ function fixedPart(
           question.explanation !== null,
         ]),
       );
+    case "calculator": {
+      // The prices, the services' names and how the examples start.
+      const { title, note, sizes, examples, ...fixed } =
+        parsed.data as Calculator;
+      return JSON.stringify({
+        ...fixed,
+        sizeName: null,
+        titled: title !== null,
+        noted: note !== null,
+        sizes: sizes.map((size) => ({ ...size, label: null })),
+        examples: examples.map((example) => ({ ...example, label: null })),
+      });
+    }
     case "session": {
       const session = parsed.data as Session;
       return JSON.stringify([session.id, session.from, session.to]);

@@ -1,3 +1,4 @@
+import { CALCULATOR_RATES, type Calculator } from "./blocks";
 import type {
   CodeTab,
   Compare,
@@ -67,6 +68,66 @@ export function compareText(compare: Compare): string {
     compare.highlight !== null ? `highlight: ${compare.highlight + 1}` : "",
     row(compare.header),
     ...compare.rows.map(row),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+// A number as typed: no exponent, however small.
+const plain = (value: number) => value.toFixed(10).replace(/\.?0+$/, "") || "0";
+
+export function calculatorText(data: Calculator): string {
+  const blank =
+    !data.title?.trim() &&
+    !data.parts.trim() &&
+    !data.bundle.trim() &&
+    data.sizes.every((size) => !size.label.trim());
+  if (blank) return "";
+  const row = (cells: string[]) => `| ${cells.map(cell).join(" | ")} |`;
+  const optional = (value: number | null) =>
+    value === null ? "" : plain(value);
+  return [
+    data.title?.trim() ? `title: ${oneLine(data.title)}` : "",
+    `parts: ${oneLine(data.parts)}`,
+    `bundle: ${oneLine(data.bundle)}`,
+    ...CALCULATOR_RATES.map(([name, key]) => `${name}: ${plain(data[key])}`),
+    ...data.examples.map(
+      (example) =>
+        `example: ${[
+          example.label,
+          data.sizes[example.size]?.label ?? "",
+          plain(example.hours),
+          plain(example.out),
+          plain(example.in),
+          plain(example.disk),
+          example.plan,
+        ]
+          .map(cell)
+          .join(" | ")}`,
+    ),
+    data.note?.trim() ? `note: ${oneLine(data.note)}` : "",
+    row([
+      data.sizeName.trim() || "Size",
+      "Type",
+      "Per hour",
+      "1 year",
+      "3 years",
+      "Bundle per month",
+      "Disk GB",
+      "Transfer GB",
+    ]),
+    ...data.sizes.map((size) =>
+      row([
+        size.label,
+        size.type,
+        plain(size.hourly),
+        optional(size.year1),
+        optional(size.year3),
+        plain(size.bundle),
+        plain(size.disk),
+        plain(size.transfer),
+      ]),
+    ),
   ]
     .filter(Boolean)
     .join("\n");

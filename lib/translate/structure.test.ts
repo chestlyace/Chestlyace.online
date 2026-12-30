@@ -118,6 +118,14 @@ describe("translationProblems", () => {
         "session id=4f9c1a from=4",
         /Block 11 \(session\)/,
       ],
+      [
+        "transfer: 0.09\nfree",
+        "transfer: 0.08\nfree",
+        /Block 13 \(calculator\)/,
+      ],
+      ["t3.small | 0.0208", "t3.small | 0.028", /Block 13 \(calculator\)/],
+      ["allumé | 2 Go | 730", "allumé | 2 Go | 73", /Block 13 \(calculator\)/],
+      ["Toujours allumé | 2 Go", "Toujours allumé | 2 GB", /./],
     ];
     for (const [from, to, expected] of cases) {
       const problems = translationProblems(ENGLISH_POST, change(from, to));

@@ -3,6 +3,16 @@
 /* Dark mode follows the .dark class set by lib/theme.ts, not the OS setting. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* A table of a post whose rows are cards, because its column is narrow (design.md
+   §13.29). The table's wrapper is the container; lib/blog/markdown.ts sets the layout. */
+@custom-variant cards {
+  @container table (width < 36rem) {
+    [data-layout="cards"] & {
+      @slot;
+    }
+  }
+}
+
 /* Colour tokens — docs/design.md §2. Components use these via Tailwind
    (bg-surface, text-muted…), never raw hex values. */
 :root {
@@ -929,6 +939,11 @@ html.lenis body {
   --diagram-red: #dc2626;
   --diagram-gray: #6e6e73;
   --diff-add: #047857;
+  /* The four parts of a cost in the calculator block (design.md §13.90). */
+  --cost-server: #2563eb;
+  --cost-disk: #c2410c;
+  --cost-address: #0d9488;
+  --cost-traffic: #7c3aed;
 }
 
 .dark {
@@ -940,6 +955,10 @@ html.lenis body {
   --diagram-red: #f87171;
   --diagram-gray: #a1a1a6;
   --diff-add: #34d399;
+  --cost-server: #3b82f6;
+  --cost-disk: #c2410c;
+  --cost-address: #0d9488;
+  --cost-traffic: #8b5cf6;
 }
 
 /* The quiz's question change and explanation (design.md §13.46). */
@@ -983,6 +1002,10 @@ html.lenis body {
   --diagram-red: #dc2626;
   --diagram-gray: #6e6e73;
   --diff-add: #047857;
+  --cost-server: #2563eb;
+  --cost-disk: #c2410c;
+  --cost-address: #0d9488;
+  --cost-traffic: #7c3aed;
   color-scheme: light;
 }
 

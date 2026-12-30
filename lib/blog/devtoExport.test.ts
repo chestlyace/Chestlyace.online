@@ -17,6 +17,7 @@ describe("markdownForDev", () => {
       "```terminal\n$ ls\nfile\n```",
       "```flow\n[a|group] Group\n[b|parent:a|desc:Inside] Box\n[c] Other\nb --> c : calls\n```",
       "```quiz\nQ: Which?\n) A\n*) B\nE: Because.\n```",
+      "```calculator\ntitle: One server\nparts: EC2\nbundle: Lightsail\naddress: 0.005\ndisk: 0.08\ntransfer: 0.09\nfree-transfer: 100\nbundle-disk: 0.1\nbundle-transfer: 0.09\nexample: Always on | 2 GB | 730 | 50 | 0 | 30 | none\n| Memory | Type | Per hour | 1 year | 3 years | Bundle | Disk | Transfer |\n| 2 GB | t3.small | 0.0208 | 0.012 |  | 12 | 60 | 3072 |\n```",
     ].join("\n\n");
     const out = markdownForDev(md, URL);
     expect(out).toContain("Intro **text**.");
@@ -37,11 +38,29 @@ describe("markdownForDev", () => {
     expect(out).toContain(
       "### Quiz\n\n**1. Which?**\n\n- A\n- ✅ B\n\n*Because.*",
     );
+    expect(out).toContain(
+      "**One server**\n\n| Memory | EC2 per month | Lightsail per month |\n| --- | --- | --- |\n| 2 GB | $21.23 | $12.00 |",
+    );
+    expect(out).toContain(`in the calculator on the blog](${URL})`);
+    expect(out).toContain(
+      "*For 730 hours, 50 GB out, 0 GB in, a 30 GB disk and no commitment.",
+    );
+    const committed = markdownForDev(
+      md
+        .replace("| 0 | 30 | none", "| 0 | 30 | year1")
+        .replace(
+          "| 12 | 60 | 3072 |",
+          "| 12 | 60 | 3072 |\n| 4 GB | t3.medium | 0.0416 |  |  | 24 | 80 | 4096 |",
+        ),
+      URL,
+    );
+    expect(committed).toContain("| 2 GB | $14.81 | $12.00 |");
+    expect(committed).toContain("| 4 GB | $36.42 (no commitment) | $24.00 |");
     expect(
       out.endsWith(`---\n\n*Originally published at [${URL}](${URL}).*\n`),
     ).toBe(true);
     expect(out).not.toMatch(
-      /```(steps|compare|typewriter|codegroup|terminal|quiz|flow|filetree|callout)/,
+      /```(steps|compare|typewriter|codegroup|terminal|quiz|calculator|flow|filetree|callout)/,
     );
   });
 
