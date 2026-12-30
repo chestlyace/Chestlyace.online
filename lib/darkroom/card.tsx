@@ -3,11 +3,11 @@ import { join } from "node:path";
 import type { CSSProperties, ReactNode } from "react";
 import { ImageResponse } from "next/og";
 import { getMessages } from "@/content/messages";
-import { loadArt } from "@/lib/covers/render";
 import type { Lang } from "@/lib/i18n";
 import type { Print } from "./data";
 import { CARD, cardVersion } from "./cardVersion";
-import { printPhoto } from "./photo";
+import { fit } from "./picture";
+import { toneOf } from "./tone";
 
 // A link's preview card (design.md §13.93): the invitation, or an answer's print with the
 // answer left out, so there is a reason to tap. Everything that matters sits in the middle
@@ -15,7 +15,7 @@ import { printPhoto } from "./photo";
 
 const DISPLAY = "Bebas Neue";
 const HAND = "Caveat Brush";
-const PHOTO = { width: 556, height: 440 };
+const FRAME = { width: 556, height: 440 };
 
 let fonts:
   | Promise<
@@ -35,14 +35,15 @@ function loadFonts() {
   return fonts;
 }
 
-// By length: the renderer can't measure text before it draws it.
-const questionSize = (text: string) =>
-  [
-    [40, 76],
-    [80, 60],
-    [140, 48],
-    [210, 40],
-  ].find(([most]) => text.length <= most)?.[1] ?? 33;
+// The renderer can't measure text before it draws it, so a letter counts as 0.46 of its
+// size, a little more than Bebas Neue's average: lines may come out shorter, never longer.
+export const questionSize = (text: string) =>
+  fit(
+    (size) => (part) => [...part].length * size * 0.46,
+    text,
+    { width: FRAME.width - 56, height: FRAME.height - 30 },
+    { most: 200, least: 38, leading: 0.94 },
+  ).size;
 
 // The renderer fetches each emoji from another company's server and fails without it, so
 // the card goes without: the preview's own title still has them.
@@ -127,15 +128,7 @@ function Invite({ lang }: { lang: Lang }) {
   );
 }
 
-function Answer({
-  print,
-  photo,
-  lang,
-}: {
-  print: Print;
-  photo: string | null;
-  lang: Lang;
-}) {
+function Answer({ print, lang }: { print: Print; lang: Lang }) {
   const text = cardText(print.text);
   return (
     <Room>
@@ -168,34 +161,23 @@ function Answer({
         <div
           style={{
             position: "relative",
-            ...PHOTO,
+            ...FRAME,
             display: "flex",
-            alignItems: "flex-end",
-            background: "#222",
+            alignItems: "center",
+            background: toneOf(print.code),
           }}
         >
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={photo}
-              alt=""
-              {...PHOTO}
-              style={{ position: "absolute", top: 0, left: 0 }}
-            />
-          ) : null}
           {text ? (
             <div
               style={{
                 display: "block",
-                maxWidth: 520,
-                marginBottom: 20,
-                background: "#15181a",
+                width: FRAME.width,
                 color: "#fff",
-                padding: "16px 20px 8px",
+                padding: "8px 28px 0",
                 fontFamily: DISPLAY,
                 fontSize: questionSize(text),
-                lineHeight: 0.98,
-                lineClamp: 9,
+                lineHeight: 0.94,
+                lineClamp: 10,
                 wordBreak: "break-word",
               }}
             >
@@ -218,24 +200,14 @@ function Answer({
   );
 }
 
-/**
- * The card as a PNG. WhatsApp leaves out a picture over 600 KB, and a photo is most of the
- * file, so it is fetched at half the size it is drawn.
- */
+/** The card as a PNG, well under the 600 KB above which WhatsApp leaves a picture out. */
 export async function drawCard(
   print: Print | null,
   lang: Lang,
   headers?: Record<string, string>,
 ): Promise<ImageResponse> {
-  const photo = print?.photoUrl
-    ? await loadArt(printPhoto(print.photoUrl, 278, 220, "jpg"))
-    : null;
   return new ImageResponse(
-    print ? (
-      <Answer print={print} photo={photo} lang={lang} />
-    ) : (
-      <Invite lang={lang} />
-    ),
+    print ? <Answer print={print} lang={lang} /> : <Invite lang={lang} />,
     { ...CARD, fonts: await loadFonts(), headers },
   );
 }

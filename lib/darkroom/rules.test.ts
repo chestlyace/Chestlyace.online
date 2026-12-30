@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { en } from "@/content/messages/en";
 import { fr } from "@/content/messages/fr";
 import { DARKROOM_LIMITS } from "./limits";
-import { isPhotoUrl, printPhoto } from "./photo";
 import { fit, wrap } from "./picture";
+import { TONES, toneOf } from "./tone";
 import { cleanText, heldReason, isCode, newCode, readMessage } from "./rules";
 
 describe("a message", () => {
@@ -60,27 +60,10 @@ it("makes a random address that only reads as one", () => {
     expect(isCode(bad)).toBe(false);
 });
 
-describe("a print's photo", () => {
-  const url = "https://res.cloudinary.com/me/image/upload/v1/creatives/a.jpg";
-  it("is cut by Cloudinary, whatever it was cut to before", () => {
-    const cut =
-      "https://res.cloudinary.com/me/image/upload/c_fill,w_10,h_20,q_auto,f_jpg/v1/creatives/a.jpg";
-    expect(printPhoto(url, 10, 20, "jpg")).toBe(cut);
-    expect(
-      printPhoto(url.replace("v1/", "f_auto,q_auto/v1/"), 10, 20, "jpg"),
-    ).toBe(cut);
-  });
-  it("is only ever one of the owner's own", () => {
-    expect(isPhotoUrl(url)).toBe(true);
-    for (const bad of [
-      "http://res.cloudinary.com/me/image/upload/a.jpg",
-      "https://res.cloudinary.com.evil.test/image/upload/a.jpg",
-      "https://evil.test/image/upload/a.jpg",
-      "javascript:alert(1)",
-      "a.jpg",
-    ])
-      expect(isPhotoUrl(bad)).toBe(false);
-  });
+it("gives a print one colour, and uses all of them", () => {
+  expect(toneOf("bcdfghj")).toBe(toneOf("bcdfghj"));
+  const seen = new Set(Array.from({ length: 200 }, () => toneOf(newCode())));
+  expect([...seen].sort()).toEqual([...TONES].sort());
 });
 
 describe("the status picture's text", () => {

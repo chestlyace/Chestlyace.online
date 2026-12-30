@@ -4314,18 +4314,23 @@ the confirmation. Everything pressed is 44px or more. The lowest contrast of tex
 
 ### 13.92 Darkroom: the print
 
-**Purpose.** One answered message, as a photo hung from the line with two pegs.
+**Purpose.** One answered message, as a print hung from the line with two pegs. Words only:
+no photo behind them (owner, 2026-12-30, D105).
 
-**Anatomy.** White paper, 12px border, tilted 1.2° one way or the other → a photo the owner
-chose, or a plain dark frame → the message on a dark strip over it, in the display font → the
-answer under it, handwritten.
+**Anatomy.** White paper, 12px border, tilted 1.2° one way or the other → a solid frame filled
+by the message in the display font, white, larger the shorter it is (60, 43, 33 or 26px) →
+the answer under it, handwritten.
 
-Under the red light the photo is grey and the whole print is red (`#ff7a66`, multiplied);
-with the light on it has its colours. The prints scroll sideways, newest first, the latest 60. An answer opened
-from its own address comes first, larger, with the light on.
+| Light | Frame |
+|---|---|
+| Red | `#15181a`, and the whole print is red (`#ff7a66`, multiplied) |
+| On | One of `#1d4ea8`, `#0f6b45`, `#8a2358`, `#a13b10`, picked by the answer's code (`lib/darkroom/tone.ts`), so the print, its card and its status picture match |
 
-**Accessibility.** The photo is the owner's own background and has an empty `alt`. The line
-is a named region that takes the keyboard's focus to scroll.
+The prints scroll sideways, newest first, the latest 60. An answer opened from its own
+address comes first, larger, with the light on.
+
+**Accessibility.** White on every frame colour is 6.5:1 or more. The line is a named region
+that takes the keyboard's focus to scroll.
 
 ### 13.93 Darkroom: status picture and preview card
 
@@ -4337,9 +4342,9 @@ JPEG, saved or handed to another app.
 
 **Preview card.** 1200×630 (`lib/darkroom/card.tsx`), what a link shows: an invitation, or
 the print with "Tap to see my answer" in place of the answer. What matters is in the middle
-square, since some layouts crop to it. Its photo is fetched at half size to stay under the
-600 KB above which WhatsApp shows no picture, and it leaves emoji out (the renderer would
-fetch each from another company); the link's title keeps them. A changed card gets a new
+square, since some layouts crop to it. It stays well under the 600 KB above which WhatsApp
+shows no picture, and it leaves emoji out (the renderer would fetch each from another
+company); the link's title keeps them. A changed card gets a new
 address.
 
 Both exist in English and French.
@@ -5997,8 +6002,7 @@ counts, New, Answered, Held back and Hidden, the latest 500 messages in all.
 | Delete | All | For good, after asking |
 | Block sender today | While its sender is remembered | Turns that connection away for a day from when it wrote, after asking. It says that on mobile data others may share the connection |
 
-**Answer** (`/darkroom/messages/[id]`). The message, the answer (280 characters), a photo
-from the owner's published photography on Creatives or none (the last one used is chosen),
+**Answer** (`/darkroom/messages/[id]`). The message, the answer (280 characters),
 "Show it on my page", **off** until the owner turns it on, and the status picture redrawn as
 they type. Save, or Save and share.
 

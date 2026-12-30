@@ -15,7 +15,7 @@ import { getDb } from "@/lib/db";
 
 type Context = RouteContext<"/api/admin/darkroom/messages/[id]">;
 
-// PATCH: `{ do: "answer", answer, photoUrl, isPublic }`, `{ do: "public", isPublic }`,
+// PATCH: `{ do: "answer", answer, isPublic }`, `{ do: "public", isPublic }`,
 // `{ do: "hide" }` or `{ do: "restore" }`. DELETE: removes the message for good.
 export async function PATCH(request: Request, { params }: Context) {
   const denied = await guard(request, { body: true });

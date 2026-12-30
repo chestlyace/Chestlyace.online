@@ -3,21 +3,13 @@ import { notFound } from "next/navigation";
 import { AdminLink } from "@/components/admin/AdminLink";
 import { getMessages } from "@/content/messages";
 import { requireSession } from "@/lib/admin/auth";
-import { creativesEventFromRow } from "@/lib/admin/communityForm";
-import { loadList } from "@/lib/admin/pages";
 import { parseId } from "@/lib/admin/route";
-import {
-  getMessage,
-  getSettings,
-  lastPhoto,
-  listMessages,
-} from "@/lib/darkroom/data";
+import { getMessage, getSettings, listMessages } from "@/lib/darkroom/data";
 import { getSenders } from "@/lib/darkroom/senders";
 import { getDb } from "@/lib/db";
 import type { Lang } from "@/lib/i18n";
 import { AnswerEditor } from "./AnswerEditor";
 import { MessageList } from "./MessageList";
-import type { PhotoGroup } from "./PhotoPicker";
 import { SettingsForm } from "./SettingsForm";
 import { ShareBoard } from "./ShareBoard";
 import type { StatusCopy } from "./StatusCanvas";
@@ -56,19 +48,6 @@ async function statusCopy(): Promise<Record<Lang, StatusCopy>> {
   return { en: of("en", line), fr: of("fr", lineFr) };
 }
 
-/** The owner's published photographs, by event, to put behind an answer. */
-async function photoGroups(): Promise<PhotoGroup[]> {
-  const rows = (await loadList("photography"))?.rows ?? [];
-  return rows
-    .map(creativesEventFromRow)
-    .filter(({ isPublished, pictures }) => isPublished && pictures.length)
-    .map(({ id, title, pictures }) => ({
-      id,
-      title,
-      photos: pictures.map(({ url, alt }) => ({ url, alt })),
-    }));
-}
-
 export async function MessagesScreen() {
   await requireSession();
   const db = getDb();
@@ -99,25 +78,12 @@ export async function AnswerScreen({ rawId }: { rawId: string }) {
   const db = getDb();
   const message = id ? await getMessage(db, id) : null;
   if (!message) notFound();
-  const [copy, groups, last] = await Promise.all([
-    statusCopy(),
-    photoGroups(),
-    lastPhoto(db),
-  ]);
+  const copy = await statusCopy();
   return (
     <>
       <Back />
       <h1 className="mb-8 text-title text-foreground">Answer it</h1>
-      <AnswerEditor
-        message={message}
-        groups={groups}
-        startPhoto={
-          message.answer
-            ? message.photoUrl
-            : (last ?? groups[0]?.photos[0]?.url ?? null)
-        }
-        copy={copy.en}
-      />
+      <AnswerEditor message={message} copy={copy.en} />
     </>
   );
 }

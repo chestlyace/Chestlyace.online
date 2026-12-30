@@ -7,24 +7,20 @@ import { FormField, fieldControl } from "@/components/shared/FormField";
 import { cn } from "@/lib/cn";
 import type { AdminMessage } from "@/lib/darkroom/data";
 import { DARKROOM_LIMITS } from "@/lib/darkroom/limits";
+import { toneOf } from "@/lib/darkroom/tone";
 import { Switch } from "../Switch";
 import { useToast } from "../Toast";
 import { useUnsavedChanges, useUnsavedGuard } from "../UnsavedGuard";
-import { PhotoPicker, type PhotoGroup } from "./PhotoPicker";
 import { StatusCanvas, type StatusCopy } from "./StatusCanvas";
 import { send } from "./send";
 
-// Answering a message (design.md §14.34): the words, a photo behind them, whether it goes
+// Answering a message (design.md §14.34): the words, whether it goes
 // on the page (off until the owner says so), and the picture it makes.
 export function AnswerEditor({
   message,
-  groups,
-  startPhoto,
   copy,
 }: {
   message: AdminMessage;
-  groups: PhotoGroup[];
-  startPhoto: string | null;
   copy: StatusCopy;
 }) {
   const id = useId();
@@ -33,7 +29,6 @@ export function AnswerEditor({
   const guard = useUnsavedGuard();
   const field = useRef<HTMLTextAreaElement>(null);
   const [answer, setAnswer] = useState(message.answer ?? "");
-  const [photoUrl, setPhotoUrl] = useState(startPhoto);
   const [isPublic, setIsPublic] = useState(message.isPublic);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,9 +36,7 @@ export function AnswerEditor({
 
   useUnsavedChanges(
     !saving &&
-      (answer !== (message.answer ?? "") ||
-        photoUrl !== startPhoto ||
-        isPublic !== message.isPublic),
+      (answer !== (message.answer ?? "") || isPublic !== message.isPublic),
   );
 
   const save = async (then: "messages" | "share") => {
@@ -57,7 +50,6 @@ export function AnswerEditor({
     const result = await send(`messages/${message.id}`, "PATCH", {
       do: "answer",
       answer,
-      photoUrl,
       isPublic,
     });
     if (result?.status !== 200) {
@@ -103,7 +95,6 @@ export function AnswerEditor({
             className={cn(fieldControl, "resize-y px-4 py-3")}
           />
         </FormField>
-        <PhotoPicker groups={groups} value={photoUrl} onChange={setPhotoUrl} />
         <div className="flex items-start justify-between gap-6 rounded-lg bg-surface p-4">
           <div>
             <p className="font-medium text-foreground">Show it on my page</p>
@@ -140,7 +131,7 @@ export function AnswerEditor({
         answer={{
           text: message.text,
           answer: drawn || "Your answer goes here",
-          photoUrl,
+          tone: toneOf(message.code),
         }}
         className="mx-auto max-w-[260px] self-start md:sticky md:top-24"
       />

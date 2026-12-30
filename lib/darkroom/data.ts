@@ -2,7 +2,6 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import type { Database } from "@/lib/db";
 import { DARKROOM_LIMITS } from "./limits";
-import { isPhotoUrl } from "./photo";
 import { cleanText, heldReason, isCode, newCode } from "./rules";
 
 // Darkroom's reads and writes, apart from HTTP (docs/content-schema.md §5c).
@@ -18,7 +17,6 @@ export type Print = {
   code: string;
   text: string;
   answer: string;
-  photoUrl: string | null;
 };
 
 export type DarkroomPage = {
@@ -38,7 +36,6 @@ export async function getDarkroomPage(db: Database): Promise<DarkroomPage> {
         code: messages.code,
         text: messages.body,
         answer: messages.answer,
-        photoUrl: messages.photoUrl,
       })
       .from(messages)
       .where(and(eq(messages.status, "answered"), eq(messages.isPublic, true)))
@@ -64,7 +61,6 @@ export async function getPrint(
       code: messages.code,
       text: messages.body,
       answer: messages.answer,
-      photoUrl: messages.photoUrl,
     })
     .from(messages)
     .where(
@@ -108,7 +104,6 @@ export type AdminMessage = {
   status: Folder;
   heldReason: "link" | "word" | null;
   answer: string | null;
-  photoUrl: string | null;
   isPublic: boolean;
   createdAt: string;
 };
@@ -122,7 +117,6 @@ const adminColumns = {
   status: messages.status,
   heldReason: messages.heldReason,
   answer: messages.answer,
-  photoUrl: messages.photoUrl,
   isPublic: messages.isPublic,
   createdAt: iso(messages.createdAt),
 };
@@ -147,19 +141,8 @@ export async function getMessage(
   return (row as AdminMessage | undefined) ?? null;
 }
 
-/** The photo of the latest answer, to start the next one from. */
-export async function lastPhoto(db: Database): Promise<string | null> {
-  const [row] = await db
-    .select({ photoUrl: messages.photoUrl })
-    .from(messages)
-    .where(sql`${messages.photoUrl} IS NOT NULL`)
-    .orderBy(desc(messages.answeredAt), desc(messages.id))
-    .limit(1);
-  return row?.photoUrl ?? null;
-}
-
 export type Change =
-  | { do: "answer"; answer: string; photoUrl: string | null; isPublic: boolean }
+  | { do: "answer"; answer: string; isPublic: boolean }
   | { do: "public"; isPublic: boolean }
   | { do: "hide" }
   | { do: "restore" };
@@ -181,13 +164,7 @@ export function readChange(input: unknown): Change | null {
       if (typeof body.isPublic !== "boolean") return null;
       const answer = cleanText(body.answer);
       if (!answer || answer.length > DARKROOM_LIMITS.answer) return null;
-      const photoUrl = body.photoUrl ?? null;
-      if (
-        photoUrl !== null &&
-        !(typeof photoUrl === "string" && isPhotoUrl(photoUrl))
-      )
-        return null;
-      return { do: "answer", answer, photoUrl, isPublic: body.isPublic };
+      return { do: "answer", answer, isPublic: body.isPublic };
     }
     default:
       return null;
@@ -204,7 +181,6 @@ export async function changeMessage(
     change.do === "answer"
       ? {
           answer: change.answer,
-          photoUrl: change.photoUrl,
           isPublic: change.isPublic,
           status: "answered",
           heldReason: null,

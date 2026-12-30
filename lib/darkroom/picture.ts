@@ -1,12 +1,10 @@
-import { printPhoto } from "./photo";
-
 // The full-screen status picture (design.md §13.93), drawn on the owner's own phone: an
 // invitation, or an answer on its print. The words keep clear of the top and the bottom,
 // where WhatsApp puts its own buttons.
 
 export const STATUS = { width: 1080, height: 1920 };
 const { width: W, height: H } = STATUS;
-const PHOTO = { width: 788, height: 600 };
+const FRAME = { width: 788, height: 600 };
 
 export type StatusWords = {
   titleTop: string;
@@ -22,7 +20,7 @@ export type StatusPicture = {
   /** The page's line, for the invitation. */
   line: string;
   /** An answer; without one, the picture is the invitation. */
-  answer?: { text: string; answer: string; photoUrl: string | null };
+  answer?: { text: string; answer: string; tone: string };
 };
 
 export type StatusFonts = { display: string; hand: string; body: string };
@@ -102,31 +100,10 @@ export async function loadStatusFonts(from: Element): Promise<StatusFonts> {
   return fonts;
 }
 
-const photos = new Map<string, Promise<HTMLImageElement | null>>();
-
-/** The answer's photo, readable by the canvas, or null when it can't be loaded. */
-export function loadStatusPhoto(url: string): Promise<HTMLImageElement | null> {
-  const known = photos.get(url);
-  if (known) return known;
-  const loading = new Promise<HTMLImageElement | null>((resolve) => {
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => resolve(image);
-    image.onerror = () => {
-      photos.delete(url); // so that the next try asks again
-      resolve(null);
-    };
-    image.src = printPhoto(url, PHOTO.width, PHOTO.height, "jpg");
-  });
-  photos.set(url, loading);
-  return loading;
-}
-
 export function drawStatus(
   c: Context,
   picture: StatusPicture,
   fonts: StatusFonts,
-  photo: CanvasImageSource | null,
 ) {
   const display = (size: number) => `400 ${size}px ${fonts.display}`;
   const hand = (size: number) => `400 ${size}px ${fonts.hand}`;
@@ -199,7 +176,7 @@ export function drawStatus(
   rect(420, 92, 240, 22, "#ff4a36");
 
   if (picture.answer) {
-    const { text, answer } = picture.answer;
+    const { text, answer, tone } = picture.answer;
     c.strokeStyle = "#8c2a1f";
     c.lineWidth = 9;
     c.beginPath();
@@ -217,32 +194,32 @@ export function drawStatus(
       { most: 120, least: 40, leading: 1.06 },
     );
     const room = Math.max(230, reply.height);
-    const height = PHOTO.height + room + 110;
+    const height = FRAME.height + room + 110;
     rect(-418, 14, 836, height, "#0f0101");
     rect(-430, 0, 860, height, "#fff");
-    rect(-394, 36, PHOTO.width, PHOTO.height, "#222");
-    if (photo) c.drawImage(photo, -394, 36, PHOTO.width, PHOTO.height);
+    rect(-394, 36, FRAME.width, FRAME.height, tone);
 
     const question = fit(
       measureAt(display),
       text,
-      { width: 660, height: 400 },
-      { most: 104, least: 40, leading: 0.98 },
+      { width: FRAME.width - 80, height: FRAME.height - 70 },
+      { most: 210, least: 48, leading: 0.94 },
     );
-    const measure = measureAt(display)(question.size);
-    const stripWidth = Math.max(...question.lines.map(measure)) + 56;
-    const stripHeight = question.height + 44;
-    const stripTop = 36 + PHOTO.height - stripHeight - 34;
-    rect(-394, stripTop, stripWidth, stripHeight, "#15181a");
     c.fillStyle = "#fff";
-    write(question, display, -366, stripTop + 26, 0.98);
+    write(
+      question,
+      display,
+      -354,
+      36 + (FRAME.height - question.height) / 2 + question.size * 0.06,
+      0.94,
+    );
 
     c.fillStyle = "#15181a";
     write(
       reply,
       hand,
       -386,
-      PHOTO.height + 62 + (room - reply.height) / 2,
+      FRAME.height + 62 + (room - reply.height) / 2,
       1.06,
     );
     peg(-300);

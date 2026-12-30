@@ -5,7 +5,6 @@ import {
   STATUS,
   drawStatus,
   loadStatusFonts,
-  loadStatusPhoto,
   type StatusPicture,
   type StatusWords,
 } from "@/lib/darkroom/picture";
@@ -20,14 +19,11 @@ export function StatusCanvas({
   copy,
   answer,
   canvas,
-  onPhotoMissing,
   className,
 }: {
   copy: StatusCopy;
   answer?: StatusPicture["answer"];
   canvas?: RefObject<HTMLCanvasElement | null>;
-  /** The photo didn't load, so the picture has a plain dark frame. */
-  onPhotoMissing?: (missing: boolean) => void;
   className?: string;
 }) {
   const own = useRef<HTMLCanvasElement>(null);
@@ -35,16 +31,13 @@ export function StatusCanvas({
   const { words, line } = copy;
   const text = answer?.text;
   const reply = answer?.answer;
-  const photoUrl = answer?.photoUrl ?? null;
+  const tone = answer?.tone;
 
   useEffect(() => {
     const element = target.current;
     if (!element) return;
     let current = true;
-    void Promise.all([
-      loadStatusFonts(element),
-      photoUrl ? loadStatusPhoto(photoUrl) : null,
-    ]).then(([fonts, photo]) => {
+    void loadStatusFonts(element).then((fonts) => {
       const context = element.getContext("2d");
       if (!current || !context) return;
       drawStatus(
@@ -54,19 +47,17 @@ export function StatusCanvas({
           line,
           address: SITES.darkroom.host,
           answer:
-            text === undefined
+            text === undefined || tone === undefined
               ? undefined
-              : { text, answer: reply ?? "", photoUrl },
+              : { text, answer: reply ?? "", tone },
         },
         fonts,
-        photo,
       );
-      onPhotoMissing?.(photoUrl !== null && !photo);
     });
     return () => {
       current = false;
     };
-  }, [target, words, line, text, reply, photoUrl, onPhotoMissing]);
+  }, [target, words, line, text, reply, tone]);
 
   return (
     <canvas

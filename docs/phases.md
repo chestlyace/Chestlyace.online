@@ -558,7 +558,7 @@ answers can go back to one (`design.md` §13.91–13.93, §14.33–14.34; `conte
 
 | Step | Content | Status |
 |---|---|---|
-| Darkroom | The host, two tables, the page and each answer's own address in English and French, the admin's screens, the status picture and the preview cards, tests, the runbook; D104 | In review (issue #248) |
+| Darkroom | The host, two tables, the page and each answer's own address in English and French, the admin's screens, the status picture and the preview cards, tests, the runbook; D104 | Done (PR #249). Answers without photos, D105: in review (issue #250) |
 
 **Done when:** a message sent from a phone reaches the admin, its answer hangs on the page
 when the owner says so, and its picture and link can be posted to a status.
