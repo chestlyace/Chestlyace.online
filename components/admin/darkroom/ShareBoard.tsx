@@ -6,6 +6,7 @@ import { FormField, fieldControl } from "@/components/shared/FormField";
 import { cn } from "@/lib/cn";
 import type { AdminMessage } from "@/lib/darkroom/data";
 import { CARD, cardPath, cardVersion } from "@/lib/darkroom/cardVersion";
+import { toneOf } from "@/lib/darkroom/tone";
 import { LANGS, LANG_NAMES, localizedPath, type Lang } from "@/lib/i18n";
 import { SITES, siteUrl } from "@/lib/sites";
 import { useToast } from "../Toast";
@@ -40,7 +41,6 @@ export function ShareBoard({
   const canvas = useRef<HTMLCanvasElement>(null);
   const [chosen, setChosen] = useState(start);
   const [lang, setLang] = useState<Lang>("en");
-  const [photoMissing, setPhotoMissing] = useState(false);
   const shares = useSyncExternalStore(never, canShareFiles, () => false);
   const message = answered.find((one) => one.id === chosen);
   const onPage = message?.isPublic ? message : null;
@@ -145,19 +145,12 @@ export function ShareBoard({
               message && {
                 text: message.text,
                 answer: message.answer ?? "",
-                photoUrl: message.photoUrl,
+                tone: toneOf(message.code),
               }
             }
             canvas={canvas}
-            onPhotoMissing={setPhotoMissing}
             className="mt-4 max-w-[300px]"
           />
-          {photoMissing && (
-            <p role="alert" className="mt-3 text-sm text-danger">
-              Your photo didn&apos;t load, so the frame is plain. Reload the
-              page to try again.
-            </p>
-          )}
           <div className="mt-4 flex flex-wrap gap-3">
             {shares && (
               <Button magnetic={false} onClick={share}>

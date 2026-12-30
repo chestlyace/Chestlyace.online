@@ -836,7 +836,7 @@ darkroom_messages
   held_reason  'link' | 'word' | null
   answer       text                   -- up to 280 characters
   answered_at  timestamptz            -- the first answer; an edit keeps its place
-  photo_url    text                   -- one of the owner's Cloudinary pictures
+  photo_url    text                   -- unused since D105; to be dropped later
   is_public    boolean DEFAULT false  -- on the page; only an answered message can be
 
 darkroom_settings                     -- one row (id = 1); may not exist yet

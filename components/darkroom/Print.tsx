@@ -1,9 +1,20 @@
-import { printPhoto } from "@/lib/darkroom/photo";
+import type { CSSProperties } from "react";
 import type { Print as PrintData } from "@/lib/darkroom/data";
+import { toneOf } from "@/lib/darkroom/tone";
 
-// One answer as a photo print on the line (design.md §13.92): the message on the photo,
-// the answer handwritten under it. Greyscale and red under the red light, in colour with
-// the light on. With no photo, the frame stays dark.
+/** How large the message is set, by its length: a short one fills the frame. */
+const sizeOf = (text: string) =>
+  text.length <= 24
+    ? "xl"
+    : text.length <= 60
+      ? "l"
+      : text.length <= 130
+        ? "m"
+        : "s";
+
+// One answer as a print on the line (design.md §13.92): the message fills the frame, the
+// answer is handwritten under it. Black and red under the red light, in its own colour with
+// the light on.
 export function Print({
   print,
   first = false,
@@ -14,22 +25,13 @@ export function Print({
 }) {
   const Text = first ? "h1" : "h3";
   return (
-    <article className={first ? "dr-print dr-print-first" : "dr-print"}>
+    <article
+      className={first ? "dr-print dr-print-first" : "dr-print"}
+      style={{ "--tone": toneOf(print.code) } as CSSProperties}
+    >
       <i className="dr-peg" aria-hidden="true" />
       <i className="dr-peg dr-peg-b" aria-hidden="true" />
-      <div className="dr-pic">
-        {print.photoUrl && (
-          // The photo is the owner's own background for the answer, not information.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={printPhoto(print.photoUrl, 640, 560)}
-            alt=""
-            width={640}
-            height={560}
-            loading={first ? "eager" : "lazy"}
-            decoding="async"
-          />
-        )}
+      <div className="dr-frame" data-size={sizeOf(print.text)}>
         <Text>{print.text}</Text>
       </div>
       <p className="dr-answer">{print.answer}</p>

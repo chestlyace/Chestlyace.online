@@ -929,6 +929,8 @@ export const darkroomMessages = pgTable(
     heldReason: text("held_reason"),
     answer: text("answer"),
     answeredAt: timestamp("answered_at", { withTimezone: true }),
+    // Unused since the owner took photos out of answers (D105). Kept for now: dropping it
+    // would break the running site while a deploy builds.
     photoUrl: text("photo_url"),
     isPublic: boolean("is_public").notNull().default(false),
     ...timestamps,

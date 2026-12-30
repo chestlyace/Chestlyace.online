@@ -10,7 +10,6 @@ import { SENDER_LIMIT, Senders } from "./senders";
 
 // The routes against a real (in-process) database, as lib/admin/route.test.ts does.
 const SECRET = "a-long-enough-secret-for-testing-0123456789";
-const PHOTO = "https://res.cloudinary.com/me/image/upload/v1/a.jpg";
 let db: Database;
 let signedIn = true;
 const revalidate = vi.fn();
@@ -92,7 +91,6 @@ const settings = async (body: unknown) => {
 const answer = {
   do: "answer",
   answer: "Yes!",
-  photoUrl: PHOTO,
   isPublic: true,
 };
 
@@ -212,7 +210,6 @@ describe("the owner's side", () => {
       code,
       text: "Do you cook?",
       answer: "Yes!",
-      photoUrl: PHOTO,
     };
     expect(await getPrint(db, code)).toEqual(print);
     expect((await getDarkroomPage(db)).prints).toEqual([print]);
@@ -263,7 +260,6 @@ describe("the owner's side", () => {
       { do: "publish" },
       { ...answer, answer: " " },
       { ...answer, answer: "a".repeat(281) },
-      { ...answer, photoUrl: "https://evil.test/a.jpg" },
       { ...answer, isPublic: "yes" },
     ])
       expect((await patch(id, bad)).status).toBe(422);
