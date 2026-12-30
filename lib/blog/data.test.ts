@@ -4,6 +4,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
+import { cardCover } from "@/lib/covers/data";
 import type { Database } from "@/lib/db";
 import {
   countTags,
@@ -100,13 +101,32 @@ describe("blog reads", () => {
       .update(schema.blogPosts)
       .set({ cardTemplate: "pills" })
       .where(eq(schema.blogPosts.slug, "middle"));
-    expect((await getPublishedPost(db, "oldest"))?.number).toBe(1);
+    expect((await getPublishedPost(db, "oldest"))?.post.number).toBe(1);
     const middle = await getPublishedPost(db, "middle");
-    expect(middle?.number).toBe(2);
+    expect(middle?.post.number).toBe(2);
     expect(middle?.post.cardTemplate).toBe("pills");
-    expect((await getPublishedPost(db, "newest"))?.number).toBe(3);
+    expect((await getPublishedPost(db, "newest"))?.post.number).toBe(3);
     expect((await getPublishedPost(db, "newest"))?.post.cardTemplate).toBe(
       "field",
+    );
+  });
+
+  it("lists each post with what its card needs, the same as on its own page (D106)", async () => {
+    await db
+      .update(schema.blogPosts)
+      .set({ coverCard: true, cardTemplate: "light" })
+      .where(eq(schema.blogPosts.slug, "middle"));
+    const posts = await listPublishedPosts(db);
+    expect(posts.map((p) => p.number)).toEqual([3, 2, 1]);
+    expect(posts.map((p) => cardCover(p) !== null)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    const page = await getPublishedPost(db, "middle");
+    expect(cardCover(page!.post)).toBe(cardCover(posts[1]));
+    expect(cardCover(posts[1])).toMatch(
+      /^\/api\/covers\/en\/middle\/[0-9a-f]{12}$/,
     );
   });
 

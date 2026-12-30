@@ -219,6 +219,12 @@ export async function exportPost(
     };
 
   const postUrl = options.postUrl(post.slug);
+  // DEV fetches the cover itself, so the Share card (D106) needs a live post.
+  const cover = !post.coverCard
+    ? post.coverUrl
+    : post.status === "published"
+      ? `${postUrl}/og.png`
+      : null;
   try {
     const sent = await publishArticle(
       fetcher,
@@ -230,9 +236,7 @@ export async function exportPost(
         tags: devTags(post.tags),
         ...(post.description ? { description: post.description } : {}),
         canonical_url: postUrl,
-        ...(post.coverUrl && /^https?:\/\//i.test(post.coverUrl)
-          ? { main_image: post.coverUrl }
-          : {}),
+        ...(cover && /^https?:\/\//i.test(cover) ? { main_image: cover } : {}),
         ...(post.series ? { series: post.series } : {}),
       },
       options.fresh ? null : post.devtoId,

@@ -5,6 +5,8 @@ import { ImageResponse } from "next/og";
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
+  COVER_CARD_HEIGHT,
+  COVER_WIDTH,
   artSource,
   cardLabels,
   cardPills,
@@ -52,12 +54,13 @@ function loadAssets(): Promise<Assets> {
   return assets;
 }
 
+// Fills the card, whatever its height: 630 for a link preview, 675 for a cover.
 const fill: CSSProperties = {
   position: "absolute",
   top: 0,
   left: 0,
   width: CARD_WIDTH,
-  height: CARD_HEIGHT,
+  height: "100%",
 };
 
 const label: CSSProperties = {
@@ -90,13 +93,7 @@ function Grain({ src, opacity }: { src: string; opacity: number }) {
   return (
     // An image inside the card's drawing, not a page: next/image has no place here.
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      width={CARD_WIDTH}
-      height={CARD_HEIGHT}
-      alt=""
-      style={{ ...fill, opacity }}
-    />
+    <img src={src} width={CARD_WIDTH} alt="" style={{ ...fill, opacity }} />
   );
 }
 
@@ -241,7 +238,13 @@ function Pill({
   );
 }
 
-type TemplateProps = { data: CardData; grain: string; art: string | null };
+type TemplateProps = {
+  data: CardData;
+  grain: string;
+  art: string | null;
+  /** The card's height: what sits in the middle moves down with it. */
+  height: number;
+};
 
 function Field({ data, grain, art }: TemplateProps) {
   const l = cardLabels(data);
@@ -330,7 +333,7 @@ function pillSpots(size: number): CSSProperties[] {
   ];
 }
 
-function Pills({ data, grain, art }: TemplateProps) {
+function Pills({ data, grain, art, height }: TemplateProps) {
   const l = cardLabels(data);
   const pills = cardPills(data);
   const size = titleSize("pills", data.title);
@@ -367,7 +370,7 @@ function Pills({ data, grain, art }: TemplateProps) {
       <div
         style={{
           position: "absolute",
-          top: oneLine ? 190 : 135,
+          top: (oneLine ? 190 : 135) + (height - CARD_HEIGHT) / 2,
           left: 100,
           width: 1000,
           display: "flex",
@@ -548,9 +551,29 @@ function Light({ data, grain, art }: TemplateProps) {
 
 const TEMPLATES = { field: Field, pills: Pills, light: Light } as const;
 
-/** The card as a PNG response. */
+/** The card as a PNG response, at 1200×630. */
 export async function renderCard(
   data: CardData,
+  init?: { headers?: Record<string, string> },
+): Promise<ImageResponse> {
+  return draw(data, { height: CARD_HEIGHT, scale: 1 }, init);
+}
+
+/**
+ * The card as a post's cover (D106): the same drawing at the cover frame's 16:9, so
+ * nothing is cropped, and larger, because a cover is shown wider than a link preview.
+ */
+export async function renderCover(
+  data: CardData,
+  init?: { headers?: Record<string, string>; width?: number },
+): Promise<ImageResponse> {
+  const scale = (init?.width ?? COVER_WIDTH) / CARD_WIDTH;
+  return draw(data, { height: COVER_CARD_HEIGHT, scale }, init);
+}
+
+async function draw(
+  data: CardData,
+  { height, scale }: { height: number; scale: number },
   init?: { headers?: Record<string, string> },
 ): Promise<ImageResponse> {
   const { fonts, grain } = await loadAssets();
@@ -558,10 +581,25 @@ export async function renderCard(
     ? await loadArt(artSource(data.art, `https://${data.host}`))
     : null;
   const Template = TEMPLATES[data.template];
-  return new ImageResponse(<Template data={data} grain={grain} art={art} />, {
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
-    fonts,
-    headers: init?.headers,
-  });
+  return new ImageResponse(
+    <div
+      style={{
+        position: "relative",
+        display: "flex",
+        width: CARD_WIDTH,
+        height,
+        ...(scale === 1
+          ? {}
+          : { transform: `scale(${scale})`, transformOrigin: "top left" }),
+      }}
+    >
+      <Template data={data} grain={grain} art={art} height={height} />
+    </div>,
+    {
+      width: Math.round(CARD_WIDTH * scale),
+      height: Math.round(height * scale),
+      fonts,
+      headers: init?.headers,
+    },
+  );
 }

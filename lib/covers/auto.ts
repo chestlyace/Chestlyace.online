@@ -19,6 +19,7 @@ type Saved = {
   status?: string | null;
   isPublished?: boolean | null;
   coverUrl?: string | null;
+  coverCard?: boolean | null;
   imageUrl?: string | null;
 };
 

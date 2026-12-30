@@ -12,8 +12,9 @@ import { inLanguage, type FrenchColumns } from "./localizePost";
 const { blogPosts } = schema;
 
 /** A draft as the shared page reads it: a post with no published date. */
-export type SharedDraftPost = Omit<Post, "publishedAt"> & {
+export type SharedDraftPost = Omit<Post, "publishedAt" | "number"> & {
   publishedAt: null;
+  number: null;
 };
 
 export type SharedDraft =
@@ -61,6 +62,7 @@ export async function getSharedDraft(
       content: inFrench && french ? french : rest.content,
       canonicalUrl: null,
       publishedAt: null,
+      number: null,
     } as SharedDraftPost,
   };
 }

@@ -48,9 +48,11 @@ export function blogPostingJsonLd(
     description: post.description,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
-    image: post.coverUrl
-      ? new URL(imagePath(post.coverUrl), origin).toString()
-      : undefined,
+    image: post.coverCard
+      ? `${origin}${path}/og.png`
+      : post.coverUrl
+        ? new URL(imagePath(post.coverUrl), origin).toString()
+        : undefined,
     keywords: post.tags.length > 0 ? post.tags.join(", ") : undefined,
     inLanguage: post.lang,
     isPartOf: { "@id": `${origin}/#blog` },

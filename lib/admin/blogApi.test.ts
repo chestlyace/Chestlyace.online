@@ -244,6 +244,40 @@ describe("generated covers (D95)", () => {
   });
 });
 
+describe("the Share card as the cover (D106)", () => {
+  it("is off by default, and a new cover image takes its place", async () => {
+    const post = await made({ slug: "card" });
+    expect(post.coverCard).toBe(false);
+    expect(await updatePost(db, post.id, { coverCard: true })).toMatchObject({
+      ok: true,
+      post: { coverCard: true },
+    });
+    expect(await updatePost(db, post.id, { title: "Other" })).toMatchObject({
+      ok: true,
+      post: { coverCard: true },
+    });
+    expect(
+      await updatePost(db, post.id, { coverUrl: "https://x.test/a.png" }),
+    ).toMatchObject({ ok: true, post: { coverCard: false } });
+    expect(await updatePost(db, post.id, { coverCard: true })).toMatchObject({
+      ok: true,
+      post: { coverCard: true, coverUrl: "https://x.test/a.png" },
+    });
+  });
+
+  it("goes along with a copy, with its template", async () => {
+    const post = await made({
+      slug: "card-copy",
+      coverCard: true,
+      cardTemplate: "pills",
+    });
+    expect(await duplicatePost(db, post.id)).toMatchObject({
+      ok: true,
+      post: { coverCard: true, cardTemplate: "pills" },
+    });
+  });
+});
+
 describe("updatePost", () => {
   it("changes only what is sent, and an empty change is refused", async () => {
     const post = await made({ description: "Keep me" });

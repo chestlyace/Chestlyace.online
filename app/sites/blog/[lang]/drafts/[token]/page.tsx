@@ -10,7 +10,7 @@ import { Prose } from "@/components/blog/Prose";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { proseComponentsFor } from "@/components/blog/proseComponents";
 import { getMessages } from "@/content/messages";
-import { getSharedDraft } from "@/lib/blog/drafts";
+import { getSharedDraft, type SharedDraftPost } from "@/lib/blog/drafts";
 import { feedbackMaxWords } from "@/lib/blog/feedbackText";
 import { renderMarkdown } from "@/lib/blog/markdown";
 import { getDb } from "@/lib/db";
@@ -28,6 +28,12 @@ const readDraft = cache((token: string, lang: Lang) =>
   getSharedDraft(getDb(), token, lang),
 );
 
+// The draft's cover: its Share card (D106) or its image.
+const coverOf = (post: SharedDraftPost, token: string, lang: Lang) =>
+  post.coverCard
+    ? localizedPath(`/drafts/${token}/cover`, lang)
+    : post.coverUrl;
+
 export async function generateMetadata({
   params,
 }: PageProps<"/sites/blog/[lang]/drafts/[token]">): Promise<Metadata> {
@@ -37,7 +43,8 @@ export async function generateMetadata({
   if (shared?.kind !== "draft") return {};
   const { post } = shared;
   const m = getMessages(lang).blog.draft;
-  const images = post.coverUrl ? [{ url: imagePath(post.coverUrl) }] : [];
+  const cover = coverOf(post, token, lang);
+  const images = cover ? [{ url: imagePath(cover) }] : [];
   return {
     title: format(m.title, { title: post.title }),
     description: post.description,
@@ -75,6 +82,7 @@ export default async function SharedDraftPage({
     redirect(localizedPath(`/${shared.slug}`, lang));
 
   const { post } = shared;
+  const cover = coverOf(post, token, lang);
   const m = getMessages(lang).blog;
   const textLang = post.lang !== lang ? post.lang : undefined;
   const { content, toc } = await renderMarkdown(
@@ -105,12 +113,12 @@ export default async function SharedDraftPage({
           </p>
         )}
 
-        {post.coverUrl && (
+        {cover && (
           <Reveal y={24} className="mt-12">
-            {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary or site address */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary or site address, never kept */}
             <img
-              src={post.coverUrl}
-              alt={post.coverAlt ?? ""}
+              src={cover}
+              alt={post.coverCard ? "" : (post.coverAlt ?? "")}
               className="aspect-[16/9] w-full rounded-lg bg-tile object-cover sm:rounded-xl"
             />
           </Reveal>

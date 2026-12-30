@@ -231,6 +231,10 @@ describe("automatic art", () => {
     expect(
       needsArt("blog_post", { status: "published", coverUrl: "https://x" }),
     ).toBe(false);
+    // Its Share card is its cover (D106).
+    expect(
+      needsArt("blog_post", { status: "published", coverCard: true }),
+    ).toBe(false);
     expect(needsArt("project", { isPublished: true, imageUrl: " " })).toBe(
       true,
     );
@@ -260,8 +264,9 @@ describe("automatic art", () => {
   it("leaves a cover alone, and a draft too", async () => {
     const withCover = await post({ slug: "c", coverUrl: "https://x/a.png" });
     const draft = await post({ slug: "d", status: "draft" });
+    const card = await post({ slug: "k", coverCard: true });
     const fetcher = network(image);
-    for (const id of [withCover.id, draft.id])
+    for (const id of [withCover.id, draft.id, card.id])
       expect(
         await fillMissingArt(db, "blog_post", id, { env, fetch: fetcher }),
       ).toBe(false);

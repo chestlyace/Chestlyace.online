@@ -92,6 +92,14 @@ describe("blog form", () => {
     expect(changesOf(snap, now)).toEqual({ cardTemplate: "pills" });
   });
 
+  it("keeps the Share card as the cover beside the image it covers (D106)", () => {
+    expect(snapshotOf(row).details.coverCard).toBe(false);
+    const snap = snapshotOf({ ...row, coverUrl: "https://x.test/a.png" });
+    const now = { ...snap, details: { ...snap.details, coverCard: true } };
+    expect(changesOf(snap, now)).toEqual({ coverCard: true });
+    expect(bodyOf(now)).toMatchObject({ coverUrl: "https://x.test/a.png" });
+  });
+
   it("works out the reading time as the blog does", () => {
     expect(readingMinutesOf("")).toBe(1);
     expect(readingMinutesOf("word ".repeat(200))).toBe(1);

@@ -15,7 +15,9 @@ export function PostHeader({
   post,
   lang,
 }: {
-  post: Omit<PostSummary, "publishedAt"> & { publishedAt: string | null };
+  post: Omit<PostSummary, "publishedAt" | "number"> & {
+    publishedAt: string | null;
+  };
   /** The language of the page; the post may be in the other one. */
   lang: Lang;
 }) {

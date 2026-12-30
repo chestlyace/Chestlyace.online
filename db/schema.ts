@@ -242,6 +242,8 @@ export const blogPosts = pgTable(
     cardTemplate: text("card_template").notNull().default("field"),
     // `cover_url` is generated art (D95, design.md §13.73).
     coverGenerated: boolean("cover_generated").notNull().default(false),
+    // The Share card is the post's cover, instead of `cover_url` (D106).
+    coverCard: boolean("cover_card").notNull().default(false),
     ...translationsColumn,
     ...timestamps,
   },

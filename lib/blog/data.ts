@@ -45,6 +45,8 @@ export const summaryColumns = {
   description: blogPosts.description,
   coverUrl: blogPosts.coverUrl,
   coverAlt: blogPosts.coverAlt,
+  coverCard: blogPosts.coverCard,
+  cardTemplate: blogPosts.cardTemplate,
   tags: blogPosts.tags,
   publishedAt: iso(blogPosts.publishedAt),
   updatedAt: iso(blogPosts.updatedAt),
@@ -63,6 +65,12 @@ export type PostSummary = {
   description: string;
   coverUrl: string | null;
   coverAlt: string | null;
+  /** The Share card is the cover, in place of `coverUrl` (design.md §13.27, D106). */
+  coverCard: boolean;
+  /** The Share card's template (design.md §13.72, D95). */
+  cardTemplate: string;
+  /** The post's place among published posts, oldest first (the card's `//012`). */
+  number: number;
   tags: string[];
   publishedAt: string;
   updatedAt: string;
@@ -75,8 +83,6 @@ export type PostSummary = {
 
 export type Post = PostSummary & {
   content: string;
-  /** The Share card's template (design.md §13.72, D95). */
-  cardTemplate: string;
   canonicalUrl: string | null;
   commentsEnabled: boolean;
   likeCount: number;
@@ -91,7 +97,7 @@ const published = and(
 const newestFirst = [desc(blogPosts.publishedAt), desc(blogPosts.id)] as const;
 
 // Every published post, newest first (no bodies).
-type SummaryRow = Omit<PostSummary, "lang"> & FrenchColumns;
+type SummaryRow = Omit<PostSummary, "lang" | "number"> & FrenchColumns;
 
 /**
  * Every published post, newest first, as `lang` reads it. On the French blog every post
@@ -106,7 +112,10 @@ export async function listPublishedPosts(
     .from(blogPosts)
     .where(published)
     .orderBy(...newestFirst)) as SummaryRow[];
-  return rows.map((row) => inLanguage(row, lang));
+  return rows.map((row, index) => ({
+    ...inLanguage(row, lang),
+    number: rows.length - index,
+  }));
 }
 
 export async function listPublishedSlugs(db: Database): Promise<string[]> {
@@ -119,8 +128,6 @@ export type PostPage = {
   previous: PostSummary | null;
   /** The next newer post. */
   next: PostSummary | null;
-  /** The post's place among published posts, oldest first (the Share card's `//012`). */
-  number: number;
 };
 
 export async function getPublishedPost(
@@ -137,7 +144,6 @@ export async function getPublishedPost(
       commentsEnabled: blogPosts.commentsEnabled,
       likeCount: blogPosts.likeCount,
       series: blogPosts.series,
-      cardTemplate: blogPosts.cardTemplate,
     })
     .from(blogPosts)
     .where(and(published, eq(blogPosts.slug, slug)))
@@ -152,13 +158,13 @@ export async function getPublishedPost(
   return {
     post: {
       ...localized,
+      number: all.length - index,
       content: inFrench && french ? french : rest.content,
       // The cross-post canonical belongs to the English text.
       canonicalUrl: inFrench ? null : rest.canonicalUrl,
     } as Post,
     previous: all[index + 1] ?? null,
     next: index > 0 ? all[index - 1] : null,
-    number: all.length - index,
   };
 }
 

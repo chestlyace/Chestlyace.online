@@ -145,6 +145,7 @@ export async function fillMissingArt(
             .where(
               and(
                 eq(blogPosts.id, id),
+                eq(blogPosts.coverCard, false),
                 or(isNull(blogPosts.coverUrl), eq(blogPosts.coverUrl, "")),
               ),
             )
@@ -177,8 +178,7 @@ async function missingArtTopic(
       .from(blogPosts)
       .where(eq(blogPosts.id, id))
       .limit(1);
-    if (!post || post.status !== "published" || post.coverUrl?.trim())
-      return null;
+    if (!post || !needsArt(kind, post)) return null;
     return {
       title: post.title,
       description: post.description,
@@ -198,17 +198,23 @@ async function missingArtTopic(
   };
 }
 
-/** Whether a saved entry is published with no image, so automatic art applies. */
+/**
+ * Whether a saved entry is published with no image, so automatic art applies. A post
+ * whose cover is its Share card has one (D106).
+ */
 export function needsArt(
   kind: ArtKind,
   row: {
     status?: string | null;
     isPublished?: boolean | null;
     coverUrl?: string | null;
+    coverCard?: boolean | null;
     imageUrl?: string | null;
   },
 ): boolean {
   if (kind === "blog_post")
-    return row.status === "published" && !row.coverUrl?.trim();
+    return (
+      row.status === "published" && !row.coverCard && !row.coverUrl?.trim()
+    );
   return row.isPublished === true && !row.imageUrl?.trim();
 }

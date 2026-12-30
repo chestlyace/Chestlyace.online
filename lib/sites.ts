@@ -158,6 +158,8 @@ const API_OWNERS: [prefix: string, owner: SiteKey | "any"][] = [
   ["/api/auth", "admin"],
   ["/api/admin", "admin"],
   ["/api/revalidate", "any"],
+  // The card as a cover: `next/image` asks for it from inside the server, with no host.
+  ["/api/covers", "any"],
   ["/api/contact", "main"],
   ["/api/blog", "blog"],
   ["/api/reader", "blog"],
@@ -284,5 +286,7 @@ const SITE_LEVEL_FILES = new Set(["/robots.txt", "/sitemap.xml"]);
  * and referrers.
  */
 export function isSharedDraftPath(pathname: string): boolean {
-  return /^\/sites\/blog\/(?:en|fr)\/drafts\/[^/]+\/?$/.test(pathname);
+  return /^\/sites\/blog\/(?:en|fr)\/drafts\/[^/]+(?:\/cover)?\/?$/.test(
+    pathname,
+  );
 }
