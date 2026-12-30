@@ -4,7 +4,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as schema from "@/db/schema";
 import type { Database } from "@/lib/db";
-import { cardPath, type CardData } from "./card";
+import { cardVersion, type CardData } from "./card";
 import { postNumber, previewCard, previewSchema } from "./preview";
 import { cardResponse } from "./response";
 
@@ -132,7 +132,9 @@ describe("cardResponse", () => {
 
   it("keeps the current address for good, any other for five minutes", async () => {
     const current = await cardResponse(
-      new Request(`https://chestlyace.me${cardPath(data)}`),
+      new Request(
+        `https://chestlyace.me/projects/alexdy/og.png?v=${cardVersion(data)}`,
+      ),
       data,
     );
     expect(current.headers.get("cache-control")).toBe(

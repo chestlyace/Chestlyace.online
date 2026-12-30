@@ -198,7 +198,7 @@ export function pageMetadata(
     /** The size of `image`, when it was cut to one. */
     imageSize?: { width: number; height: number };
     /**
-     * The page's Share card (design.md §13.72, D95): its `og.png` address, with its
+     * The page's Share card (design.md §13.72, D95): its address (`cardPath`), with its
      * alt text. It takes the place of `image` in link previews.
      */
     card?: { path: string; alt: string };

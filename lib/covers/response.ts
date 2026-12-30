@@ -2,9 +2,10 @@ import type { CardData } from "./card";
 import { cardVersion } from "./card";
 import { renderCard } from "./render";
 
-// The Share card as an `og.png` answer (design.md §13.72). The pages ask for it with
-// `?v=<fingerprint>`: that address can be kept for good, since a change to the card
-// gives a new one. Any other address gets a short cache.
+// The Share card as an `og.png` answer (design.md §13.72), at full size. Structured
+// data and the DEV export use this address, and so do links shared before D107, with
+// `?v=<fingerprint>`: that one can be kept for good, since a change to the card gives a
+// new one. Any other address gets a short cache. Link previews use `cardPath`.
 export async function cardResponse(
   request: Request,
   data: CardData | null,
