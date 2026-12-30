@@ -105,7 +105,7 @@ export function Compare({
                         ? { scope: "row" as const, role: "rowheader" }
                         : { role: "cell" })}
                       className={cn(
-                        "border-b border-border px-4 py-3 text-left align-top text-[0.9375rem] font-normal text-muted transition-colors duration-150 hover:text-foreground @max-xl/options:block @max-xl/options:border-0 @max-xl/options:p-0 @max-xl/options:text-foreground",
+                        "border-b border-border px-4 py-3 text-left align-top text-[0.9375rem] font-normal text-muted transition-colors duration-150 hover:text-foreground @max-xl/options:block @max-xl/options:border-0 @max-xl/options:p-0 @max-xl/options:wrap-anywhere @max-xl/options:text-foreground",
                         column === 0 &&
                           "sticky left-0 bg-tile font-medium text-foreground @max-xl/options:static @max-xl/options:col-span-full @max-xl/options:font-semibold",
                         tint(column),

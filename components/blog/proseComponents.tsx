@@ -96,7 +96,7 @@ function Cell({
       role="cell"
       className={cn(
         "border-b border-border px-4 py-3 align-top @max-xl/table:px-2.5 @max-xl/table:first:pl-0 @max-xl/table:last:pr-0",
-        "cards:block cards:border-0 cards:p-0 cards:text-left!",
+        "cards:block cards:border-0 cards:p-0 cards:wrap-anywhere cards:text-left! @max-xl/table:[&_code]:wrap-anywhere",
         "cards:first:col-span-full cards:first:font-semibold",
       )}
       {...rest}

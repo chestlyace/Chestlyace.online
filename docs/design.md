@@ -1793,6 +1793,9 @@ sideways scroll to be read:
 | Two columns, or three with no cell over 24 characters | Stays a table: the text wraps, cells padded 12px 10px, the outer cells flush with the text |
 | Any other | Each row is a card: `tile` fill, radius `md`, padding 16px, 12px apart. The first cell is the card's title, semibold; the others sit two to a line (16px between, 12px above), each under its column's heading in mono `label` `muted` |
 
+A word too long for its cell, like a command's name, breaks onto the next line here and in
+a `compare` block (§13.39).
+
 **Motion.** Prose does not animate on its own; images and figures fade in as they
 load (200ms). The heading anchor's `#` fades (150ms).
 
