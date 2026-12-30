@@ -21,6 +21,12 @@ export const SITES = {
   // A private, passphrase-locked page (#195): one encrypted file on every path,
   // never listed anywhere and kept out of search engines.
   us: { host: "us.chestlyace.me", devHost: "us.localhost:3000" },
+  // Anonymous messages (D104): a page people reach from a link the owner shares, in
+  // both languages, but never listed in the other sites' menus nor in search engines.
+  darkroom: {
+    host: "darkroom.chestlyace.me",
+    devHost: "darkroom.localhost:3000",
+  },
 } as const;
 
 export type SiteKey = keyof typeof SITES;
@@ -28,9 +34,10 @@ export type SiteKey = keyof typeof SITES;
 export const SITE_KEYS = Object.keys(SITES) as SiteKey[];
 
 // The sites visitors can go to.
-export type PublicSiteKey = Exclude<SiteKey, "admin" | "us">;
+export type PublicSiteKey = Exclude<SiteKey, "admin" | "us" | "darkroom">;
 export const PUBLIC_SITE_KEYS = SITE_KEYS.filter(
-  (key): key is PublicSiteKey => key !== "admin" && key !== "us",
+  (key): key is PublicSiteKey =>
+    key !== "admin" && key !== "us" && key !== "darkroom",
 );
 
 /**
@@ -55,6 +62,7 @@ export const SITE_LABELS: Record<SiteKey, string> = {
   blog: "Blog",
   admin: "Admin",
   us: "Us",
+  darkroom: "Darkroom",
 };
 
 export const PREVIEW_SITE_COOKIE = "preview-site";
@@ -86,6 +94,7 @@ const URL_OVERRIDES: Record<SiteKey, string | undefined> = {
   blog: process.env.NEXT_PUBLIC_BLOG_URL,
   admin: process.env.NEXT_PUBLIC_ADMIN_URL,
   us: undefined,
+  darkroom: process.env.NEXT_PUBLIC_DARKROOM_URL,
 };
 
 export function siteUrl(site: SiteKey, path = "/"): string {
@@ -152,6 +161,7 @@ const API_OWNERS: [prefix: string, owner: SiteKey | "any"][] = [
   ["/api/contact", "main"],
   ["/api/blog", "blog"],
   ["/api/reader", "blog"],
+  ["/api/darkroom", "darkroom"],
 ];
 
 function apiOwner(pathname: string): SiteKey | "any" {

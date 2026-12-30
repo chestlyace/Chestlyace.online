@@ -595,3 +595,43 @@ describe("community.chestlyace.me (D98)", () => {
     expect(LISTED_SITE_KEYS).toEqual(PUBLIC_SITE_KEYS);
   });
 });
+
+describe("darkroom.chestlyace.me (D104)", () => {
+  const at = (pathname: string, host = "darkroom.chestlyace.me") =>
+    decideRoute({
+      host,
+      pathname,
+      siteParam: null,
+      siteCookie: undefined,
+      allowOverride: false,
+    });
+
+  it("answers on its own host, in both languages", () => {
+    expect(siteFromHost("darkroom.localhost:3000")).toBe("darkroom");
+    expect(at("/")).toMatchObject({ pathname: "/sites/darkroom/en" });
+    expect(at("/fr/bcdfghj")).toMatchObject({
+      pathname: "/sites/darkroom/fr/bcdfghj",
+    });
+    expect(at("/bcdfghj/og.png")).toMatchObject({
+      pathname: "/sites/darkroom/en/bcdfghj/og.png",
+    });
+    expect(at("/robots.txt")).toMatchObject({
+      pathname: "/sites/darkroom/robots.txt",
+    });
+  });
+
+  it("takes messages on its own host only, and none of the admin's calls", () => {
+    expect(at("/api/darkroom/messages")).toMatchObject({
+      kind: "pass-through",
+    });
+    expect(at("/api/darkroom/messages", "chestlyace.me")).toEqual({
+      kind: "not-found",
+    });
+    expect(at("/api/admin/darkroom/settings")).toEqual({ kind: "not-found" });
+  });
+
+  it("is in no site's menu", () => {
+    expect(PUBLIC_SITE_KEYS).not.toContain("darkroom");
+    expect(LISTED_SITE_KEYS).not.toContain("darkroom");
+  });
+});

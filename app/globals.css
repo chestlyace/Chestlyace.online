@@ -119,7 +119,24 @@
   --float-shadow-lifted: 0 10px 22px rgb(0 0 0 / 0.38);
 }
 
-/* Its white pieces (header, menu) and its yellow ones (the invitation). */
+/* Darkroom (design.md §13.91): one look in both themes. The page's own colours, with
+   the light off and on, are in components/darkroom/darkroom.css. */
+[data-site="darkroom"] {
+  --background: #240404;
+  --background-alt: #430907;
+  --surface: #430907;
+  --surface-raised: #430907;
+  --border: #8c2a1f;
+  --foreground: #ffb5a8;
+  --muted: #ffb5a8;
+  --primary: #ff4a36;
+  --primary-hover: #ff4a36;
+  --primary-foreground: #240404;
+  --primary-text: #ff4a36;
+  --ring: #ffb5a8;
+}
+
+/* Community's white pieces (header, menu) and its yellow ones (the invitation). */
 [data-ground="white"],
 [data-ground="sun"] {
   --foreground: #141414;

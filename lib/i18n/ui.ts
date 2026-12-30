@@ -645,3 +645,34 @@ export const COMMUNITY_PAGES: Record<
     errorLine: "Vous n’y êtes pour rien.",
   },
 };
+
+/** Darkroom's not-found and error pages (design.md §14.33). */
+export const DARKROOM_PAGES: Record<
+  Lang,
+  Record<
+    | "missingTitle"
+    | "missingText"
+    | "missingBack"
+    | "errorTitle"
+    | "errorText"
+    | "errorAgain",
+    string
+  >
+> = {
+  en: {
+    missingTitle: "Nothing on this peg",
+    missingText: "This answer isn’t on the line, or it was taken down.",
+    missingBack: "Back to the darkroom",
+    errorTitle: "The light came on",
+    errorText: "Something went wrong here.",
+    errorAgain: "Try again",
+  },
+  fr: {
+    missingTitle: "Rien sur cette pince",
+    missingText: "Cette réponse n’est pas sur le fil, ou elle a été retirée.",
+    missingBack: "Retour à la chambre noire",
+    errorTitle: "La lumière s’est allumée",
+    errorText: "Quelque chose n’a pas marché ici.",
+    errorAgain: "Réessayer",
+  },
+};

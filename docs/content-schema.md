@@ -8,6 +8,7 @@ Three content sources, one per site (decisions D3, D6, D7):
 | blog | Postgres (posts, likes, comments, agent sessions; D83) | The admin's block editor; readers write comments |
 | creatives | Headless CMS (TBD) | The CMS's own editor |
 | community | Postgres (`community_events`, `community_settings`; §5a, D98) | Admin panel, Community |
+| darkroom | Postgres (`darkroom_messages`, `darkroom_settings`; §5c, D104) | Admin panel, Darkroom; visitors write messages |
 
 ---
 
@@ -824,6 +825,43 @@ their addresses or the faces.** A cancelled press that had reached the model is 
 (`too_long`) is `failed` to the page.
 
 **Tests** use a fake model, a fake face finder and drawn pictures. No test calls AWS.
+
+## 5c. Darkroom — anonymous messages (D104)
+
+```
+darkroom_messages
+  code         text UNIQUE            -- the answer's address: 7 random characters
+  body         text                   -- 1 to 300 characters
+  status       'new' | 'held' | 'answered' | 'hidden'
+  held_reason  'link' | 'word' | null
+  answer       text                   -- up to 280 characters
+  answered_at  timestamptz            -- the first answer; an edit keeps its place
+  photo_url    text                   -- one of the owner's Cloudinary pictures
+  is_public    boolean DEFAULT false  -- on the page; only an answered message can be
+
+darkroom_settings                     -- one row (id = 1); may not exist yet
+  is_open      boolean DEFAULT true
+  line, line_fr  text                 -- up to 70; null shows the built-in one
+  held_words   text[]                 -- up to 200 of 40 characters
+```
+
+**Nothing about the sender is stored.** To stop spam, `lib/darkroom/senders.ts` keeps a
+sender's internet address **in the server's memory only**, scrambled with a key that exists
+only there, for at most 24 hours. It is never in the database, so it is in no nightly dump,
+and it is never logged. A restart (every deploy is one) forgets everyone, blocks included.
+
+| Rule | Value |
+|---|---|
+| One connection | 20 messages an hour. Generous, because many phones share one address on mobile data |
+| Everyone together | 200 messages an hour |
+| Bots | The contact form's hidden field and shortest time (`lib/contact.ts`) |
+| Held back | A link, or one of `held_words` as a whole word, whatever its accents and capitals. The sender is not told |
+
+**API.** `POST /api/darkroom/messages` (`{ text, website, elapsedMs }`), on the Darkroom host.
+In the admin: `PATCH` and `DELETE /api/admin/darkroom/messages/[id]`, `POST …/[id]/block`
+(409 when the sender is already forgotten), `PATCH /api/admin/darkroom/settings`. Reads are
+cached with the `darkroom` tag, refreshed by the owner's changes a visitor could see and never
+by a new message.
 
 ## 6. Old → new data mapping
 
