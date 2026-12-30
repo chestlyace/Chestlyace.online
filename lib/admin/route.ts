@@ -11,6 +11,7 @@ import {
 import { BLOG_TAG } from "@/lib/blog/cache";
 import { COMMUNITY_TAG } from "@/lib/community/cache";
 import { CREATIVES_TAG } from "@/lib/creatives/cache";
+import { DARKROOM_TAG } from "@/lib/darkroom/cache";
 import { PORTFOLIO_TAG } from "@/lib/portfolio";
 
 // What every /api/admin route does first and last (content-schema.md §2).
@@ -83,4 +84,9 @@ export function publishedCommunity() {
 // A post written, published or deleted makes the blog read fresh data (D74).
 export function publishedBlog() {
   revalidateTag(BLOG_TAG, { expire: 0 });
+}
+
+// An answer put on the page, changed or taken off it, or the page's settings.
+export function publishedDarkroom() {
+  revalidateTag(DARKROOM_TAG, { expire: 0 });
 }

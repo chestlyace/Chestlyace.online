@@ -913,3 +913,55 @@ export const communityDraftRuns = pgTable(
     index("community_draft_runs_created_at_idx").on(t.createdAt),
   ],
 );
+
+// ---- Darkroom (docs/content-schema.md §5c, D104) ---------------------------------------
+// Anonymous messages and the owner's answers. Nothing about the sender is ever stored
+// here: what stops spam lives in the server's memory only (lib/darkroom/senders.ts), so
+// it is in no backup either. `code` is the answer's public address: random, so it says
+// nothing about how many messages there are.
+export const darkroomMessages = pgTable(
+  "darkroom_messages",
+  {
+    id: serial("id").primaryKey(),
+    code: text("code").notNull().unique(),
+    body: text("body").notNull(),
+    status: text("status").notNull().default("new"),
+    heldReason: text("held_reason"),
+    answer: text("answer"),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    photoUrl: text("photo_url"),
+    isPublic: boolean("is_public").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      "darkroom_messages_status",
+      sql`${t.status} IN ('new', 'held', 'answered', 'hidden')`,
+    ),
+    check(
+      "darkroom_messages_held_reason",
+      sql`${t.heldReason} IN ('link', 'word')`,
+    ),
+    // Only an answered message can be on the page.
+    check(
+      "darkroom_messages_public",
+      sql`NOT ${t.isPublic} OR (${t.status} = 'answered' AND ${t.answer} IS NOT NULL)`,
+    ),
+    index("darkroom_messages_status_idx").on(t.status, t.id),
+  ],
+);
+
+// One row (`id = 1`): whether the page takes messages, its line in both languages (null
+// uses the built-in wording), and the words that hold a message back.
+export const darkroomSettings = pgTable(
+  "darkroom_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    isOpen: boolean("is_open").notNull().default(true),
+    line: text("line"),
+    lineFr: text("line_fr"),
+    heldWords: text("held_words").array().notNull().default(emptyTextArray),
+    ...timestamps,
+  },
+  (t) => [check("darkroom_settings_single_row", sql`${t.id} = 1`)],
+);

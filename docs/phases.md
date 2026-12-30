@@ -551,6 +551,18 @@ and cards still draw with the plain field.
 languages, its form writes it back unchanged, and no table in a post needs a sideways
 scroll at 360px.
 
+## Darkroom (owner request, 2026-12-30; D104)
+
+**Goal:** people send the owner anonymous messages from a link in a WhatsApp status, and the
+answers can go back to one (`design.md` §13.91–13.93, §14.33–14.34; `content-schema.md` §5c).
+
+| Step | Content | Status |
+|---|---|---|
+| Darkroom | The host, two tables, the page and each answer's own address in English and French, the admin's screens, the status picture and the preview cards, tests, the runbook; D104 | In review (issue #248) |
+
+**Done when:** a message sent from a phone reaches the admin, its answer hangs on the page
+when the owner says so, and its picture and link can be posted to a status.
+
 ## AI translation (owner request, 2026-12-13; D97)
 
 **Goal:** the French of blog posts and of every other entry translated by hand in the

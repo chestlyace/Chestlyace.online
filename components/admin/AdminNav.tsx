@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   MessageSquare,
   Newspaper,
+  Share2,
   Link2,
   Route,
   UserRound,
@@ -77,6 +78,18 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { href: "/community/events", label: "Events", icon: IdCardLanyard },
       {
         href: "/community/settings",
+        label: "Settings",
+        icon: SlidersHorizontal,
+      },
+    ],
+  },
+  {
+    title: "Darkroom",
+    items: [
+      { href: "/darkroom/messages", label: "Messages", icon: MessageSquare },
+      { href: "/darkroom/share", label: "Share", icon: Share2 },
+      {
+        href: "/darkroom/settings",
         label: "Settings",
         icon: SlidersHorizontal,
       },

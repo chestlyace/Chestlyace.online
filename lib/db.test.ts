@@ -66,6 +66,8 @@ describe("migrations", () => {
       "creative_faqs",
       "creative_services",
       "creatives_settings",
+      "darkroom_messages",
+      "darkroom_settings",
       "design_pieces",
       "faqs",
       "journey",

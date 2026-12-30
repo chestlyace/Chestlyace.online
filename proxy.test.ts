@@ -17,6 +17,7 @@ describe("proxy matcher", () => {
     // A page's Share card is a route (D95).
     "/my-post/og.png",
     "/fr/projects/alexdy/og.png",
+    "/invite/og.png",
   ])("runs for %s", (path) => {
     expect(matches(path)).toBe(true);
   });
@@ -56,5 +57,20 @@ describe("proxy on the private host (#195)", () => {
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+});
+
+describe("proxy on Darkroom's host (D104)", () => {
+  it("keeps it out of search engines, on every page and card", async () => {
+    const { NextRequest } = await import("next/server");
+    const { proxy } = await import("./proxy");
+    for (const path of ["/", "/fr", "/bcdfghj", "/invite/og.png"]) {
+      const response = proxy(
+        new NextRequest(`https://darkroom.chestlyace.me${path}`, {
+          headers: { host: "darkroom.chestlyace.me" },
+        }),
+      );
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    }
   });
 });

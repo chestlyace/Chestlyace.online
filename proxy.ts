@@ -68,6 +68,9 @@ export function proxy(request: NextRequest) {
     response.headers.set("Cache-Control", "private, no-store");
   }
 
+  // Darkroom is reached from a link the owner shares, never from a search (D104).
+  if (decision.site === "darkroom") noindex(response);
+
   if (decision.site === "blog" && isSharedDraftPath(decision.pathname)) {
     noindex(response);
     response.headers.set("Referrer-Policy", "no-referrer");

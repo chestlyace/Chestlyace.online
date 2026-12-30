@@ -503,6 +503,26 @@ sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 - [ ] Open `https://community.chestlyace.me` on your phone. If the certificate is late:
       `sudo journalctl -u caddy -f`.
 
+### 7b. Adding darkroom.chestlyace.me (D104)
+
+Do this after the pull request of issue #248 is merged and its deploy has passed.
+
+- [ ] Namecheap → Advanced DNS → add an **A record**: host `darkroom`, value `<IP>`. Touch
+      nothing else.
+- [ ] Wait until `dig +short darkroom.chestlyace.me` answers with that address.
+- [ ] On the server, install the new Caddy file, check it and reload:
+
+```bash
+sudo install -m 644 /srv/chestlyace/current/deploy/Caddyfile /etc/caddy/Caddyfile
+```
+
+```bash
+sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+```
+
+- [ ] Open `https://darkroom.chestlyace.me` on your phone, send yourself a message, and find
+      it in the admin under Darkroom → Messages.
+
 ## 8. After the switch
 
 - [ ] `https://chestlyace.me`, `https://admin.chestlyace.me`,

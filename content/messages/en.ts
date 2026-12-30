@@ -674,6 +674,45 @@ Use the [contact form]({contact}) on my main site.
       "Tech events Chestly Ace (Amahndong Chestly) showed up for, in photos, video and stories.",
   },
 
+  // The Darkroom page (design.md §13.91–13.92, §14.33). The site speaks as the owner.
+  darkroom: {
+    seo: {
+      title: "Say it in the dark",
+      description:
+        "Send me a message with no name on it. I develop the ones I answer.",
+      answer: "Tap to see my answer",
+    },
+    titleTop: "Say it",
+    titleBottom: "in the dark",
+    line: "Ask me anything, or tell me something.",
+    lightOn: "Turn the light on",
+    lightOff: "Turn the light off",
+    field: "Your message",
+    placeholder: "Write here",
+    count: "{count} of {limit} characters",
+    send: "Drop it in the tray",
+    sending: "Dropping it in",
+    sent: "It’s in the tray. If I develop it, it hangs on the line below.",
+    again: "Write another",
+    website: "Leave this empty",
+    empty: "Write something first.",
+    tooMany: "Too many messages came in. Try again later.",
+    failed: "That didn’t go through. Your words are still here, so try again.",
+    closed: "I’m not taking messages right now. Come back later.",
+    honest:
+      "No name and no sign-in, and I never see who sent it. My server sees an internet address, like every website does. It remembers a scrambled copy for at most one day to stop spam. The way you write can still give you away.",
+    hung: "On the line",
+    nothing: "Nothing developed yet.",
+    seeColour: "Pull the cord at the top to see these in colour.",
+    seeRed: "Pull the cord to go back to red.",
+    answers: "Answers",
+    yourTurn: "Your turn",
+    home: "More about me",
+    statusTitle: "Say something in the dark",
+    statusInvite: "No name needed. I develop the ones I answer.",
+    cardInvite: "No name needed",
+  },
+
   seo: {
     main: {
       title: "{name} ({legalName}) — Software Engineer",

@@ -354,6 +354,11 @@ counter).
 `ContactSheet`, `StoryScreen`, `VideoScreen`, `PersonScreen`, `Wall`, `Invitation`, and
 the site's own header and footer (D98). **Specs: §13.76–13.88 and §14.29–14.32.**
 
+### Darkroom (`components/darkroom/`)
+
+`Darkroom`, `Tray`, `Print`, and the page's own not-found and error pages (D104). It has no
+header or footer. **Specs: §13.91–13.93 and §14.33–14.34.**
+
 ### Blog (`components/blog/`)
 
 | Component | Notes |
@@ -4263,6 +4268,82 @@ for colour blindness and for 3:1 against the panel in both themes.
 
 **Approved in:** the pull request of issue #244.
 
+### 13.91 Darkroom: the room and the tray
+
+**Purpose.** The look of `darkroom.chestlyace.me` (D104): people drop an anonymous message
+in a photographer's tray, and the answers hang on a line. Chosen by the owner on 2026-12-30
+from three looks tried on their phone.
+
+**Anatomy.** A lamp with a cone of light from the top → the language links and a **cord** →
+the title in the display font → the owner's line → the **tray**: a sheet of paper lying in a
+bath, which is the message field → the button → what happens to the message, in plain words →
+the line of prints (§13.92) → a link to the main site.
+
+**The cord** turns the light on and off, and every colour follows. It looks the same in the
+light and dark themes: the page has its own light.
+
+| Token (in `darkroom.css`) | Red light | Light on |
+|---|---|---|
+| `--wall` | `#240404` | `#dfe3e4` |
+| `--cone` | `#430907` | `#f3f5f5` |
+| `--say`, text | `#ffb5a8` | `#2b3033` |
+| `--big`, titles | `#ff4a36` | `#15181a` |
+| `--tray`, `--lip`, `--bath` | `#7d160d`, `#a3231a`, `#4c0b07` | `#ffffff`, `#1d4ea8`, `#b9d3dc` |
+| `--sheet`, `--ink` | `#ff9685`, `#330303` | `#ffffff`, `#15181a` |
+| `--rope` | `#8c2a1f` | `#77705f` |
+| `--button`, `--button-ink` | `#ff4a36`, `#240404` | `#15181a`, `#ffffff` |
+
+Flat colour only: no gradient, glow or soft shadow. Fonts: Bebas Neue for titles, Caveat
+Brush for handwriting, Figtree for text (§13.76).
+
+**Behaviour.** 1 to 300 characters, counted on the sheet. Sending sinks the sheet under the
+bath; then the sheet says "It's in the tray. If I develop it, it hangs on the line below."
+and offers another. When it fails, the words are still in the field with the reason under the
+tray. A message with a link or one of the owner's words gets the same answer as any other.
+Closed, the tray gives way to "I'm not taking messages right now. Come back later."
+
+**No suggestions.** The page never proposes a message and never shows one nobody sent
+(owner, 2026-12-30). With no answers yet, the line is empty and says so.
+
+**Motion.** Colours change in 450ms, the sheet sinks in 900ms, the done text appears in
+1.4s. Reduced motion: instant.
+
+**Accessibility.** The field has a label and a spoken count; the cord is a button named for
+what it does ("Turn the light on"); a failure is an `alert`; after sending, the focus goes to
+the confirmation. Everything pressed is 44px or more. The lowest contrast of text is 4.9:1.
+
+### 13.92 Darkroom: the print
+
+**Purpose.** One answered message, as a photo hung from the line with two pegs.
+
+**Anatomy.** White paper, 12px border, tilted 1.2° one way or the other → a photo the owner
+chose, or a plain dark frame → the message on a dark strip over it, in the display font → the
+answer under it, handwritten.
+
+Under the red light the photo is grey and the whole print is red (`#ff7a66`, multiplied);
+with the light on it has its colours. The prints scroll sideways, newest first, the latest 60. An answer opened
+from its own address comes first, larger, with the light on.
+
+**Accessibility.** The photo is the owner's own background and has an empty `alt`. The line
+is a named region that takes the keyboard's focus to scroll.
+
+### 13.93 Darkroom: status picture and preview card
+
+**Status picture.** 1080×1920, for a WhatsApp status, drawn on the owner's phone
+(`lib/darkroom/picture.ts`): an invitation (the title and the owner's line in the tray) or an
+answer (its print), then the site's address. The message and the answer are as large as their
+box allows. Words stay out of the top and bottom 240px, where WhatsApp puts its own buttons.
+JPEG, saved or handed to another app.
+
+**Preview card.** 1200×630 (`lib/darkroom/card.tsx`), what a link shows: an invitation, or
+the print with "Tap to see my answer" in place of the answer. What matters is in the middle
+square, since some layouts crop to it. Its photo is fetched at half size to stay under the
+600 KB above which WhatsApp shows no picture, and it leaves emoji out (the renderer would
+fetch each from another company); the link's title keeps them. A changed card gets a new
+address.
+
+Both exist in English and French.
+
 ## 14. Page and section specs
 
 The main site's homepage (`/`) and the project page (`/projects/[slug]`). Each
@@ -5879,3 +5960,55 @@ them, then save." and Undo. With no face found, nothing changes and it says so.
 | Invitation | Hang the next one here. Running a meetup, a hackathon or a conference? Write its name on the badge and send it to me. |
 | Message | Hi Chestly, we'd love to have you at <event>. |
 | Search | Tech events Chestly Ace (Amahndong Chestly) showed up for, in photos, video and stories. |
+
+### 14.33 Darkroom: the page
+
+**Purpose.** Where the owner's link leads (D104). `darkroom.chestlyace.me`, English and `/fr`.
+
+| Address | What it shows |
+|---|---|
+| `/` | The room, the tray, the line of prints (§13.91, §13.92) |
+| `/<code>` | One answer first, in colour, then "Your turn" and the tray, then the other prints. The code is random, so it says nothing about how many messages there are |
+| `/invite/og.png`, `/<code>/og.png` | The preview cards (§13.93) |
+
+- An answer that is not on the page has no address and no card: a 404, "Nothing on this peg".
+- **Not listed** in the other sites' menus, and `noindex` on every page. `robots.txt` still
+  lets crawlers in, because a link's preview card needs it.
+- It has no header or footer of the other sites. It sets no cookie, except the shared
+  language choice when a visitor switches.
+- The words under the tray say what is true of the server (`content-schema.md` §5c). A change
+  to one is a change to the other.
+
+### 14.34 Darkroom admin
+
+**Purpose.** The owner's side. A group in the admin's sidebar, three screens in the admin's
+own look.
+
+**Messages** (`/darkroom/messages`). A switch, "Take messages". Four folders with their
+counts, New, Answered, Held back and Hidden, the latest 500 messages in all.
+
+| Action | On | What it does |
+|---|---|---|
+| Answer, Edit | New, Answered | Opens the answer |
+| Share | Answered | Opens Share with that answer |
+| Put on page, Take off page | Answered | The answer's place on the line and its address |
+| Hide | New, Answered | Moves it to Hidden and off the page |
+| Move to New, Move to Answered | Held back, Hidden | Brings it back, never onto the page by itself |
+| Delete | All | For good, after asking |
+| Block sender today | While its sender is remembered | Turns that connection away for a day from when it wrote, after asking. It says that on mobile data others may share the connection |
+
+**Answer** (`/darkroom/messages/[id]`). The message, the answer (280 characters), a photo
+from the owner's published photography on Creatives or none (the last one used is chosen),
+"Show it on my page", **off** until the owner turns it on, and the status picture redrawn as
+they type. Save, or Save and share.
+
+**Share** (`/darkroom/share`). What to share (the invitation or an answer) and the language
+around it; then the two things to post, in order: the picture (Share picture where the phone
+can hand it to another app, and Save picture) and the link with the card it shows (Copy
+link). For an answer that is not on the page, the link is the page's own.
+
+**Settings** (`/darkroom/settings`). The page's line in English and French (70 characters;
+empty shows the built-in one) and the words that hold a message back, one per line. That
+list starts empty.
+
+**Approved in:** the pull request of issue #248, for §13.91–13.93 and §14.33–14.34.

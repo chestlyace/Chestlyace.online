@@ -42,6 +42,16 @@ is a later section (D87).
 
 A French version of each under `/fr`. Drafts are previewed on the admin host only.
 
+### `darkroom.chestlyace.me` (D104)
+
+| Route | Purpose |
+|---|---|
+| `/` | Write an anonymous message; the answers on their line (`design.md` §14.33) |
+| `/[code]` | One answer, then the place to write |
+| `/robots.txt` | Generated; there is no sitemap, and every page is `noindex` |
+
+A French version of each under `/fr`. In no menu: people reach it from a link the owner posts.
+
 ### `blog.chestlyace.me`
 
 | Route | Purpose |

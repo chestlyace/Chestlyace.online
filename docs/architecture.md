@@ -11,6 +11,7 @@ request belongs to is decided by its **host name**, not its path.
 | `creatives.chestlyace.me` | **creatives** | Graphic design, photography, event coverage | Headless CMS (TBD — `open-questions.md` Q1) |
 | `blog.chestlyace.me` | **blog** | Writing, with readers' likes and comments | Postgres (admin-written posts, D83) |
 | `community.chestlyace.me` | **community** | The tech events the owner showed up for (D98) | Postgres (admin-edited), Cloudinary |
+| `darkroom.chestlyace.me` | **darkroom** | Anonymous messages and their answers (D104); not listed in the menus | Postgres (visitors write, the owner answers) |
 | `admin.chestlyace.me` | **admin** | The owner's panel for the main site's data (D71) | Postgres (reads and writes), Cloudinary (uploads) |
 
 ```
@@ -75,6 +76,7 @@ export const SITES = {
   creatives: { host: 'creatives.chestlyace.me', devHost: 'creatives.localhost:3000' },
   community: { host: 'community.chestlyace.me', devHost: 'community.localhost:3000' },  // D98
   blog:      { host: 'blog.chestlyace.me',      devHost: 'blog.localhost:3000' },
+  darkroom:  { host: 'darkroom.chestlyace.me',  devHost: 'darkroom.localhost:3000' },   // D104
 } as const;
 ```
 
@@ -94,6 +96,7 @@ export const SITES = {
 - API routes belong to one host each (D71). The proxy returns 404 for a route on
   any other host, and lets it through to `app/api/` untouched on its own:
   `/api/auth/*` and `/api/admin/*` on **admin**; `/api/contact` on **main**;
+  `/api/darkroom/*` on **darkroom**;
   `/api/revalidate` (the creatives CMS webhook) is host-independent. The admin's
   pages are the admin host's ordinary pages, rewritten into `app/sites/admin/`
   like any other site; the old `/admin` path on main no longer exists.
@@ -112,6 +115,7 @@ Browsers resolve `*.localhost` to `127.0.0.1`, so no hosts-file edits are needed
 | `http://creatives.localhost:3000` | creatives |
 | `http://blog.localhost:3000` | blog |
 | `http://community.localhost:3000` | community |
+| `http://darkroom.localhost:3000` | darkroom |
 
 Vercel preview deployments got one URL (there are no previews since the move to
 the EC2 server, D94). Previews use a `?site=creatives` query parameter
@@ -147,6 +151,7 @@ chestlyace.me/
 │  │  │  ├─ [slug]/page.tsx       # single piece
 │  │  │  └─ services/page.tsx
 │  │  ├─ community/[lang]/        # D98: (home), events/[slug], sitemap.xml, robots.txt
+│  │  ├─ darkroom/[lang]/         # D104: the page, [code], their og.png cards, robots.txt
 │  │  ├─ admin/                   # admin host: its own root layout, login, screens (D71)
 │  │  └─ blog/
 │  │     ├─ layout.tsx
@@ -167,6 +172,7 @@ chestlyace.me/
 │  ├─ main/                        # Hero, ProjectCard, TimelineItem…
 │  ├─ creatives/                   # Gallery, Lightbox…
 │  ├─ community/                   # EventBadge, BadgeRack, Shutter, screens… (D98)
+│  ├─ darkroom/                    # the room, the tray, the prints (D104)
 │  └─ blog/                        # PostItem, Prose, rich blocks, Comments…
 ├─ content/
 │  └─ copy.ts                      # placeholder copy
@@ -190,6 +196,7 @@ chestlyace.me/
 │  ├─ translate/                   # the instruction, request builder, structure check, limit and log (D97)
 │  ├─ cms.ts                       # creatives CMS client
 │  ├─ community/                   # cached reads, toPublicEvent, dates, story screens, video links (D98)
+│  ├─ darkroom/                    # messages, what holds one back, senders in memory, the pictures (D104)
 │  ├─ rekognition.ts               # finds faces in a picture, recognises nobody (D101)
 │  ├─ draft/                       # Draft with AI: focus from faces, the instruction, the checks, limit and log (D101)
 │  └─ blog/                        # markdown parsing/rendering, DEV client, session parser
@@ -257,6 +264,14 @@ Full schema and endpoints: `content-schema.md`.
   indexing as for the other sites. Set to `false`, the host still answers, but it is
   `noindex`, its `robots.txt` disallows all and no menu lists it.
 
+### darkroom — Postgres (D104)
+
+- Rows in `darkroom_messages` and `darkroom_settings` (`content-schema.md` §5c), cached with
+  the `darkroom` tag. Only answers the owner put on the page leave the admin.
+- The limit on messages and the blocks live in the memory of the one server process, on
+  purpose: nothing about a sender may outlive a day or reach a backup. With a second server
+  each would count for itself.
+
 ### blog — database and block editor (D83)
 
 - Posts are rows in `blog_posts` (`content-schema.md` §4), written in the admin's
@@ -279,6 +294,7 @@ Full schema and endpoints: `content-schema.md`.
   Screens: `design.md` §13.18–13.26 and §14.11.
 - Manages the Community events and settings (D98, `design.md` §14.31–14.32), with a first
   draft by AI on request (D101, `design.md` §13.89). It saves and publishes nothing itself.
+- Holds the Darkroom inbox: messages, answers, sharing and settings (D104, `design.md` §14.34).
 - Manages the **main site's data and the blog** (posts, comments, imports);
   creatives content is edited in the CMS's own studio.
 - **Auth** (replaces the old shared password compared with `===` and a JWT in
@@ -320,7 +336,7 @@ Full schema and endpoints: `content-schema.md`.
 | `COMMUNITY_DRAFT_DAILY_LIMIT` | Draft with AI | Drafts per 24 hours; default 20 (`content-schema.md` §5b) |
 | `CMS_*` | creatives | Depends on the CMS chosen |
 | `REVALIDATE_SECRET` | `/api/revalidate` | Shared with the CMS webhook |
-| `NEXT_PUBLIC_MAIN_URL`, `NEXT_PUBLIC_CREATIVES_URL`, `NEXT_PUBLIC_BLOG_URL`, `NEXT_PUBLIC_COMMUNITY_URL` | cross-site links | Override `lib/sites.ts` per environment |
+| `NEXT_PUBLIC_MAIN_URL`, `NEXT_PUBLIC_CREATIVES_URL`, `NEXT_PUBLIC_BLOG_URL`, `NEXT_PUBLIC_COMMUNITY_URL`, `NEXT_PUBLIC_DARKROOM_URL` | cross-site links | Override `lib/sites.ts` per environment |
 
 - `.env.example` is committed with every key and no values. Real values live in
   the server's `/srv/chestlyace/shared/env` (`hosting.md` §4) and a git-ignored
@@ -334,7 +350,7 @@ Full schema and endpoints: `content-schema.md`.
 ## 9. Deployment
 
 - One AWS EC2 `t3.small` (D94, replaces Vercel). Caddy serves HTTPS
-  for `chestlyace.me`, `admin.`, `creatives.`, `community.` (D98) and `blog.chestlyace.me`, redirects
+  for `chestlyace.me`, `admin.`, `creatives.`, `community.` (D98), `darkroom.` (D104) and `blog.chestlyace.me`, redirects
   `www`, and proxies to `next start` on port 3000 (systemd), which the firewalls
   keep closed to the internet. Setup and day-to-day: `hosting.md`.
 - Every push to `main` deploys: GitHub Actions (`.github/workflows/deploy.yml`)

@@ -637,6 +637,45 @@ Utilisez le [formulaire de contact]({contact}) de mon site principal.
       "Les événements tech où était Chestly Ace (Amahndong Chestly), en photos, en vidéo et en récits.",
   },
 
+  // La chambre noire (design.md §13.91–13.92, §14.33).
+  darkroom: {
+    seo: {
+      title: "Dites-le dans le noir",
+      description:
+        "Envoyez-moi un message sans nom. Je développe ceux auxquels je réponds.",
+      answer: "Touchez pour voir ma réponse",
+    },
+    titleTop: "Dites-le",
+    titleBottom: "dans le noir",
+    line: "Posez-moi une question, ou racontez-moi quelque chose.",
+    lightOn: "Allumer la lumière",
+    lightOff: "Éteindre la lumière",
+    field: "Votre message",
+    placeholder: "Écrivez ici",
+    count: "{count} caractères sur {limit}",
+    send: "Plonger dans le bac",
+    sending: "Ça plonge",
+    sent: "C’est dans le bac. Si je le développe, il sèchera sur le fil plus bas.",
+    again: "En écrire un autre",
+    website: "Laissez ce champ vide",
+    empty: "Écrivez d’abord quelque chose.",
+    tooMany: "Trop de messages sont arrivés. Réessayez plus tard.",
+    failed: "Ce n’est pas parti. Votre texte est toujours là, réessayez.",
+    closed: "Je ne prends pas de messages en ce moment. Revenez plus tard.",
+    honest:
+      "Pas de nom, pas de compte, et je ne vois jamais qui écrit. Mon serveur voit une adresse internet, comme tous les sites. Il en retient une copie brouillée pendant un jour au plus, contre le spam. Votre façon d’écrire peut quand même vous trahir.",
+    hung: "Sur le fil",
+    nothing: "Rien de développé pour l’instant.",
+    seeColour: "Tirez le cordon en haut pour les voir en couleur.",
+    seeRed: "Tirez le cordon pour revenir au rouge.",
+    answers: "Réponses",
+    yourTurn: "À vous",
+    home: "Mieux me connaître",
+    statusTitle: "Dites-moi quelque chose dans le noir",
+    statusInvite: "Pas besoin de nom. Je développe mes réponses.",
+    cardInvite: "Pas besoin de nom",
+  },
+
   seo: {
     main: {
       title: "{name} ({legalName}) — Ingénierie logicielle",
