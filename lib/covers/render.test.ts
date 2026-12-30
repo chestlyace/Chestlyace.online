@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CardData } from "./card";
 import { CARD_TEMPLATES } from "./card";
-import { loadArt, renderCard } from "./render";
+import { loadArt, renderCard, renderCover } from "./render";
 
 // Every template draws, for a post and a project, in English and French, with and
 // without art. Set CARD_OUT to a folder to keep the images and look at them, and
@@ -60,6 +60,22 @@ describe("renderCard", () => {
       }, 20_000);
     }
   }
+});
+
+describe("renderCover", () => {
+  it("draws every template at the cover's 16:9 (D106)", async () => {
+    for (const template of CARD_TEMPLATES) {
+      const response = await renderCover({ ...post, template });
+      const bytes = Buffer.from(await response.arrayBuffer());
+      expect([...bytes.subarray(0, 4)]).toEqual(PNG);
+      // A PNG's width and height follow its header.
+      expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+        1600, 900,
+      ]);
+      const out = process.env.CARD_OUT;
+      if (out) await writeFile(join(out, `${template}-cover.png`), bytes);
+    }
+  }, 60_000);
 });
 
 describe("the art layer", () => {

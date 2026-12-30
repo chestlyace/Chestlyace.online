@@ -13,6 +13,12 @@ export * from "./templates";
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
 
+// The card as a post's cover (D106): drawn at the cover frame's 16:9 (1200×675), then
+// scaled up to this.
+export const COVER_CARD_HEIGHT = 675;
+export const COVER_WIDTH = 1600;
+export const COVER_HEIGHT = 900;
+
 /** Everything a card shows. Built from a post or a project (`data.ts`). */
 export type CardData = {
   kind: "post" | "project";

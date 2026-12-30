@@ -121,6 +121,13 @@ describe("decideRoute", () => {
     },
   );
 
+  it("serves a card cover with no host, as next/image asks for it (D106)", () => {
+    for (const host of [null, "blog.chestlyace.me", "chestlyace.me"])
+      expect(
+        decideRoute({ ...base, host, pathname: "/api/covers/en/a-post/abc" }),
+      ).toMatchObject({ kind: "pass-through" });
+  });
+
   it("serves /api/revalidate on every host", () => {
     for (const host of [
       "chestlyace.me",
@@ -468,6 +475,7 @@ describe("isSharedDraftPath (D93)", () => {
     "/sites/blog/en/drafts/abc",
     "/sites/blog/fr/drafts/abc",
     "/sites/blog/en/drafts/abc/",
+    "/sites/blog/en/drafts/abc/cover",
   ])("is true for %s", (path) => {
     expect(isSharedDraftPath(path)).toBe(true);
   });

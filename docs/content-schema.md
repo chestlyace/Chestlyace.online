@@ -388,6 +388,7 @@ blog_posts
   cover_url         text                      -- Cloudinary address
   cover_alt         text                      -- empty = decorative
   cover_generated   boolean not null default false  -- cover_url is generated art (D95)
+  cover_card        boolean not null default false  -- the Share card is the cover, in place of cover_url (D106)
   card_template     text not null default 'field'   -- Share card: 'field' | 'pills' | 'light' (D95)
   tags              text[] not null default '{}'  -- lowercase kebab-case; no categories (Q16)
   status            text not null default 'draft'   -- 'draft' | 'published'

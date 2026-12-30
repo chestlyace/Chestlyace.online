@@ -119,55 +119,65 @@ export function PostDetails({
       {field("slug")}
       <div id="post-description">{field("description")}</div>
       {field("tags")}
-      <div className="grid gap-4">
-        {field("coverUrl")}
-        {details.coverUrl ? (
-          <>
-            <FormField
-              id={`${id}-cover-alt`}
-              label="Cover description"
-              optional
-              helper="For people who can't see the image."
-              error={errors.coverAlt}
-            >
-              <input
+      {details.coverCard ? (
+        <div className="grid gap-2">
+          <p className="text-sm font-medium text-foreground">Cover</p>
+          <p className="text-sm text-muted">
+            The card below is the cover. It follows the title, tags, date and
+            template.
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {field("coverUrl")}
+          {details.coverUrl ? (
+            <>
+              <FormField
                 id={`${id}-cover-alt`}
-                value={details.coverAlt}
-                onChange={(event) => onChange("coverAlt", event.target.value)}
-                className={cn(fieldControl, "h-12 px-4")}
-              />
-            </FormField>
-            <div>
-              <Button
-                variant="ghost"
-                size="sm"
-                magnetic={false}
-                onClick={() => {
-                  onChange("coverUrl", "");
-                  onChange("coverAlt", "");
-                }}
+                label="Cover description"
+                optional
+                helper="For people who can't see the image."
+                error={errors.coverAlt}
               >
-                Remove cover
-              </Button>
-            </div>
-          </>
-        ) : null}
-        <CoverGenerator
-          kind="post"
-          id={postId}
-          topic={{
-            title: details.title,
-            description: details.description,
-            tags: details.tags,
-          }}
-          value={details.coverUrl}
-          emptyHint="No cover yet: one is made when you publish."
-          onKeep={(url) => {
-            onChange("coverUrl", url);
-            onChange("coverAlt", "");
-          }}
-        />
-      </div>
+                <input
+                  id={`${id}-cover-alt`}
+                  value={details.coverAlt}
+                  onChange={(event) => onChange("coverAlt", event.target.value)}
+                  className={cn(fieldControl, "h-12 px-4")}
+                />
+              </FormField>
+              <div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  magnetic={false}
+                  onClick={() => {
+                    onChange("coverUrl", "");
+                    onChange("coverAlt", "");
+                  }}
+                >
+                  Remove cover
+                </Button>
+              </div>
+            </>
+          ) : null}
+          <CoverGenerator
+            kind="post"
+            id={postId}
+            topic={{
+              title: details.title,
+              description: details.description,
+              tags: details.tags,
+            }}
+            value={details.coverUrl}
+            emptyHint="No cover yet: one is made when you publish."
+            onKeep={(url) => {
+              onChange("coverUrl", url);
+              onChange("coverAlt", "");
+            }}
+          />
+        </div>
+      )}
 
       <CardTemplateField
         value={details.cardTemplate}
@@ -180,6 +190,10 @@ export function PostDetails({
           tags: details.tags,
           date: details.publishedAt,
           readingMinutes,
+        }}
+        cover={{
+          used: details.coverCard,
+          onChange: (used) => onChange("coverCard", used),
         }}
       />
 

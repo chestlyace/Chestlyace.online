@@ -129,6 +129,7 @@ const DEFAULTS = {
   status: "draft",
   commentsEnabled: true,
   cardTemplate: "field",
+  coverCard: false,
 };
 
 export async function createPost(
@@ -193,6 +194,8 @@ export async function updatePost(
   // Generated art is marked by its address (D95): a new cover clears or sets it.
   if (rest.coverUrl !== undefined)
     changes.coverGenerated = isGeneratedArt(rest.coverUrl);
+  // A new cover image takes the Share card's place, unless the card is asked for (D106).
+  if (rest.coverUrl && rest.coverCard === undefined) changes.coverCard = false;
   if (publishedAt !== undefined)
     changes.publishedAt = publishedAt ? new Date(publishedAt) : null;
   // Going live for the first time stamps the date; unpublishing keeps it, so a
@@ -244,6 +247,8 @@ export async function duplicatePost(
       content: source.content,
       coverUrl: source.coverUrl,
       coverAlt: source.coverAlt,
+      coverCard: source.coverCard,
+      cardTemplate: source.cardTemplate,
       tags: source.tags,
       commentsEnabled: source.commentsEnabled,
       canonicalUrl: null,

@@ -12,5 +12,5 @@ export async function GET(
   const { lang, slug } = await params;
   if (!isLang(lang)) return new Response("Not found", { status: 404 });
   const page = await getCachedPost(slug, lang);
-  return cardResponse(request, page && postCard(page));
+  return cardResponse(request, page && postCard(page.post));
 }

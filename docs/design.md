@@ -1699,6 +1699,7 @@ as plain text) → **title row** (Bebas title, `arrow-up-right` at the right edg
 | Property | Value |
 |---|---|
 | Cover frame | Aspect `16 / 9`, radius `xl` (28px; `lg` on phones), `surface` fill, image `object-fit: cover` |
+| The Share card as the cover (D106) | The post's Share card (§13.72) drawn at 16:9, chosen per post in the editor (§13.73) |
 | No cover | The `surface` frame with the post's title in Bebas `display-lg`, `muted`, centred (as the project card, §13.10) |
 | Cover → meta | 20px |
 | Meta line | `label` step, `muted`, parts separated by " · " |
@@ -2468,7 +2469,8 @@ Our own editor (D83), in the admin's plain, functional style (§13.18).
 1. **Post details**: the title (a large text field), the description, the address
    (slug, following the title as in §13.21), tags (tag list, §13.21, lowercase
    kebab-case), the cover (the upload field, §13.22, plus "Remove cover", and the
-   cover generator with the Card template, §13.73, D95),
+   cover generator with the Card template, §13.73, D95, and "Use as cover" under the
+   card, D106),
    and a **Settings** disclosure: published date, comments on/off, canonical
    address, series name.
 2. **Tabs:** **Write** · **Preview** · **Markdown** (and **Feedback**, §13.71, once a
@@ -3374,7 +3376,8 @@ name; Delete is labelled "Delete feedback from <name>".
 **Purpose.** The 1200×630 image a blog post or a project shows when its link is
 shared (LinkedIn, X, Slack, WhatsApp…): its Open Graph and Twitter image (D95). It is
 drawn by code on request, from the post's or project's current fields, so it always
-matches the title. It is never shown on the site's own pages.
+matches the title. On the site's own pages it is shown only where a post takes it as its
+cover ("As a post's cover", below; D106).
 
 **References.** Owner-supplied, 2026-11-29 (images, described and not committed): a "this week in
 design" newsletter card (mesh gradient, small labels in three corners, a huge title,
@@ -3486,6 +3489,21 @@ cached for a year (`immutable`), any other for five minutes. Twitter's card
 becomes `summary_large_image`. A draft, an unpublished project or an unknown slug
 answers 404. Shared drafts (§14.27) keep their current preview.
 
+**As a post's cover** (D106). A post can take its card as its cover (**Use as cover**,
+§13.73): in the post list (§13.27), on its page (§14.14) and on its shared draft (§14.27).
+
+- It is the same drawing at 1200×675, so the cover's 16:9 frame crops nothing: what sits
+  at the top and bottom keeps its distance from the edge, and the title of Pills moves
+  down with the middle. It is drawn at 1600×900 and sent through `next/image`, which gives
+  each screen a WebP of the right size.
+- It follows the post like the link preview does: a change to the title, the tags, the
+  date or the template changes the cover, and a French page shows the French card.
+- Such a card shows the code-drawn field, never the post's cover image, so it is never
+  drawn inside itself. The post's own link preview is the same card.
+- It is served at `/api/covers/<lang>/<slug>/<fingerprint>`; only the current fingerprint
+  answers. A draft's is at `/drafts/<token>/cover`, never cached, with no date or number.
+- It is decorative (`alt=""`): it only repeats the title and tags beside it.
+
 **Accessibility.** `og:image:alt` is the title. The text on every template keeps at
 least 4.5:1 over its background, and the Light date (large text) at least 3:1, worked
 out for white at the brightest point of the art layer above.
@@ -3516,6 +3534,14 @@ states (§13.66).
    form's current, unsaved values (`POST /api/admin/share-card/preview`, 500ms after
    the last change).
 
+4. **Use as cover** (posts only, D106): a secondary `sm` Button with a Lucide `image` icon
+   under the card's preview. Pressed, the card is the post's cover (§13.72): the button
+   reads **Stop using as cover** (ghost), the line above the preview reads "The picture
+   shown when the link is shared, and the post's cover.", and the upload field and the
+   generator give way to "The card below is the cover. It follows the title, tags, date
+   and template." An image that was in the field stays with the post and comes back when
+   the card stops being the cover. Like Keep, it changes the form, and Save stores it.
+
 The existing "Use a generated cover" button (§13.48) becomes **Remove cover**, and the
 empty field's helper reads "No cover yet: one is made when you publish." (project:
 "No image yet: one is made when you publish the project.").
@@ -3537,7 +3563,8 @@ published, **with its cover or image field empty**, it is published at once and 
 art is made right after (`after()`): uploaded, saved to the entry, and the pages
 revalidated. The admin shows the toast (§13.24) "Published. A cover is being made." (project:
 "Published. An image is being made."). If it fails, nothing changes: the post keeps the "no cover" frame (§13.27) and the
-card keeps the code-drawn field. It never runs for an entry that has an image.
+card keeps the code-drawn field. It never runs for an entry that has an image, or for a
+post whose cover is its Share card (D106).
 
 **Motion.** The result panel and the card preview fade in (200ms); swapping the
 template cross-fades the preview (150ms). Reduced motion: no fades.

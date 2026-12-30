@@ -3,6 +3,7 @@ import { Link } from "@/components/shared/Link";
 import { cn } from "@/lib/cn";
 import { metaParts } from "@/lib/blog/format";
 import type { PostSummary } from "@/lib/blog/data";
+import { PostCover, hasCover } from "./PostCover";
 import { Container } from "@/components/shared/Container";
 import { Tag } from "@/components/shared/Tag";
 import { getMessages } from "@/content/messages";
@@ -37,11 +38,10 @@ export function PostItem({
             data-post-media
             className="relative aspect-[16/9] overflow-hidden rounded-lg bg-tile sm:rounded-xl"
           >
-            {post.coverUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- Cloudinary or site address
-              <img
+            {hasCover(post) ? (
+              <PostCover
                 data-post-image
-                src={post.coverUrl}
+                post={post}
                 alt=""
                 loading="lazy"
                 className="size-full object-cover transition-transform duration-[600ms] ease-out group-hover/post:scale-[1.04] motion-reduce:transition-none"

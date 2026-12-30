@@ -4,7 +4,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as schema from "@/db/schema";
 import type { Database } from "@/lib/db";
-import { createPost, getPost } from "./blogApi";
+import { createPost, getPost, updatePost } from "./blogApi";
 import { exportPost, findArticles, importArticles } from "./devtoApi";
 
 let db: Database;
@@ -166,6 +166,21 @@ describe("exportPost", () => {
         postUrl,
       }),
     ).toMatchObject({ ok: false, status: 400 });
+  });
+
+  it("sends the Share card as the cover once the post is live (D106)", async () => {
+    const post = await made({ coverCard: true });
+    const image = async () => {
+      const send = sender();
+      await exportPost(db, send as never, "K", post.id, {
+        publish: false,
+        postUrl,
+      });
+      return JSON.parse(String(send.mock.calls[0][1]?.body)).article.main_image;
+    };
+    expect(await image()).toBeUndefined();
+    await updatePost(db, post.id, { status: "published" });
+    expect(await image()).toBe("https://blog.test/mine/og.png");
   });
 
   it("creates a draft on DEV with the canonical address, then updates the same article", async () => {

@@ -10,6 +10,8 @@ export type PostDetails = {
   tags: string[];
   coverUrl: string;
   coverAlt: string;
+  /** The Share card is the cover, in place of `coverUrl` (design.md §13.73, D106). */
+  coverCard: boolean;
   /** The Share card's template (design.md §13.72). */
   cardTemplate: CardTemplate;
   /** A date, `2026-10-07`, or empty. */
@@ -56,6 +58,7 @@ export const EMPTY_DETAILS: PostDetails = {
   tags: [],
   coverUrl: "",
   coverAlt: "",
+  coverCard: false,
   cardTemplate: "field",
   publishedAt: "",
   commentsEnabled: true,
@@ -71,6 +74,7 @@ type Row = {
   tags: string[];
   coverUrl: string | null;
   coverAlt: string | null;
+  coverCard?: boolean | null;
   cardTemplate?: string | null;
   status: string;
   publishedAt: string | Date | null;
@@ -94,6 +98,7 @@ export function snapshotOf(row: Row): PostSnapshot {
       tags: row.tags,
       coverUrl: row.coverUrl ?? "",
       coverAlt: row.coverAlt ?? "",
+      coverCard: row.coverCard === true,
       cardTemplate: cardTemplateOf(row.cardTemplate),
       publishedAt: published,
       commentsEnabled: row.commentsEnabled,
@@ -151,6 +156,7 @@ export function bodyOf(snapshot: PostSnapshot): Record<string, unknown> {
     tags: details.tags,
     coverUrl: blankToNull(details.coverUrl),
     coverAlt: blankToNull(details.coverAlt),
+    coverCard: details.coverCard,
     cardTemplate: details.cardTemplate,
     publishedAt: blankToNull(details.publishedAt),
     commentsEnabled: details.commentsEnabled,

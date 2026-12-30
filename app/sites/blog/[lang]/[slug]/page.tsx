@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { Reveal } from "@/components/shared/Reveal";
 import { Comments } from "@/components/blog/comments/Comments";
 import { Newsletter } from "@/components/blog/Newsletter";
+import { PostCover, hasCover } from "@/components/blog/PostCover";
 import { PostHeader } from "@/components/blog/PostHeader";
 import { ReactionBar } from "@/components/blog/ReactionBar";
 import { siteUrl } from "@/lib/sites";
@@ -44,8 +45,8 @@ export async function generateMetadata({
       title: post.title,
     }),
     description: post.description,
-    image: post.coverUrl,
-    card: { path: cardPath(postCard(page)), alt: post.title },
+    image: post.coverCard ? null : post.coverUrl,
+    card: { path: cardPath(postCard(post)), alt: post.title },
     canonical: post.canonicalUrl,
     article: {
       publishedTime: post.publishedAt,
@@ -91,11 +92,10 @@ export default async function PostPage({
           </p>
         )}
 
-        {post.coverUrl && (
+        {hasCover(post) && (
           <Reveal y={24} className="mt-12">
-            {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary or site address */}
-            <img
-              src={post.coverUrl}
+            <PostCover
+              post={post}
               alt={post.coverAlt ?? ""}
               className="aspect-[16/9] w-full rounded-lg bg-tile object-cover sm:rounded-xl"
             />

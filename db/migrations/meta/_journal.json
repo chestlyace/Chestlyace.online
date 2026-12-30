@@ -169,6 +169,13 @@
       "when": 1798621606772,
       "tag": "0023_darkroom",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798638767423,
+      "tag": "0024_card_cover",
+      "breakpoints": true
     }
   ]
 }

@@ -447,6 +447,7 @@ const blogPostBase = z
       .string({ error: "The post's text is missing." })
       .max(200_000, "The post is too long."),
     coverUrl: optionalImage,
+    coverCard: z.boolean({ error: "Choose on or off." }),
     cardTemplate: cardTemplate,
     coverAlt: z.preprocess(
       clean,

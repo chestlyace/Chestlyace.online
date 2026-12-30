@@ -13,6 +13,9 @@ const summary = (
   description: `About ${slug} & more`,
   coverUrl: null,
   coverAlt: null,
+  coverCard: false,
+  cardTemplate: "field",
+  number: 1,
   tags: ["nextjs", "web"],
   publishedAt: "2026-10-20T09:00:00Z",
   updatedAt: "2026-11-02T10:00:00Z",
@@ -25,7 +28,6 @@ const summary = (
 const post = (extra: Partial<Post> = {}): Post => ({
   ...summary("hello"),
   content: "x",
-  cardTemplate: "field",
   canonicalUrl: null,
   commentsEnabled: true,
   likeCount: 0,
@@ -60,6 +62,15 @@ describe("blogPostingJsonLd", () => {
         origin,
       ).url,
     ).toBe("https://dev.to/me/hello");
+  });
+
+  it("gives the Share card's address when the card is the cover (D106)", () => {
+    expect(blogPostingJsonLd(post({ coverCard: true }), origin).image).toBe(
+      `${origin}/hello/og.png`,
+    );
+    expect(
+      blogPostingJsonLd(post({ coverCard: true, lang: "fr" }), origin).image,
+    ).toBe(`${origin}/fr/hello/og.png`);
   });
 
   it("leaves out an image and keywords it doesn't have", () => {

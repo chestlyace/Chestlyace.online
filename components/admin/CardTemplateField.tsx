@@ -1,6 +1,8 @@
 "use client";
 
+import { Image as ImageIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Button } from "@/components/shared/Button";
 import { cn } from "@/lib/cn";
 import {
   CARD_TEMPLATES,
@@ -24,15 +26,18 @@ const DEBOUNCE_MS = 500;
 
 // The Card template control (design.md §13.73, D95): Field · Pills · Light as a radio
 // group, and the Share card drawn beneath it at half size from the form's unsaved
-// values, 500ms after the last change.
+// values, 500ms after the last change. A post can take the card as its cover (D106).
 export function CardTemplateField({
   value,
   onChange,
   preview,
+  cover,
 }: {
   value: CardTemplate;
   onChange: (value: CardTemplate) => void;
   preview: CardPreviewInput;
+  /** Whether the card is the entry's cover, where it can be one. */
+  cover?: { used: boolean; onChange: (used: boolean) => void };
 }) {
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -130,7 +135,9 @@ export function CardTemplateField({
         ))}
       </div>
       <p className="text-sm text-muted">
-        The picture shown when the link is shared.
+        {cover?.used
+          ? "The picture shown when the link is shared, and the post's cover."
+          : "The picture shown when the link is shared."}
       </p>
       <div className="aspect-[1200/630] w-full max-w-[600px] overflow-hidden rounded-md bg-surface shadow-[inset_0_0_0_1px_var(--border)]">
         {image ? (
@@ -150,6 +157,19 @@ export function CardTemplateField({
         <p role="status" className="text-sm text-danger">
           Couldn&apos;t draw the preview. It will try again on the next change.
         </p>
+      )}
+      {cover && (
+        <div>
+          <Button
+            variant={cover.used ? "ghost" : "secondary"}
+            size="sm"
+            magnetic={false}
+            onClick={() => cover.onChange(!cover.used)}
+          >
+            {!cover.used && <ImageIcon aria-hidden="true" />}
+            {cover.used ? "Stop using as cover" : "Use as cover"}
+          </Button>
+        </div>
       )}
     </div>
   );
