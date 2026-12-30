@@ -1,4 +1,5 @@
-import type { Flow } from "./blocks";
+import type { Calculator, Flow } from "./blocks";
+import { plansOf, quote, usageOf } from "./calculator";
 import {
   blockToMarkdown,
   markdownToBlocks,
@@ -44,6 +45,11 @@ export const EXPORT_NOTES: Record<string, { name: string; written: string }> = {
   quiz: {
     name: "Quiz",
     written: "a Quiz heading with the questions and the right answers marked",
+  },
+  calculator: {
+    name: "Calculator",
+    written:
+      "a table of the monthly cost of each size, with a link to the calculator on the blog",
   },
   session: {
     name: "Agent session",
@@ -111,6 +117,47 @@ function flowList(flow: Flow): string {
     "",
     ...boxes,
     ...(arrows.length ? ["", "Arrows:", "", ...arrows] : []),
+  ].join("\n");
+}
+
+const COMMITMENT = {
+  none: "no commitment",
+  year1: "a one-year commitment",
+  year3: "a three-year commitment",
+};
+
+// The first example's month for every size: DEV readers get the comparison, and a
+// link to the calculator itself. A size with no price for the example's commitment is
+// counted without one, as in the calculator, and says so.
+function calculatorTable(data: Calculator, postUrl: string): string {
+  const [example] = data.examples;
+  const row = (cells: string[]) =>
+    `| ${cells.map((cell) => cell.replace(/\|/g, "\\|")).join(" | ")} |`;
+  const money = (value: number) => `$${value.toFixed(2)}`;
+  return [
+    ...(data.title ? [`**${data.title}**`, ""] : []),
+    row([data.sizeName, `${data.parts} per month`, `${data.bundle} per month`]),
+    row(["---", "---", "---"]),
+    ...data.sizes.map((size, index) => {
+      const plan = plansOf(data, index).includes(example.plan)
+        ? example.plan
+        : "none";
+      const { partsTotal, bundleTotal } = quote(data, {
+        ...usageOf(example),
+        size: index,
+        plan,
+      });
+      return row([
+        size.label,
+        plan === example.plan
+          ? money(partsTotal)
+          : `${money(partsTotal)} (${COMMITMENT.none})`,
+        money(bundleTotal),
+      ]);
+    }),
+    "",
+    `*For ${example.hours} hours, ${example.out} GB out, ${example.in} GB in, a ${example.disk} GB disk and ${COMMITMENT[example.plan]}. [Try your own numbers in the calculator on the blog](${postUrl}).*`,
+    ...(data.note ? ["", `*${data.note}*`] : []),
   ].join("\n");
 }
 
@@ -221,6 +268,8 @@ export function blockForDev(block: EditorBlock, postUrl: string): string {
             .join("\n\n"),
         ),
       ].join("\n\n");
+    case "calculator":
+      return calculatorTable(block.data, postUrl);
     case "session":
       return block.sessionId
         ? `*An agent session is replayed on the blog: [see it here](${postUrl}).*`

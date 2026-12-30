@@ -4,6 +4,7 @@ import type * as Data from "@/lib/blog/blocks";
 import { layoutFlow } from "@/lib/blog/flowLayout";
 import { renderMarkdown, type Components } from "@/lib/blog/markdown";
 import { tokenize } from "@/lib/blog/tokens";
+import { Calculator } from "./Calculator";
 import { CodeGroup } from "./CodeGroup";
 import { Compare } from "./Compare";
 import { Diff } from "./Diff";
@@ -166,6 +167,15 @@ export async function Block({
         })),
       );
       return <Quiz questions={questions} />;
+    }
+    case "calculator": {
+      const calculator = data as Data.Calculator;
+      return (
+        <Calculator
+          data={calculator}
+          note={calculator.note ? await inline(calculator.note) : null}
+        />
+      );
     }
     case "session":
       return <SessionBlock data={data as Data.Session} />;

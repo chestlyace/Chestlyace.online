@@ -198,6 +198,8 @@ const EXAMPLES: Record<string, string> = {
   terminal:
     '```terminal title="zsh"\n# a comment\n$ cd ~/Projects\n$ echo $X\n/Users/alex/.claude\n```',
   flow: "```flow\n[org|icon:cloud|style:teal|desc:The company|pos:240,0] Organization\n[proj|group|dir:v|pos:20,200] production\n[api|parent:proj] api\n\norg --> api : contains\n```",
+  calculator:
+    "```calculator\ntitle: One server\nparts: EC2\nbundle: Lightsail\naddress: 0.005\ndisk: 0.08\ntransfer: 0.09\nfree-transfer: 100\nbundle-disk: 0.1\nbundle-transfer: 0.09\nexample: Always on | 2 GB | 730 | 50 | 0 | 30 | none\n| Memory | Type | Per hour | 1 year | 3 years | Bundle | Disk | Transfer |\n| 2 GB | t3.small | 0.0208 | 0.012 |  | 12 | 60 | 3072 |\n```",
   quiz: "```quiz\nQ: Which variable?\n) A flag\n*) CLAUDE_CONFIG_DIR\n) The last login\nE: It points the tool at a config directory.\n---\nQ: Two?\n*) Yes\n) No\n```",
 };
 

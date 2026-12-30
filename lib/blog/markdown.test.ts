@@ -101,6 +101,25 @@ describe("renderMarkdown", { timeout: 30_000 }, () => {
     expect(out).not.toContain("<script");
     expect(out).not.toContain("<b>");
   });
+
+  it("marks a table that is too wide for a phone, and names its cells", async () => {
+    const wide = await html(
+      "| Plan | Memory | Disk | Price |\n|---|---|---|---|\n| Small | 2 GB | 60 GB | **$12** |",
+    );
+    expect(wide).toContain('<table data-layout="cards">');
+    expect(wide).toContain("<td>Small</td>");
+    expect(wide).toContain('<td data-label="Memory">2 GB</td>');
+    expect(wide).toContain('<td data-label="Price"><strong>$12</strong></td>');
+    const long = await html(
+      "| Part | What it does | Price |\n|---|---|---|\n| Disk | Keeps your files when the server stops | $2 |",
+    );
+    expect(long).toContain('data-layout="cards"');
+    const short = await html(
+      "| Part | Sum | Price |\n|---|---|---|\n| Disk | $0.08 × 30 GB | $2.40 |",
+    );
+    expect(short).toContain("<table>");
+    expect(short).not.toContain("data-label");
+  });
 });
 
 describe("rich blocks", { timeout: 30_000 }, () => {

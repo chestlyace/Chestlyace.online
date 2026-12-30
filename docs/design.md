@@ -485,7 +485,8 @@ content components — PR #22 (issue #21).
 [Steps](#1338-steps) · [Compare](#1339-compare) · [File tree](#1340-file-tree) ·
 [Typewriter code](#1341-typewriter-code) · [Code group](#1342-code-group) ·
 [Diff](#1343-diff) · [Terminal](#1344-terminal) · [Flow canvas](#1345-flow-canvas) ·
-[Quiz](#1346-quiz) · [Agent session](#1347-agent-session); **admin** (§13.48–13.50):
+[Quiz](#1346-quiz) · [Agent session](#1347-agent-session) ·
+[Calculator](#1390-calculator) (§13.90, D103); **admin** (§13.48–13.50):
 [Blog editor](#1348-blog-editor) · [DEV import and export](#1349-dev-import-and-export) ·
 [Comment moderation](#1350-comment-moderation). The custom markdown they read and
 write is in [`blog-markdown.md`](./blog-markdown.md).
@@ -1777,21 +1778,32 @@ for review**, built from the existing steps):
 | Inline code | JetBrains Mono at 0.9em, `surface` fill (`surface-raised` on `background-alt`), padding 2px 6px, radius `sm` |
 | Horizontal rule | 1px `border`, 48px above and below |
 | Image / figure | Full column width, radius `lg`, `surface` fill while loading; a caption in `sm`, `muted`, 12px below; images may be wider than the column up to the wide container on `lg+` when marked wide (`#wide`) |
-| Table | In a wrapper that scrolls sideways; header row in mono `label` `muted`; 1px `border` lines between rows; cells padded 12px 16px; no zebra stripes |
+| Table | In a wrapper that scrolls sideways; header row in mono `label` `muted`; 1px `border` lines between rows; cells padded 12px 16px; no zebra stripes. In a narrow column, see Tables on a phone below |
 | Footnotes | Not supported at launch |
 
 - Code blocks are §13.30; callouts §13.31; the rich blocks are §13.38–13.47 — all are custom blocks of `docs/blog-markdown.md`.
 - Light and dark use the same tokens; nothing is a raw colour.
 
+**Tables on a phone** (owner, 2026-12-30, D103). Where the column is narrower than 576px
+(a container query, so the admin's preview does the same), a table never needs a
+sideways scroll to be read:
+
+| Table | In a narrow column |
+|---|---|
+| Two columns, or three with no cell over 24 characters | Stays a table: the text wraps, cells padded 12px 10px, the outer cells flush with the text |
+| Any other | Each row is a card: `tile` fill, radius `md`, padding 16px, 12px apart. The first cell is the card's title, semibold; the others sit two to a line (16px between, 12px above), each under its column's heading in mono `label` `muted` |
+
 **Motion.** Prose does not animate on its own; images and figures fade in as they
 load (200ms). The heading anchor's `#` fades (150ms).
 
 **Responsive.** The same sizes; images, tables and code blocks never push the
-page sideways (they scroll inside themselves).
+page sideways (code, and a table on a wide column, scroll inside themselves).
 
 **Accessibility.** Headings keep their order (`h2` under the page's `h1`); the
 build warns about a skipped level. Images need `alt` text (the build fails on an
 image with none, unless it is marked decorative). Links never rely on colour alone.
+A table keeps its table roles in both layouts, and the headings repeated in the cards are
+hidden from screen readers, which already say them.
 
 **Approved in:** the Phase 9a PR (issue #61).
 
@@ -2181,10 +2193,16 @@ the row.
 **Motion.** Rows fade up 8px with a 60ms stagger when the block enters (400ms
 `ease-out`); the recommended column's tint fades in after the last row (300ms).
 
-**Responsive.** The table scrolls sideways inside the card on phones with the first
-column sticky and a soft fade at the scrolling edge.
+**Responsive** (owner, 2026-12-30, D103). In a column narrower than 576px nothing scrolls
+sideways. The recommended option is named once at the top (its Tag and name beside a 2px
+`primary` rule); each row is then a semibold heading with its options under it, each under
+its name in mono `label` (`muted`; the recommended one `primary-text`), with a 1px `border`
+line and 16px between rows. Two options sit side by side, 16px apart; three or more are
+read one under the other. Wider, the table is as above, scrolling inside the card with the
+first column sticky when it does not fit.
 
-**Accessibility.** A real `<table>` with `<th scope>`; the scroll area is focusable
+**Accessibility.** A real `<table>` with `<th scope>`, and its roles in both layouts; the
+names repeated in the narrow one are hidden from screen readers; the scroll area is focusable
 (`tabindex="0"`) and labelled by the title; "Recommended" is text.
 
 **Approved in:** the Phase 9a PR (issue #61).
@@ -2469,7 +2487,7 @@ grouped:
 |---|---|
 | Text | Paragraph, Heading, Quote, List, Callout, Divider |
 | Media | Image, Code, Code group, Diff |
-| Interactive | Steps, Compare, File tree, Terminal, Typewriter code, Quiz, Flow canvas |
+| Interactive | Steps, Compare, File tree, Terminal, Typewriter code, Quiz, Flow canvas, Calculator |
 | Agent | Agent session |
 | Advanced | Raw markdown |
 
@@ -2493,6 +2511,7 @@ in):
 | Compare | A small grid: add or remove rows and columns, the first row is the header, choose the recommended column, title |
 | Quiz | Questions: the question, the options (a radio marks the right one, 2–4 options), the explanation; add and reorder questions |
 | Flow canvas | See below |
+| Calculator | Title; the two services with their rates; what a size is; the sizes and the examples as cards you reorder; the note. Prices are typed as numbers |
 | Agent session | See below |
 | Raw markdown | A mono text area (an escape hatch; checked on save) |
 
@@ -4190,6 +4209,56 @@ stays on the button; the links of Please check move it to the picture. Marks are
 colour alone.
 
 **Approved in:** the Phase 15a PR (issue #234).
+
+### 13.90 Calculator
+
+**Purpose.** Lets a reader price one server for a month, bought in parts and as a bundle,
+with their own numbers (`calculator`, D103).
+
+**Anatomy.** A card: mono `label` "CALCULATOR" and the title (`h3` step) → the examples as
+pills → the controls (size, hours, traffic out and in, disk, commitment) → the answer in a
+panel: a sentence naming the cheaper one and by how much, a sentence on when that changes,
+two bars and a table of the parts → the note.
+
+**Values.**
+
+| Part | Value |
+|---|---|
+| Card | `tile`, radius `lg`, padding 20px (24px from `sm`), 40px above and below |
+| Example | A pill, 44px tall minimum, `surface-raised`, 1px `border`, `sm`, 8px apart; border `muted` at 50% on hover |
+| Size, commitment | Radio buttons as boxes: 44px tall, 52px wide minimum, radius `md`, `surface-raised`, 1px `border`; chosen: `primary` fill, `primary-foreground` text |
+| Slider | The browser's own range input in `primary`, 44px tall, its label at the left and its value in words at the right, `muted` |
+| Answer | `surface-raised` panel, radius `md`, padding 16px (20px from `sm`); the sentence in the `h3` step |
+| Bars | One a service, to the same scale, 24px tall, 2px between parts, 4px radius at the far end, the total at the right |
+| Table | Server, disk, address, traffic and total for both; a 10px colour key beside each part; figures in tabular numerals |
+| Colours | `--cost-server`, `--cost-disk`, `--cost-address`, `--cost-traffic` (below), used for bars and keys only, never text |
+
+| Token | Light | Dark |
+|---|---|---|
+| `--cost-server` | `#2563eb` | `#3b82f6` |
+| `--cost-disk` | `#c2410c` | `#c2410c` |
+| `--cost-address` | `#0d9488` | `#0d9488` |
+| `--cost-traffic` | `#7c3aed` | `#8b5cf6` |
+
+**The sums.** A month is 730 hours. Parts: the server's hours (a commitment is paid all
+month), the disk, the address all month, and the traffic out past the free amount. Bundle:
+its price, the disk past what it includes, and the traffic past what it includes, where
+traffic both ways uses the amount up and only traffic out is charged. A difference under
+$0.50 reads as "about the same".
+
+**Behaviour.** It opens on the first example. A size with no price for a commitment does
+not offer it. Nothing is fetched, saved or sent.
+
+**Motion.** The bars change width in 300ms `ease-out`. Reduced motion: instant.
+
+**Responsive.** One column; traffic out and in side by side from `sm`.
+
+**Accessibility.** Native radio buttons and sliders with their values in words; the answer
+is a `role="status"`; the bars are hidden from screen readers because the table has every
+figure; each part is named in text, never by colour alone. The four colours were checked
+for colour blindness and for 3:1 against the panel in both themes.
+
+**Approved in:** the pull request of issue #244.
 
 ## 14. Page and section specs
 

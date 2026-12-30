@@ -34,6 +34,7 @@ import {
   QuoteForm,
   RawForm,
 } from "./blockForms";
+import { CalculatorForm } from "./CalculatorForm";
 import { FlowEditor } from "./FlowEditor";
 import { SessionForm } from "./SessionForm";
 import { InsertButton, InsertMenu } from "./InsertMenu";
@@ -64,6 +65,7 @@ const NAMES: Record<BlockType, string> = {
   typewriter: "Typewriter code",
   quiz: "Quiz",
   flow: "Flow canvas",
+  calculator: "Calculator",
   session: "Agent session",
   raw: "Raw markdown",
 };
@@ -161,6 +163,13 @@ function Form({
     case "flow":
       return (
         <FlowEditor
+          data={block.data}
+          onChange={(data) => onChange({ ...block, data })}
+        />
+      );
+    case "calculator":
+      return (
+        <CalculatorForm
           data={block.data}
           onChange={(data) => onChange({ ...block, data })}
         />

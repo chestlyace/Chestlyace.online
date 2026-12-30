@@ -74,7 +74,8 @@ highlight: 3
 ```
 ````
 
-Visual: `design.md` §13.39. (A plain GFM table stays a plain table, §13.29.)
+Visual: `design.md` §13.39. (A plain GFM table stays a plain table, §13.29.) Both turn into
+a layout that needs no sideways scrolling on a phone, with nothing to write for it.
 
 ### `filetree`
 
@@ -202,6 +203,51 @@ E: CLAUDE_CONFIG_DIR points the tool at a config directory with its own login.
 
 Visual: `design.md` §13.46.
 
+### `calculator`
+
+What one server costs a month, bought in parts (each part billed on its own) and as a
+bundle (one price). First the settings, one a line, then the table of sizes. All prices
+are in US dollars, and you write them: nothing is fetched, so a new price is an edit to
+the post.
+
+| Line | What it is |
+|---|---|
+| `title:` | Optional |
+| `parts:`, `bundle:` | The two services' names |
+| `address:` | A public address, an hour (parts) |
+| `disk:`, `bundle-disk:` | A GB of disk a month; for the bundle, past the disk it includes |
+| `transfer:`, `bundle-transfer:` | A GB of traffic out; for the bundle, past the traffic it includes |
+| `free-transfer:` | GB out a month that the parts give free |
+| `example:` | A button that fills the calculator in: name, size, hours a month (up to 730), GB out, GB in, GB of disk, and `none`, `year1` or `year3`. At least one; the calculator opens on the first |
+| `note:` | Optional small print, e.g. where the prices come from and when you checked them |
+
+The table's columns are read by their place: the size, its type, its price an hour, its
+price an hour with a one-year and a three-year commitment (either may be empty), the
+bundle's price a month, and the disk and the traffic (GB) in it. The first heading names
+the choice of size.
+
+````text
+```calculator
+title: What would your server cost?
+parts: EC2
+bundle: Lightsail
+address: 0.005
+disk: 0.08
+transfer: 0.09
+free-transfer: 100
+bundle-disk: 0.1
+bundle-transfer: 0.09
+example: Always on | 2 GB | 730 | 50 | 0 | 30 | none
+example: Office hours | 2 GB | 160 | 50 | 0 | 30 | none
+note: Linux prices for one Region, checked in December 2026.
+| Memory | Type | Per hour | 1 year | 3 years | Bundle per month | Disk GB | Transfer GB |
+| 2 GB | t3.small | 0.0208 | 0.012 | 0.008 | 12 | 60 | 3072 |
+| 4 GB | t3.medium | 0.0416 | 0.025 | 0.017 | 24 | 80 | 4096 |
+```
+````
+
+Visual: `design.md` §13.90.
+
 ### `session`
 
 An agent session (Claude Code). The body is empty; the session itself is stored
@@ -259,6 +305,7 @@ blocks are written out as their plain equivalents:
 | `terminal` | A ` ```console ` fence |
 | `flow` | A PNG snapshot of the canvas (uploaded to Cloudinary at export time, wording in the final spec), with a text list of its boxes and arrows as the alt text |
 | `quiz` | A "Quiz" heading and the questions with the right answers marked |
+| `calculator` | A table of what each size costs a month for the first example, with a link to the calculator on the blog |
 | `session` | A short summary and a link to the full replay on the blog |
 | `callout` | A blockquote starting with the type in bold |
 

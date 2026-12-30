@@ -55,18 +55,62 @@ function A({ href = "", children }: ComponentProps<"a">) {
   );
 }
 
-function Table({ label, children }: { label: string; children?: ReactNode }) {
+// A table's roles are written out because the narrow layout changes how its parts are
+// displayed, and some browsers then stop calling them a table.
+function Table({
+  label,
+  "data-layout": layout,
+  children,
+}: {
+  label: string;
+  "data-layout"?: string;
+  children?: ReactNode;
+}) {
   return (
     <div
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="my-8 max-w-full overflow-x-auto outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      data-layout={layout}
+      className="@container/table my-8 max-w-full overflow-x-auto outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <table className="w-full min-w-max border-collapse text-left text-[0.9375rem]">
+      <table
+        role="table"
+        className="w-full min-w-max border-collapse text-left text-[0.9375rem] @max-xl/table:min-w-0 cards:block"
+      >
         {children}
       </table>
     </div>
+  );
+}
+
+// A cell of a table that turns into cards shows its column's heading above it there.
+// A screen reader already says the heading, so this one is hidden from it.
+function Cell({
+  "data-label": label,
+  children,
+  ...rest
+}: ComponentProps<"td"> & { "data-label"?: string }) {
+  return (
+    <td
+      role="cell"
+      className={cn(
+        "border-b border-border px-4 py-3 align-top @max-xl/table:px-2.5 @max-xl/table:first:pl-0 @max-xl/table:last:pr-0",
+        "cards:block cards:border-0 cards:p-0 cards:text-left!",
+        "cards:first:col-span-full cards:first:font-semibold",
+      )}
+      {...rest}
+    >
+      {label && (
+        <span
+          aria-hidden="true"
+          className="type-label mb-0.5 hidden text-muted @max-xl/table:block"
+        >
+          {label}
+        </span>
+      )}
+      {children}
+    </td>
   );
 }
 
@@ -171,17 +215,30 @@ function buildComponents(t: BlockText): Components {
       <strong className="font-semibold" {...props} />
     ),
     table: (props: ComponentProps<"table">) => (
-      <Table label={t.table}>{props.children}</Table>
+      <Table label={t.table} {...props} />
     ),
-    th: (props: ComponentProps<"th">) => (
-      <th
-        className="type-label border-b border-border px-4 py-3 text-muted"
+    thead: (props: ComponentProps<"thead">) => (
+      <thead role="rowgroup" className="cards:sr-only" {...props} />
+    ),
+    tbody: (props: ComponentProps<"tbody">) => (
+      <tbody role="rowgroup" className="cards:grid cards:gap-3" {...props} />
+    ),
+    tr: (props: ComponentProps<"tr">) => (
+      <tr
+        role="row"
+        className="cards:grid cards:grid-cols-2 cards:gap-x-4 cards:gap-y-3 cards:rounded-md cards:bg-tile cards:p-4"
         {...props}
       />
     ),
-    td: (props: ComponentProps<"td">) => (
-      <td className="border-b border-border px-4 py-3 align-top" {...props} />
+    th: (props: ComponentProps<"th">) => (
+      <th
+        role="columnheader"
+        scope="col"
+        className="type-label border-b border-border px-4 py-3 align-bottom text-muted @max-xl/table:px-2.5 @max-xl/table:first:pl-0 @max-xl/table:last:pr-0"
+        {...props}
+      />
     ),
+    td: Cell,
     figure: Figure,
     img: ({ alt = "", ...props }: ComponentProps<"img">) => (
       // eslint-disable-next-line @next/next/no-img-element -- addresses come from the post

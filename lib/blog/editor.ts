@@ -6,6 +6,7 @@ import {
   isBlockName,
   parseBlock,
   type BlockName,
+  type Calculator,
   type CodeTab,
   type Compare,
   type Diff,
@@ -17,6 +18,7 @@ import {
   type Typewriter,
 } from "./blocks";
 import {
+  calculatorText,
   codeGroupText,
   compareText,
   diffMeta,
@@ -82,6 +84,7 @@ export type EditorBlock =
   | (Base & { type: "terminal"; data: Terminal })
   | (Base & { type: "quiz"; data: QuizQuestion[] })
   | (Base & { type: "flow"; data: Flow })
+  | (Base & { type: "calculator"; data: Calculator })
   | (Base & {
       type: "session";
       /** The stored session (`agent_sessions`); empty until one is uploaded. */
@@ -204,6 +207,47 @@ export function emptyBlock(
       };
     case "flow":
       return { id, type, data: emptyFlow() };
+    case "calculator":
+      return {
+        id,
+        type,
+        data: {
+          title: null,
+          parts: "",
+          bundle: "",
+          address: 0,
+          diskRate: 0,
+          transferRate: 0,
+          freeTransfer: 0,
+          bundleDiskRate: 0,
+          bundleTransferRate: 0,
+          sizeName: "",
+          sizes: [
+            {
+              label: "",
+              type: "",
+              hourly: 0,
+              year1: null,
+              year3: null,
+              bundle: 0,
+              disk: 0,
+              transfer: 0,
+            },
+          ],
+          examples: [
+            {
+              label: "",
+              size: 0,
+              hours: 730,
+              out: 50,
+              in: 0,
+              disk: 30,
+              plan: "none",
+            },
+          ],
+          note: null,
+        },
+      };
     case "session":
       return { id, type, sessionId: "", from: null, to: null, title: "" };
     case "raw":
@@ -344,6 +388,8 @@ function customText(block: EditorBlock): { meta: string; body: string } | null {
       return { meta: "", body: quizText(block.data) };
     case "flow":
       return { meta: "", body: flowText(block.data) };
+    case "calculator":
+      return { meta: "", body: calculatorText(block.data) };
     default:
       return null;
   }
@@ -643,6 +689,14 @@ function customProblem(block: EditorBlock): string | null {
     case "filetree":
       break;
     case "flow":
+      break;
+    case "calculator":
+      if (!block.data.parts.trim() || !block.data.bundle.trim())
+        return "Name the two services.";
+      if (block.data.sizes.some((size) => !size.label.trim()))
+        return "Name every size.";
+      if (block.data.examples.some((example) => !example.label.trim()))
+        return "Name every example.";
       break;
     case "typewriter":
       if (!block.data.lang.trim()) return "Choose the language.";

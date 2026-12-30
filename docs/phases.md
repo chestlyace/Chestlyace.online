@@ -538,6 +538,19 @@ form; sharing a post's or project's link shows its card in the chosen template, 
 English or French; with no Stability key, or when generation fails, posts still publish
 and cards still draw with the plain field.
 
+## Calculator block and phone tables (owner request, 2026-12-30; D103)
+
+**Goal:** a post can hold a price calculator, and tables read well on a phone
+(`blog-markdown.md` §2; `design.md` §13.29, §13.39, §13.90).
+
+| Step | Content | Status |
+|---|---|---|
+| Calculator and tables | The `calculator` block (parser, sums, component, admin form, French, DEV export, the MCP guide through `blog-markdown.md`), the narrow layout of plain tables and compare blocks, the sample post showing both, tests; D103 | In review (issue #244) |
+
+**Done when:** a post with a `calculator` block shows it in both themes and both
+languages, its form writes it back unchanged, and no table in a post needs a sideways
+scroll at 360px.
+
 ## AI translation (owner request, 2026-12-13; D97)
 
 **Goal:** the French of blog posts and of every other entry translated by hand in the

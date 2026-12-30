@@ -72,6 +72,33 @@ export type BlockText = {
   thinking: string;
   added: string;
   removed: string;
+  calculator: string;
+  calcExamples: string;
+  calcHours: string;
+  calcAllMonth: string;
+  calcOff: string;
+  calcHoursOn: string;
+  calcOut: string;
+  calcIn: string;
+  calcDiskNeed: string;
+  calcGb: string;
+  calcPlan: string;
+  calcPlanNone: string;
+  calcPlanYear1: string;
+  calcPlanYear3: string;
+  calcSame: string;
+  calcCheaper: string;
+  calcCommitted: string;
+  calcAlways: string;
+  calcNever: string;
+  calcBreakEven: string;
+  calcPerMonth: string;
+  calcServer: string;
+  calcDisk: string;
+  calcAddress: string;
+  calcTraffic: string;
+  calcIncluded: string;
+  calcTotal: string;
 };
 
 export const BLOCK_TEXT: Record<Lang, BlockText> = {
@@ -133,6 +160,36 @@ export const BLOCK_TEXT: Record<Lang, BlockText> = {
     thinking: "Thinking",
     added: "added",
     removed: "removed",
+    calculator: "Calculator",
+    calcExamples: "Examples",
+    calcHours: "Hours switched on",
+    calcAllMonth: "All month",
+    calcOff: "Off all month",
+    calcHoursOn: "{hours} hours, about {day} a day",
+    calcOut: "Traffic out a month",
+    calcIn: "Traffic in a month",
+    calcDiskNeed: "Disk you need",
+    calcGb: "{count} GB",
+    calcPlan: "{name} commitment",
+    calcPlanNone: "None",
+    calcPlanYear1: "One year",
+    calcPlanYear3: "Three years",
+    calcSame: "They cost about the same.",
+    calcCheaper: "{name} is {amount} cheaper a month.",
+    calcCommitted:
+      "With a commitment, you pay for the {name} server all month, on or off.",
+    calcAlways: "{name} is cheaper here even if it runs all month.",
+    calcNever:
+      "With this disk and traffic, {name} costs more even when the server is off.",
+    calcBreakEven:
+      "{name} is cheaper only if the server runs for less than about {hours} hours a month, or {day} a day.",
+    calcPerMonth: "Per month",
+    calcServer: "Server or plan",
+    calcDisk: "Disk",
+    calcAddress: "Public IPv4",
+    calcTraffic: "Traffic out",
+    calcIncluded: "Included",
+    calcTotal: "Total",
   },
   fr: {
     copyCode: "Copier le code",
@@ -193,6 +250,36 @@ export const BLOCK_TEXT: Record<Lang, BlockText> = {
     thinking: "Réflexion",
     added: "ajouté",
     removed: "supprimé",
+    calculator: "Calculateur",
+    calcExamples: "Exemples",
+    calcHours: "Heures de fonctionnement",
+    calcAllMonth: "Tout le mois",
+    calcOff: "Arrêté tout le mois",
+    calcHoursOn: "{hours} heures, environ {day} par jour",
+    calcOut: "Trafic sortant par mois",
+    calcIn: "Trafic entrant par mois",
+    calcDiskNeed: "Disque nécessaire",
+    calcGb: "{count} Go",
+    calcPlan: "Engagement {name}",
+    calcPlanNone: "Aucun",
+    calcPlanYear1: "Un an",
+    calcPlanYear3: "Trois ans",
+    calcSame: "Les deux coûtent à peu près le même prix.",
+    calcCheaper: "{name} coûte {amount} de moins par mois.",
+    calcCommitted:
+      "Avec un engagement, vous payez le serveur {name} tout le mois, allumé ou non.",
+    calcAlways: "{name} revient moins cher ici, même allumé tout le mois.",
+    calcNever:
+      "Avec ce disque et ce trafic, {name} coûte plus cher même quand le serveur est arrêté.",
+    calcBreakEven:
+      "{name} ne revient moins cher que si le serveur tourne moins d’environ {hours} heures par mois, soit {day} par jour.",
+    calcPerMonth: "Par mois",
+    calcServer: "Serveur ou forfait",
+    calcDisk: "Disque",
+    calcAddress: "IPv4 publique",
+    calcTraffic: "Trafic sortant",
+    calcIncluded: "Inclus",
+    calcTotal: "Total",
   },
 };
 

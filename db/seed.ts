@@ -152,6 +152,33 @@ Q: Where do the posts live?
 E: Posts are rows in Postgres, written in the admin.
 \`\`\`
 
+### A calculator
+
+\`\`\`calculator
+title: What would one server cost?
+parts: Parts
+bundle: Bundle
+address: 0.005
+disk: 0.08
+transfer: 0.09
+free-transfer: 100
+bundle-disk: 0.1
+bundle-transfer: 0.09
+example: Always on | 2 GB | 730 | 50 | 0 | 30 | none
+example: Office hours | 2 GB | 160 | 50 | 0 | 30 | none
+note: Sample prices, to show the block.
+| Memory | Type | Per hour | 1 year | 3 years | Bundle per month | Disk GB | Transfer GB |
+| 2 GB | small | 0.02 | 0.012 | 0.008 | 12 | 60 | 3000 |
+| 4 GB | medium | 0.04 | 0.025 | 0.017 | 24 | 80 | 4000 |
+\`\`\`
+
+### A wide table
+
+| Plan | Memory | Processors | Disk | Transfer | Per month |
+| --- | --- | --- | --- | --- | --- |
+| Small | 2 GB | 2 | 60 GB | 3 TB | $12 |
+| Medium | 4 GB | 2 | 80 GB | 4 TB | $24 |
+
 ## Where to next
 
 Read the [portfolio](https://chestlyace.me), or follow the feed from the footer.

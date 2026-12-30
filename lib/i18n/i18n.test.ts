@@ -283,6 +283,7 @@ describe("the small word tables (lib/i18n/ui.ts)", () => {
     "quizQuestion",
     "pictureOf",
     "selectedItem",
+    "calcTotal",
   ]);
 
   for (const [name, table] of [
