@@ -124,10 +124,24 @@ describe("cardLabels", () => {
 });
 
 describe("cardPath", () => {
-  it("gives a new address when what the card shows changes", () => {
-    expect(cardPath(post)).toMatch(
-      /^\/giving-my-portfolio-an-mcp-server\/og\.png\?v=[0-9a-f]{12}$/,
+  it("goes through next/image, so the picture stays under WhatsApp's limit", () => {
+    const address = (data: CardData) => {
+      const url = new URL(cardPath(data), "https://example.test");
+      expect(url.pathname).toBe("/_next/image");
+      expect(url.searchParams.get("w")).toBe("1200");
+      expect(url.searchParams.get("q")).toBe("75");
+      return url.searchParams.get("url");
+    };
+    expect(address(post)).toBe(
+      `/api/cards/post/en/giving-my-portfolio-an-mcp-server/${cardVersion(post)}`,
     );
+    expect(address(project)).toBe(
+      `/api/cards/project/fr/alexdy/${cardVersion(project)}`,
+    );
+  });
+
+  it("gives a new address when what the card shows changes", () => {
+    expect(cardPath({ ...post, title: "Other" })).not.toBe(cardPath(post));
     expect(cardVersion({ ...post, title: "Other" })).not.toBe(
       cardVersion(post),
     );

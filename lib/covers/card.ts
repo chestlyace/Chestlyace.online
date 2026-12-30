@@ -132,8 +132,8 @@ export function cardLabels(data: CardData) {
 }
 
 /**
- * A short fingerprint of what the card shows. The pages add it to the card's address
- * (`og.png?v=…`), so a change gives a new address and the networks fetch it again,
+ * A short fingerprint of what the card shows. It is part of the card's address
+ * (`cardPath`), so a change gives a new address and the networks fetch it again,
  * while the image itself can be cached for good.
  */
 export function cardVersion(data: CardData): string {
@@ -178,8 +178,14 @@ export function artSource(
   return url.toString();
 }
 
-/** The card's address for a page: `<path>/og.png?v=…`. */
+/**
+ * The card's address for a page's link preview (D107). WhatsApp shows no picture over
+ * 600 KB, and the card's grain makes its PNG about 800 KB, so the address goes through
+ * `next/image`, which gives the same 1200×630 picture at a third of that or less. The
+ * width and quality are ones Next.js allows by default.
+ */
 export function cardPath(data: CardData): string {
-  const base = data.path === "/" ? "" : data.path;
-  return `${base}/og.png?v=${cardVersion(data)}`;
+  const slug = data.path.split("/").at(-1);
+  const source = `/api/cards/${data.kind}/${data.lang}/${slug}/${cardVersion(data)}`;
+  return `/_next/image?url=${encodeURIComponent(source)}&w=${CARD_WIDTH}&q=75`;
 }

@@ -158,7 +158,9 @@ const API_OWNERS: [prefix: string, owner: SiteKey | "any"][] = [
   ["/api/auth", "admin"],
   ["/api/admin", "admin"],
   ["/api/revalidate", "any"],
-  // The card as a cover: `next/image` asks for it from inside the server, with no host.
+  // The card in a link preview and as a cover: `next/image` asks for both from inside
+  // the server, with no host.
+  ["/api/cards", "any"],
   ["/api/covers", "any"],
   ["/api/contact", "main"],
   ["/api/blog", "blog"],

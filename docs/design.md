@@ -3481,13 +3481,18 @@ under the grain. A card is always drawn.
 
 **Where it is served.** `blog.chestlyace.me/<slug>/og.png` and `/fr/<slug>/og.png`;
 `chestlyace.me/projects/<slug>/og.png` and `/fr/projects/<slug>/og.png` (route handlers
-with `next/og`'s `ImageResponse`, D95). The page's `og:image` and `twitter:image`
-point there with `?v=<fingerprint>`, a short hash of everything the card shows
-(owner, 2026-11-29, on PR #185), so a change to the card gives a new address and
-previews refresh, while an edit the card doesn't show leaves it alone; that address is
-cached for a year (`immutable`), any other for five minutes. Twitter's card
-becomes `summary_large_image`. A draft, an unpublished project or an unknown slug
-answers 404. Shared drafts (§14.27) keep their current preview.
+with `next/og`'s `ImageResponse`, D95), for structured data, the DEV export and links
+shared before D107. Twitter's card becomes `summary_large_image`. A draft, an unpublished
+project or an unknown slug answers 404. Shared drafts (§14.27) keep their current preview.
+
+**In link previews** (D107). WhatsApp shows no picture over 600 KB, and the grain makes
+the card's PNG about 800 KB. So the page's `og:image` and `twitter:image` point to
+`/_next/image` at 1200px and quality 75, which gives the same 1200×630 picture as a PNG of
+about 250 KB, or a WebP of about 110 KB to a client that asks for one. It reads the card at
+`/api/cards/<post|project>/<lang>/<slug>/<fingerprint>`, where the fingerprint is a short
+hash of everything the card shows (owner, 2026-11-29, on PR #185): a change to the card
+gives a new address and previews refresh, while an edit the card doesn't show leaves it
+alone. Only the current fingerprint answers.
 
 **As a post's cover** (D106). A post can take its card as its cover (**Use as cover**,
 §13.73): in the post list (§13.27), on its page (§14.14) and on its shared draft (§14.27).

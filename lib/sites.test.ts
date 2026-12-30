@@ -121,12 +121,15 @@ describe("decideRoute", () => {
     },
   );
 
-  it("serves a card cover with no host, as next/image asks for it (D106)", () => {
-    for (const host of [null, "blog.chestlyace.me", "chestlyace.me"])
-      expect(
-        decideRoute({ ...base, host, pathname: "/api/covers/en/a-post/abc" }),
-      ).toMatchObject({ kind: "pass-through" });
-  });
+  it.each(["/api/covers/en/a-post/abc", "/api/cards/post/en/a-post/abc"])(
+    "serves %s with no host, as next/image asks for it (D106, D107)",
+    (pathname) => {
+      for (const host of [null, "blog.chestlyace.me", "chestlyace.me"])
+        expect(decideRoute({ ...base, host, pathname })).toMatchObject({
+          kind: "pass-through",
+        });
+    },
+  );
 
   it("serves /api/revalidate on every host", () => {
     for (const host of [
