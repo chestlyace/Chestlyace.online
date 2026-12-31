@@ -248,6 +248,39 @@ note: Linux prices for one Region, checked in December 2026.
 
 Visual: `design.md` §13.90.
 
+### `race`
+
+Two phones load one gallery on the same simulated network: one the plain way, one with
+four habits the reader switches off (the right size, the newest format, only what's near, a
+blur first). You measure the sizes and write them: nothing is fetched or measured by the
+page.
+
+| Line | What it is |
+|---|---|
+| `title:` | Optional |
+| `gallery:` | How many photos the whole gallery has, up to 200 |
+| `rest:` | What each photo below the screen weighs: four sizes in KB, in the order of the table |
+| `note:` | Optional small print: how and when you measured |
+
+The table's rows are the photos on the screen, top to bottom, two or three to fill a phone.
+Its columns are read by their place: what the photo shows, its `https` address, the pixels
+of the stored picture, and four sizes in KB: as stored, cut to the screen's width, in the
+newest format without a cut, and both.
+
+````text
+```race
+title: Same photos, same network
+gallery: 60
+rest: 314, 150, 130, 92
+note: Weighed in December 2026.
+| Photo | Address | Pixels | Stored KB | Cut KB | Newest KB | Cut and newest KB |
+| A painted wall | https://res.cloudinary.com/demo/image/upload/a.jpg | 2048x1365 | 436 | 164 | 201 | 109 |
+| A full room | https://res.cloudinary.com/demo/image/upload/b.jpg | 2048x1365 | 280 | 95 | 114 | 55 |
+```
+````
+
+Visual: `design.md` §13.94.
+
 ### `session`
 
 An agent session (Claude Code). The body is empty; the session itself is stored
@@ -306,6 +339,7 @@ blocks are written out as their plain equivalents:
 | `flow` | A PNG snapshot of the canvas (uploaded to Cloudinary at export time, wording in the final spec), with a text list of its boxes and arrows as the alt text |
 | `quiz` | A "Quiz" heading and the questions with the right answers marked |
 | `calculator` | A table of what each size costs a month for the first example, with a link to the calculator on the blog |
+| `race` | A table of how soon the photos are sharp and what is downloaded on each network, both ways, with a link to the race on the blog |
 | `session` | A short summary and a link to the full replay on the blog |
 | `callout` | A blockquote starting with the type in bold |
 

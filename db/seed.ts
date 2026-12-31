@@ -172,6 +172,18 @@ note: Sample prices, to show the block.
 | 4 GB | medium | 0.04 | 0.025 | 0.017 | 24 | 80 | 4000 |
 \`\`\`
 
+### A gallery race
+
+\`\`\`race
+title: Same photos, same network
+gallery: 24
+rest: 300, 150, 130, 90
+note: Sample sizes, to show the block.
+| Photo | Address | Pixels | Stored KB | Cut KB | Newest KB | Cut and newest KB |
+| A sample photo | https://res.cloudinary.com/demo/image/upload/sample.jpg | 864x576 | 436 | 164 | 201 | 109 |
+| The same photo again | https://res.cloudinary.com/demo/image/upload/sample.jpg | 864x576 | 280 | 95 | 114 | 55 |
+\`\`\`
+
 ### A wide table
 
 | Plan | Memory | Processors | Disk | Transfer | Per month |

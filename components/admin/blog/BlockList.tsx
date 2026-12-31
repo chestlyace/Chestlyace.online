@@ -36,6 +36,7 @@ import {
 } from "./blockForms";
 import { CalculatorForm } from "./CalculatorForm";
 import { FlowEditor } from "./FlowEditor";
+import { RaceForm } from "./RaceForm";
 import { SessionForm } from "./SessionForm";
 import { InsertButton, InsertMenu } from "./InsertMenu";
 import { CodeGroupForm, DiffForm, TypewriterForm } from "./codeForms";
@@ -66,6 +67,7 @@ const NAMES: Record<BlockType, string> = {
   quiz: "Quiz",
   flow: "Flow canvas",
   calculator: "Calculator",
+  race: "Gallery race",
   session: "Agent session",
   raw: "Raw markdown",
 };
@@ -170,6 +172,13 @@ function Form({
     case "calculator":
       return (
         <CalculatorForm
+          data={block.data}
+          onChange={(data) => onChange({ ...block, data })}
+        />
+      );
+    case "race":
+      return (
+        <RaceForm
           data={block.data}
           onChange={(data) => onChange({ ...block, data })}
         />

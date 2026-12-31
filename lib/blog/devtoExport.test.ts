@@ -18,6 +18,7 @@ describe("markdownForDev", () => {
       "```flow\n[a|group] Group\n[b|parent:a|desc:Inside] Box\n[c] Other\nb --> c : calls\n```",
       "```quiz\nQ: Which?\n) A\n*) B\nE: Because.\n```",
       "```calculator\ntitle: One server\nparts: EC2\nbundle: Lightsail\naddress: 0.005\ndisk: 0.08\ntransfer: 0.09\nfree-transfer: 100\nbundle-disk: 0.1\nbundle-transfer: 0.09\nexample: Always on | 2 GB | 730 | 50 | 0 | 30 | none\n| Memory | Type | Per hour | 1 year | 3 years | Bundle | Disk | Transfer |\n| 2 GB | t3.small | 0.0208 | 0.012 |  | 12 | 60 | 3072 |\n```",
+      "```race\ntitle: Same photos\ngallery: 60\nrest: 314, 150, 130, 92\n| Photo | Address | Pixels | Stored KB | Cut KB | Newest KB | Cut and newest KB |\n| A wall | https://res.cloudinary.com/demo/image/upload/a.jpg | 2048x1365 | 436 | 164 | 201 | 109 |\n```",
     ].join("\n\n");
     const out = markdownForDev(md, URL);
     expect(out).toContain("Intro **text**.");
@@ -45,6 +46,10 @@ describe("markdownForDev", () => {
     expect(out).toContain(
       "*For 730 hours, 50 GB out, 0 GB in, a 30 GB disk and no commitment.",
     );
+    expect(out).toContain(
+      "**Same photos**\n\n| Network | The plain way | My way |\n| --- | --- | --- |\n| 3G | Sharp in 10.7 s, 19.0 MB | Sharp in 4.2 s, 937 KB |",
+    );
+    expect(out).toContain(`[Run the race on the blog](${URL})`);
     const committed = markdownForDev(
       md
         .replace("| 0 | 30 | none", "| 0 | 30 | year1")
@@ -60,7 +65,7 @@ describe("markdownForDev", () => {
       out.endsWith(`---\n\n*Originally published at [${URL}](${URL}).*\n`),
     ).toBe(true);
     expect(out).not.toMatch(
-      /```(steps|compare|typewriter|codegroup|terminal|quiz|calculator|flow|filetree|callout)/,
+      /```(steps|compare|typewriter|codegroup|terminal|quiz|calculator|race|flow|filetree|callout)/,
     );
   });
 

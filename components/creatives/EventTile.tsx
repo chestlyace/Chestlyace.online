@@ -3,7 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/shared/Link";
 import { useRef } from "react";
-import { useReveal } from "@/components/blog/blocks/useReveal";
+import { useRise } from "@/components/shared/useRise";
 import { cn } from "@/lib/cn";
 import { placeholderUrl, responsiveImage } from "@/lib/cloudinary";
 import { EVENT_TILE_WIDTHS } from "@/lib/creatives/eventImageWidths";
@@ -33,7 +33,7 @@ export function EventTile({
   const t = useCreativesText();
   const lang = useLang();
   const root = useRef<HTMLDivElement>(null);
-  useReveal(root);
+  useRise(root);
   const image = responsiveImage(event.cover.url, EVENT_TILE_WIDTHS);
   const placeholder = placeholderUrl(event.cover.url);
   const count = event.images.length;
@@ -48,7 +48,7 @@ export function EventTile({
     <div
       ref={root}
       className={cn(
-        "transition-[opacity,translate] duration-700 ease-out data-[phase=armed]:translate-y-8 data-[phase=armed]:opacity-0",
+        "transition-[translate] duration-700 ease-out data-[phase=armed]:translate-y-8",
         className,
       )}
     >

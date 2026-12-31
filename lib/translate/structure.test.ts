@@ -126,6 +126,8 @@ describe("translationProblems", () => {
       ["t3.small | 0.0208", "t3.small | 0.028", /Block 13 \(calculator\)/],
       ["allumé | 2 Go | 730", "allumé | 2 Go | 73", /Block 13 \(calculator\)/],
       ["Toujours allumé | 2 Go", "Toujours allumé | 2 GB", /./],
+      ["rest: 300, 150", "rest: 300, 15", /Block 14 \(race\)/],
+      ["upload/a.jpg", "upload/b.jpg", /Block 14 \(race\)/],
     ];
     for (const [from, to, expected] of cases) {
       const problems = translationProblems(ENGLISH_POST, change(from, to));

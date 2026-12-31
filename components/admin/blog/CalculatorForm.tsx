@@ -48,7 +48,7 @@ const write = (value: number | null) =>
 // A price or an amount. What is typed stays in the box until you leave it, so "0." on
 // the way to "0.08" is not lost; only a number reaches the block, and leaving the box
 // shows the number the block has.
-function NumberInput({
+export function NumberInput({
   label,
   value,
   onChange,

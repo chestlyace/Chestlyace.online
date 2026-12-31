@@ -588,6 +588,110 @@ export function parseCalculator(body: string): Result<Calculator> {
   });
 }
 
+// ---- race -----------------------------------------------------------------------
+
+// One gallery loaded twice on the same made-up network (docs/blog-markdown.md §2): the
+// plain way, and with four habits the reader switches off one at a time. The post holds
+// the measured sizes. The sums are in ./race.
+
+/** One photo's weight in KB, by what was done to it. */
+export type RaceSizes = {
+  stored: number;
+  /** Cut to the width of the screen. */
+  cut: number;
+  /** In the browser's newest format, not cut. */
+  format: number;
+  both: number;
+};
+
+export type RacePhoto = {
+  alt: string;
+  url: string;
+  /** Pixels of the stored picture. */
+  width: number;
+  height: number;
+  sizes: RaceSizes;
+};
+
+export type Race = {
+  title: string | null;
+  /** How many photos the gallery has. */
+  total: number;
+  /** The ones on the screen, in order. */
+  photos: RacePhoto[];
+  /** What each photo below the screen weighs. */
+  rest: RaceSizes;
+  note: string | null;
+};
+
+/** The most photos a race's gallery can have: each one is a square on the page. */
+export const RACE_MAX = 200;
+
+const raceSizes = (row: readonly string[]): RaceSizes | null => {
+  const [stored, cut, format, both] = row.map(amount);
+  return row.length === 4 && stored && cut && format && both
+    ? { stored, cut, format, both }
+    : null;
+};
+
+export function parseRace(body: string): Result<Race> {
+  const values = new Map<string, string>();
+  const table: string[][] = [];
+  for (const row of lines(body)) {
+    const text = row.trim();
+    if (text === "") continue;
+    if (text.startsWith("|")) {
+      if (/^\|?[\s:|-]+\|?$/.test(text) && text.includes("-")) continue;
+      table.push(cells(text));
+      continue;
+    }
+    const setting = text.match(/^(title|gallery|rest|note):\s*(.*)$/i);
+    if (!setting)
+      return fail(`I couldn't read this line: “${text.slice(0, 60)}”.`);
+    values.set(setting[1].toLowerCase(), setting[2]);
+  }
+
+  const rest = raceSizes(
+    (values.get("rest") ?? "").split(",").map((size) => size.trim()),
+  );
+  if (!rest)
+    return fail("“rest:” needs four sizes in KB, like 314, 150, 130, 92.");
+
+  // The first row is the headings; the columns are read by their place.
+  const photos: RacePhoto[] = [];
+  for (const row of table.slice(1)) {
+    const [alt = "", url = "", pixels = "", ...weights] = row;
+    const size = pixels.match(/^([1-9]\d*)\s*[x×]\s*([1-9]\d*)$/i);
+    const sizes = raceSizes(weights);
+    if (!alt || !/^https:\/\/\S+$/.test(url) || !size || !sizes)
+      return fail(
+        `The photo “${alt || "?"}” needs a description, an https address, its pixels, like 2048x1365, and four sizes in KB.`,
+      );
+    photos.push({
+      alt,
+      url,
+      width: Number(size[1]),
+      height: Number(size[2]),
+      sizes,
+    });
+  }
+  if (photos.length === 0) return fail("A race needs at least one photo.");
+
+  const total = Number(values.get("gallery") || NaN);
+  if (!Number.isInteger(total) || total < photos.length || total > RACE_MAX)
+    return fail(
+      `“gallery:” is how many photos the gallery has: at least the ones listed, at most ${RACE_MAX}.`,
+    );
+
+  return ok({
+    title: values.get("title") || null,
+    total,
+    photos,
+    rest,
+    note: values.get("note") || null,
+  });
+}
+
 // ---- session -------------------------------------------------------------------
 
 // An agent session (docs/blog-markdown.md §2): the body is empty and the session
@@ -631,6 +735,7 @@ export const BLOCK_NAMES = [
   "flow",
   "quiz",
   "calculator",
+  "race",
   "session",
 ] as const;
 export type BlockName = (typeof BLOCK_NAMES)[number];
@@ -666,6 +771,8 @@ export function parseBlock(
       return parseQuiz(body);
     case "calculator":
       return parseCalculator(body);
+    case "race":
+      return parseRace(body);
     case "session":
       return parseSessionBlock(meta);
   }

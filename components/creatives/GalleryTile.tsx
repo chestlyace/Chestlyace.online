@@ -6,7 +6,7 @@ import { placeholderUrl, responsiveImage } from "@/lib/cloudinary";
 import { tileRatio } from "@/lib/creatives/gallery";
 import type { PublicPiece } from "@/lib/creatives/data";
 import { cn } from "@/lib/cn";
-import { useReveal } from "@/components/blog/blocks/useReveal";
+import { useRise } from "@/components/shared/useRise";
 import { useCreativesText } from "@/components/creatives/useCreativesText";
 
 const WIDTHS = [480, 800, 1200, 1600];
@@ -32,7 +32,7 @@ export function GalleryTile({
 }) {
   const t = useCreativesText();
   const root = useRef<HTMLDivElement>(null);
-  useReveal(root);
+  useRise(root);
   const ratio = tileRatio(piece.cover.width, piece.cover.height);
   const image = responsiveImage(piece.cover.url, WIDTHS);
   const placeholder = placeholderUrl(piece.cover.url);
@@ -44,7 +44,7 @@ export function GalleryTile({
       data-flip-id={piece.slug}
       role="listitem"
       style={span ? { gridRowEnd: `span ${span}` } : undefined}
-      className="pb-3 transition-[opacity,translate] duration-700 ease-out data-[phase=armed]:translate-y-6 data-[phase=armed]:opacity-0"
+      className="pb-3 transition-[translate] duration-700 ease-out data-[phase=armed]:translate-y-6"
     >
       <button
         type="button"

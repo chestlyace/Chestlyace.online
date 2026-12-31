@@ -1,5 +1,6 @@
-import type { Calculator, Flow } from "./blocks";
+import type { Calculator, Flow, Race } from "./blocks";
 import { plansOf, quote, usageOf } from "./calculator";
+import { ALL_HABITS, NETWORKS, PLAIN, runRace } from "./race";
 import {
   blockToMarkdown,
   markdownToBlocks,
@@ -50,6 +51,11 @@ export const EXPORT_NOTES: Record<string, { name: string; written: string }> = {
     name: "Calculator",
     written:
       "a table of the monthly cost of each size, with a link to the calculator on the blog",
+  },
+  race: {
+    name: "Gallery race",
+    written:
+      "a table of the times and downloads on each network, with a link to the race on the blog",
   },
   session: {
     name: "Agent session",
@@ -157,6 +163,34 @@ function calculatorTable(data: Calculator, postUrl: string): string {
     }),
     "",
     `*For ${example.hours} hours, ${example.out} GB out, ${example.in} GB in, a ${example.disk} GB disk and ${COMMITMENT[example.plan]}. [Try your own numbers in the calculator on the blog](${postUrl}).*`,
+    ...(data.note ? ["", `*${data.note}*`] : []),
+  ].join("\n");
+}
+
+const RACE_NETWORK = { "3g": "3G", slow4g: "Slow 4G", fast4g: "Fast 4G" };
+
+// What the race ends with on each network, and a link to run it.
+function raceTable(data: Race, postUrl: string): string {
+  const row = (cells: string[]) => `| ${cells.join(" | ")} |`;
+  const weight = (bytes: number) =>
+    bytes < 999_500
+      ? `${Math.round(bytes / 1000)} KB`
+      : `${(bytes / 1_000_000).toFixed(1)} MB`;
+  return [
+    ...(data.title ? [`**${data.title}**`, ""] : []),
+    row(["Network", "The plain way", "My way"]),
+    row(["---", "---", "---"]),
+    ...NETWORKS.map((network) =>
+      row([
+        RACE_NETWORK[network.id],
+        ...[PLAIN, ALL_HABITS].map((habits) => {
+          const { sharp, bytes } = runRace(data, network, habits);
+          return `Sharp in ${sharp.toFixed(1)} s, ${weight(bytes)}`;
+        }),
+      ]),
+    ),
+    "",
+    `*A simulated gallery of ${data.total} photos. [Run the race on the blog](${postUrl}).*`,
     ...(data.note ? ["", `*${data.note}*`] : []),
   ].join("\n");
 }
@@ -270,6 +304,8 @@ export function blockForDev(block: EditorBlock, postUrl: string): string {
       ].join("\n\n");
     case "calculator":
       return calculatorTable(block.data, postUrl);
+    case "race":
+      return raceTable(block.data, postUrl);
     case "session":
       return block.sessionId
         ? `*An agent session is replayed on the blog: [see it here](${postUrl}).*`

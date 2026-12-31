@@ -101,6 +101,15 @@ note: Prices checked in December.
 | 2 GB | t3.small | 0.0208 | 0.012 | 0.008 | 12 | 60 | 3072 |
 \`\`\`
 
+\`\`\`race
+title: Same photos, same network
+gallery: 20
+rest: 300, 150, 130, 90
+note: Weighed in December.
+| Photo | Address | Pixels | Stored KB | Cut KB | Newest KB | Cut and newest KB |
+| A painted wall | https://res.cloudinary.com/demo/image/upload/a.jpg | 2048x1365 | 436 | 164 | 201 | 109 |
+\`\`\`
+
 That is all.
 `;
 
@@ -202,6 +211,15 @@ example: Toujours allumé | 2 Go | 730 | 50 | 0 | 30 | none
 note: Prix vérifiés en décembre.
 | Mémoire | Type | Par heure | 1 an | 3 ans | Forfait par mois | Disque (Go) | Transfert (Go) |
 | 2 Go | t3.small | 0.0208 | 0.012 | 0.008 | 12 | 60 | 3072 |
+\`\`\`
+
+\`\`\`race
+title: Mêmes photos, même réseau
+gallery: 20
+rest: 300, 150, 130, 90
+note: Pesées en décembre.
+| Photo | Adresse | Pixels | Gardée (Ko) | Coupée (Ko) | Récente (Ko) | Les deux (Ko) |
+| Un mur peint | https://res.cloudinary.com/demo/image/upload/a.jpg | 2048x1365 | 436 | 164 | 201 | 109 |
 \`\`\`
 
 C’est tout.

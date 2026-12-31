@@ -12,6 +12,7 @@ import {
   type Diff,
   type Flow,
   type QuizQuestion,
+  type Race,
   type Step,
   type Terminal,
   type TreeEntry,
@@ -25,6 +26,7 @@ import {
   diffText,
   fileTreeText,
   quizText,
+  raceText,
   stepsText,
   terminalMeta,
   terminalText,
@@ -85,6 +87,7 @@ export type EditorBlock =
   | (Base & { type: "quiz"; data: QuizQuestion[] })
   | (Base & { type: "flow"; data: Flow })
   | (Base & { type: "calculator"; data: Calculator })
+  | (Base & { type: "race"; data: Race })
   | (Base & {
       type: "session";
       /** The stored session (`agent_sessions`); empty until one is uploaded. */
@@ -248,6 +251,20 @@ export function emptyBlock(
           note: null,
         },
       };
+    case "race": {
+      const sizes = { stored: 0, cut: 0, format: 0, both: 0 };
+      return {
+        id,
+        type,
+        data: {
+          title: null,
+          total: 60,
+          photos: [{ alt: "", url: "", width: 0, height: 0, sizes }],
+          rest: sizes,
+          note: null,
+        },
+      };
+    }
     case "session":
       return { id, type, sessionId: "", from: null, to: null, title: "" };
     case "raw":
@@ -390,6 +407,8 @@ function customText(block: EditorBlock): { meta: string; body: string } | null {
       return { meta: "", body: flowText(block.data) };
     case "calculator":
       return { meta: "", body: calculatorText(block.data) };
+    case "race":
+      return { meta: "", body: raceText(block.data) };
     default:
       return null;
   }
@@ -697,6 +716,12 @@ function customProblem(block: EditorBlock): string | null {
         return "Name every size.";
       if (block.data.examples.some((example) => !example.label.trim()))
         return "Name every example.";
+      break;
+    case "race":
+      if (block.data.photos.some((photo) => !photo.url.trim()))
+        return "Give every photo its address.";
+      if (block.data.photos.some((photo) => !photo.alt.trim()))
+        return "Describe every photo.";
       break;
     case "typewriter":
       if (!block.data.lang.trim()) return "Choose the language.";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useReveal } from "@/components/blog/blocks/useReveal";
+import { useRise } from "@/components/shared/useRise";
 import { useMasonry } from "@/components/creatives/useMasonry";
 import { placeholderUrl, responsiveImage } from "@/lib/cloudinary";
 import { imageSource } from "@/lib/hero";
@@ -28,7 +28,7 @@ function GalleryTile({
   onSize: (url: string, size: { width: number; height: number }) => void;
 }) {
   const root = useRef<HTMLLIElement>(null);
-  useReveal(root);
+  useRise(root);
   const source = imageSource(tile.url);
   if (source.kind === "none") return null;
   const image = responsiveImage(source.src, WIDTHS);
@@ -37,7 +37,7 @@ function GalleryTile({
     <li
       ref={root}
       style={span ? { gridRowEnd: `span ${span}` } : undefined}
-      className="pb-3 transition-[opacity,translate] duration-700 ease-out data-[phase=armed]:translate-y-6 data-[phase=armed]:opacity-0"
+      className="pb-3 transition-[translate] duration-700 ease-out data-[phase=armed]:translate-y-6"
     >
       <div
         style={{
