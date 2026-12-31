@@ -142,6 +142,7 @@ const POST_RULES = [
   "- `flow`: keep each node's `[id|key:value|…]` part and each arrow's `from --> to`, except that the value of `desc:` is translated; translate the label after a node and the label after an arrow's ` : `.",
   "- `quiz`: keep the markers `Q:`, `)`, `*)`, `E:` and the `---` lines, with the same options in the same order; translate the words after the markers.",
   '- `calculator`: translate the values of `title:` and `note:`, the name that starts each `example:` line, the headings of the table and the first cell of each of its rows ("2 GB" becomes "2 Go"); write a size on an `example:` line exactly as in the table; keep everything else, numbers included.',
+  "- `race`: translate the values of `title:` and `note:`, the headings of the table and the first cell of each of its rows; keep everything else, addresses and numbers included.",
   "- `session`: keep the block as it is; only the value of `title` is translated.",
   "On every fence line, keep the attribute names and translate only the values named above.",
   "Images: translate the alt text and the caption in quotes; keep the address, with its `#wide` or `#decorative` mark. Links: translate the words; keep the address.",

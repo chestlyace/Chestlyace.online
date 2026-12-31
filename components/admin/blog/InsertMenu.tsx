@@ -39,6 +39,7 @@ export const INSERTABLE: { group: string; items: [BlockType, string][] }[] = [
       ["quiz", "Quiz"],
       ["flow", "Flow canvas"],
       ["calculator", "Calculator"],
+      ["race", "Gallery race"],
     ],
   },
   { group: "Agent", items: [["session", "Agent session"]] },

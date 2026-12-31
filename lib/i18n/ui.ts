@@ -99,6 +99,35 @@ export type BlockText = {
   calcTraffic: string;
   calcIncluded: string;
   calcTotal: string;
+  race: string;
+  raceNetwork: string;
+  race3g: string;
+  raceSlow4g: string;
+  raceFast4g: string;
+  racePlain: string;
+  raceMine: string;
+  raceStart: string;
+  raceSkip: string;
+  raceAgain: string;
+  raceSeconds: string;
+  raceKb: string;
+  raceMb: string;
+  raceCount: string;
+  raceQuestion: string;
+  raceRunning: string;
+  raceFaster: string;
+  raceLighter: string;
+  raceSameBlur: string;
+  raceSame: string;
+  raceHabits: string;
+  raceCut: string;
+  raceCutWhy: string;
+  raceFormat: string;
+  raceFormatWhy: string;
+  raceNear: string;
+  raceNearWhy: string;
+  raceBlur: string;
+  raceBlurWhy: string;
 };
 
 export const BLOCK_TEXT: Record<Lang, BlockText> = {
@@ -190,6 +219,38 @@ export const BLOCK_TEXT: Record<Lang, BlockText> = {
     calcTraffic: "Traffic out",
     calcIncluded: "Included",
     calcTotal: "Total",
+    race: "Simulated race",
+    raceNetwork: "Network",
+    race3g: "3G",
+    raceSlow4g: "Slow 4G",
+    raceFast4g: "Fast 4G",
+    racePlain: "The plain way",
+    raceMine: "My way",
+    raceStart: "Race",
+    raceSkip: "Skip to the end",
+    raceAgain: "Race again",
+    raceSeconds: "{count} s",
+    raceKb: "{count} KB",
+    raceMb: "{count} MB",
+    raceCount: "{count} of {total} photos",
+    raceQuestion: "Which phone shows its photos sharp first?",
+    raceRunning: "{network}: racing…",
+    raceFaster:
+      "{network}: my way is sharp in {mine} instead of {plain}, and downloads {less} instead of {more}.",
+    raceLighter:
+      "{network}: both are sharp in {plain}, but my way downloads {less} instead of {more}.",
+    raceSameBlur:
+      "{network}: the same downloads both ways, but mine shows a blur from the first moment.",
+    raceSame: "With every habit off, my way is the plain way.",
+    raceHabits: "My habits",
+    raceCut: "Right size",
+    raceCutWhy: "Cut to the phone's screen, not the stored size",
+    raceFormat: "Newest format",
+    raceFormatWhy: "JPEG XL or AVIF, not JPEG",
+    raceNear: "Only what's near",
+    raceNearWhy: "{near} photos, not all {total}",
+    raceBlur: "Blur first",
+    raceBlurWhy: "A tiny copy, already in the page",
   },
   fr: {
     copyCode: "Copier le code",
@@ -280,6 +341,38 @@ export const BLOCK_TEXT: Record<Lang, BlockText> = {
     calcTraffic: "Trafic sortant",
     calcIncluded: "Inclus",
     calcTotal: "Total",
+    race: "Course simulée",
+    raceNetwork: "Réseau",
+    race3g: "3G",
+    raceSlow4g: "4G lente",
+    raceFast4g: "4G rapide",
+    racePlain: "Sans rien faire",
+    raceMine: "Ma méthode",
+    raceStart: "Lancer",
+    raceSkip: "Aller à la fin",
+    raceAgain: "Relancer",
+    raceSeconds: "{count} s",
+    raceKb: "{count} Ko",
+    raceMb: "{count} Mo",
+    raceCount: "{count} photos sur {total}",
+    raceQuestion: "Quel téléphone affiche ses photos nettes en premier ?",
+    raceRunning: "{network} : course en cours…",
+    raceFaster:
+      "{network} : avec ma méthode, tout est net en {mine} au lieu de {plain}, pour {less} téléchargés au lieu de {more}.",
+    raceLighter:
+      "{network} : les deux sont nets en {plain}, mais ma méthode télécharge {less} au lieu de {more}.",
+    raceSameBlur:
+      "{network} : les mêmes téléchargements des deux côtés, mais ma méthode montre un flou dès le premier instant.",
+    raceSame: "Sans aucune habitude, ma méthode ne change rien.",
+    raceHabits: "Mes habitudes",
+    raceCut: "La bonne taille",
+    raceCutWhy: "Celle de l’écran du téléphone, pas celle du fichier gardé",
+    raceFormat: "Le format le plus récent",
+    raceFormatWhy: "JPEG XL ou AVIF, pas JPEG",
+    raceNear: "Seulement les photos proches",
+    raceNearWhy: "{near} photos, pas les {total}",
+    raceBlur: "Le flou d’abord",
+    raceBlurWhy: "Une copie minuscule, déjà dans la page",
   },
 };
 

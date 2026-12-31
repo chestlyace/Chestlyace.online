@@ -209,6 +209,7 @@ describe("the instruction", () => {
       "flow",
       "quiz",
       "calculator",
+      "race",
       "session",
     ])
       expect(first).toContain(`\`${name}\``);

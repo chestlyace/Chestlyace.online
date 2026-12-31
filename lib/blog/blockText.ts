@@ -1,4 +1,9 @@
-import { CALCULATOR_RATES, type Calculator } from "./blocks";
+import {
+  CALCULATOR_RATES,
+  type Calculator,
+  type Race,
+  type RaceSizes,
+} from "./blocks";
 import type {
   CodeTab,
   Compare,
@@ -126,6 +131,40 @@ export function calculatorText(data: Calculator): string {
         plain(size.bundle),
         plain(size.disk),
         plain(size.transfer),
+      ]),
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+export function raceText(race: Race): string {
+  const blank =
+    !race.title?.trim() && race.photos.every((photo) => !photo.url.trim());
+  if (blank) return "";
+  const row = (cells: string[]) => `| ${cells.map(cell).join(" | ")} |`;
+  const weights = ({ stored, cut, format, both }: RaceSizes) =>
+    [stored, cut, format, both].map(plain);
+  return [
+    race.title?.trim() ? `title: ${oneLine(race.title)}` : "",
+    `gallery: ${plain(race.total)}`,
+    `rest: ${weights(race.rest).join(", ")}`,
+    race.note?.trim() ? `note: ${oneLine(race.note)}` : "",
+    row([
+      "Photo",
+      "Address",
+      "Pixels",
+      "Stored KB",
+      "Cut KB",
+      "Newest KB",
+      "Cut and newest KB",
+    ]),
+    ...race.photos.map((photo) =>
+      row([
+        photo.alt,
+        photo.url,
+        `${photo.width}x${photo.height}`,
+        ...weights(photo.sizes),
       ]),
     ),
   ]

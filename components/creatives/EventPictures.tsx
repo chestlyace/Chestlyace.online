@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useReveal } from "@/components/blog/blocks/useReveal";
+import { useRise } from "@/components/shared/useRise";
 import { placeholderUrl, responsiveImage } from "@/lib/cloudinary";
 import { PICTURE_TILE_WIDTHS } from "@/lib/creatives/eventImageWidths";
 import { tileRatio } from "@/lib/creatives/gallery";
@@ -37,7 +37,7 @@ function PictureTile({
 }) {
   const t = useCreativesText();
   const root = useRef<HTMLLIElement>(null);
-  useReveal(root);
+  useRise(root);
   const image = responsiveImage(picture.url, PICTURE_TILE_WIDTHS);
   const placeholder = inlinePlaceholder ?? placeholderUrl(picture.url);
   return (
@@ -45,7 +45,7 @@ function PictureTile({
       ref={root}
       data-picture={index}
       style={span ? { gridRowEnd: `span ${span}` } : undefined}
-      className="pb-3 transition-[opacity,translate] duration-700 ease-out data-[phase=armed]:translate-y-6 data-[phase=armed]:opacity-0"
+      className="pb-3 transition-[translate] duration-700 ease-out data-[phase=armed]:translate-y-6"
     >
       <button
         type="button"

@@ -491,7 +491,8 @@ content components — PR #22 (issue #21).
 [Typewriter code](#1341-typewriter-code) · [Code group](#1342-code-group) ·
 [Diff](#1343-diff) · [Terminal](#1344-terminal) · [Flow canvas](#1345-flow-canvas) ·
 [Quiz](#1346-quiz) · [Agent session](#1347-agent-session) ·
-[Calculator](#1390-calculator) (§13.90, D103); **admin** (§13.48–13.50):
+[Calculator](#1390-calculator) (§13.90, D103) ·
+[Gallery race](#1394-gallery-race) (§13.94, D108); **admin** (§13.48–13.50):
 [Blog editor](#1348-blog-editor) · [DEV import and export](#1349-dev-import-and-export) ·
 [Comment moderation](#1350-comment-moderation). The custom markdown they read and
 write is in [`blog-markdown.md`](./blog-markdown.md).
@@ -2497,7 +2498,7 @@ grouped:
 |---|---|
 | Text | Paragraph, Heading, Quote, List, Callout, Divider |
 | Media | Image, Code, Code group, Diff |
-| Interactive | Steps, Compare, File tree, Terminal, Typewriter code, Quiz, Flow canvas, Calculator |
+| Interactive | Steps, Compare, File tree, Terminal, Typewriter code, Quiz, Flow canvas, Calculator, Gallery race |
 | Agent | Agent session |
 | Advanced | Raw markdown |
 
@@ -2522,6 +2523,7 @@ in):
 | Quiz | Questions: the question, the options (a radio marks the right one, 2–4 options), the explanation; add and reorder questions |
 | Flow canvas | See below |
 | Calculator | Title; the two services with their rates; what a size is; the sizes and the examples as cards you reorder; the note. Prices are typed as numbers |
+| Gallery race | Title; how many photos the gallery has; the four sizes of a photo below the screen; the photos on the screen as cards you reorder (address, what it shows, pixels, four sizes); the note |
 | Agent session | See below |
 | Raw markdown | A mono text area (an escape hatch; checked on save) |
 
@@ -2672,8 +2674,10 @@ shrink to `scale(0.95)` (200ms), tiles that arrive fade in from `scale(0.95)`
 filter (`?category=poster`) without a navigation. Reduced motion: the grid changes
 with a 150ms cross-fade.
 
-**Motion (entrance).** Tiles rise 24px and fade in as their row passes 85% of the
-viewport, in a 40ms stagger by column (`power3.out`, 700ms), once.
+**Motion (entrance).** A tile rises 24px into place as it comes onto the screen (700ms
+`ease-out`), once. It is **never hidden** (owner, 2026-12-31, D108): its blur, or the image
+if it has loaded, is seen from the first pixel on the screen. Tiles already on the first
+screen don't move. The Event tile (§13.54) does the same over 32px.
 
 **Accessibility.** An `<ul>` of `<li>`s with the filter's result count in a polite
 live region ("12 pieces"); order in the DOM is the reading order.
@@ -4381,6 +4385,53 @@ address.
 
 Both exist in English and French.
 
+### 13.94 Gallery race
+
+**Purpose.** Lets a reader see why one gallery opens faster than another on a poor
+connection, and what each habit is worth (`race`, D108).
+
+**Anatomy.** A dark panel: mono `label` "SIMULATED RACE" and the title in Bebas → the
+network as three segments → two phones side by side, each with its name and clock above (one
+under the other in a narrow column) and the gallery as small squares, the data downloaded and the photo count below → a round
+button like a camera's shutter → one sentence with the result → the four habits as
+switches → the note.
+
+**Values.**
+
+| Part | Value |
+|---|---|
+| Panel | The dark theme's tokens in both themes (as the terminal, §13.44), `background`, radius `lg`, padding 16px (32px from `sm`), 40px above and below |
+| Title | Bebas, `clamp(2rem, 1.6rem + 1.6vw, 2.75rem)`, uppercase |
+| Network | Radio buttons as segments, 44px tall, in a `surface-raised` track; chosen: `foreground` fill, `background` text. Opens on slow 4G |
+| Phone | 412:880, white, radius 18px, a 4px `surface-raised` edge; photos at their own ratio, kept between 3:4 and 16:10 |
+| Clock | Bebas 28px; stops when every photo on the screen is sharp |
+| Squares | 15 to a row, 3px apart: `surface-raised`, then `foreground` (plain) or `#3B82F6` (mine) |
+| Button | 68px ring, 4px `foreground`, a 52px disc that shrinks to a square while racing; its word under it |
+| Switch | 52×32px, `primary` on, `#48484A` off, in rows at least 60px tall |
+
+**The sums.** The networks are Chrome DevTools' own presets: 3G 400 kbps with 2s of delay,
+slow 4G 1.44 Mbps with 562.5ms, fast 4G 8.1 Mbps with 165ms. Photos on the screen load
+first, then the rest, ten at a time, sharing the line equally. "Only what's near" loads 10
+photos on 3G and slow 4G and 6 on fast 4G, which is where Chrome starts lazy images for a
+one-column phone gallery.
+
+**Behaviour.** The race runs in real seconds until both screens are sharp, then faster to
+the end; the button skips there. Before the first race the sentence asks which phone wins,
+so the answer is not given away; after it, a change of network or habit answers at once. A
+JPEG draws from the top; the newest formats appear whole. Nothing is measured, saved or
+sent.
+
+**Motion.** The race is the content, so it also runs under reduced motion, where the
+button's and the switches' own transitions are off. It starts only when pressed.
+
+**Responsive.** Follows the column, not the window: two phones side by side at every width;
+from 544px they are at most 460px together and the habits take two columns.
+
+**Accessibility.** Native radio buttons and switches, each switch with its explanation; the
+phones are hidden from screen readers and the sentence is a `role="status"`.
+
+**Approved in:** the pull request of issue #256.
+
 ## 14. Page and section specs
 
 The main site's homepage (`/`) and the project page (`/projects/[slug]`). Each
@@ -5040,7 +5091,7 @@ The header capsule is the same as the homepage, with its key links pointing to
   View Transitions) is decided in the build.* Browsers without support get a
   cross-fade.
 - **Sections:** Problem / Approach / Outcome rows and gallery images use the
-  default entrance (§14.0); gallery pictures rise 24px and fade in as they come into view
+  default entrance (§14.0); gallery pictures rise 24px as they come into view
   (the tiles' entrance of §13.51, no parallax).
 - Reduced motion: no morph — an instant swap with a 150ms cross-fade; reveals show
   their final state.

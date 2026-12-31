@@ -12,6 +12,7 @@ import { FileTree } from "./FileTree";
 import { FlowCanvas } from "./FlowCanvas";
 import { renderIcon } from "./icons";
 import { Quiz } from "./Quiz";
+import { Race } from "./Race";
 import { SessionBlock } from "./SessionBlock";
 import { Steps } from "./Steps";
 import { Terminal } from "./Terminal";
@@ -175,6 +176,12 @@ export async function Block({
           data={calculator}
           note={calculator.note ? await inline(calculator.note) : null}
         />
+      );
+    }
+    case "race": {
+      const race = data as Data.Race;
+      return (
+        <Race data={race} note={race.note ? await inline(race.note) : null} />
       );
     }
     case "session":

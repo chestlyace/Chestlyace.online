@@ -10,6 +10,7 @@ import {
   type Compare,
   type Flow,
   type QuizQuestion,
+  type Race,
   type Session,
   type Step,
   type Terminal,
@@ -148,6 +149,16 @@ function fixedPart(
         noted: note !== null,
         sizes: sizes.map((size) => ({ ...size, label: null })),
         examples: examples.map((example) => ({ ...example, label: null })),
+      });
+    }
+    case "race": {
+      // The addresses, the pixels and every size.
+      const { title, note, photos, ...fixed } = parsed.data as Race;
+      return JSON.stringify({
+        ...fixed,
+        titled: title !== null,
+        noted: note !== null,
+        photos: photos.map((photo) => ({ ...photo, alt: null })),
       });
     }
     case "session": {

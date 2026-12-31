@@ -553,6 +553,19 @@ and cards still draw with the plain field.
 languages, its form writes it back unchanged, and no table in a post needs a sideways
 scroll at 360px.
 
+## Gallery race and gallery entrance (owner request, 2026-12-31; D108)
+
+**Goal:** a post can show, by a race between two phones, why the event galleries open fast,
+and a gallery picture is seen as soon as it is on the screen (`blog-markdown.md` §2;
+`design.md` §13.51, §13.94).
+
+| Step | Content | Status |
+|---|---|---|
+| Race and entrance | The `race` block (parser, sums, component, admin form, French, DEV export, the MCP guide through `blog-markdown.md`), the sample post showing it, the entrance of the four picture galleries, tests; D108 | In review (issue #256) |
+
+**Done when:** a post with a `race` block shows it in both languages, its form writes it
+back unchanged, and no gallery picture is invisible once it is on the screen.
+
 ## Darkroom (owner request, 2026-12-30; D104)
 
 **Goal:** people send the owner anonymous messages from a link in a WhatsApp status, and the
